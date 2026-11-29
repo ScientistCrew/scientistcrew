@@ -1,0 +1,96 @@
+{
+  "cache": "~/datasets/oxford_pets/cache448",
+  "pred_cache": "~/datasets/oxford_pets/pred_cache",
+  "image_size": 448,
+  "iters": 3000,
+  "batch": 8,
+  "warmup": 100,
+  "lr_new": 0.001,
+  "lr_pretrained": 0.0001,
+  "lr_note": "lr_pretrained applies to ImageNet encoders; the fine-tuned DINOv2 ablation overrides it with lr_dino_finetune",
+  "lr_dino_finetune": 1e-05,
+  "weight_decay": 0.0001,
+  "boundary_px": 13,
+  "budgets": [
+    25,
+    100,
+    400,
+    3680
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "main_methods": [
+    "unet_scratch",
+    "unet_r34",
+    "fpn_mitb2",
+    "dino_linear",
+    "dino_head",
+    "stemfuse"
+  ],
+  "ablation_budget": 100,
+  "ablations": [
+    "stemfuse_l4",
+    "stemfuse_l2",
+    "stemfuse_last1",
+    "stemfuse_ft"
+  ],
+  "methods": {
+    "unet_scratch": {
+      "kind": "unet",
+      "encoder": "resnet34",
+      "label": "U-Net (scratch)"
+    },
+    "unet_r34": {
+      "kind": "unet",
+      "encoder": "resnet34",
+      "weights": "imagenet",
+      "label": "U-Net (ResNet-34, ImageNet)"
+    },
+    "fpn_mitb2": {
+      "kind": "fpn",
+      "encoder": "mit_b2",
+      "weights": "imagenet",
+      "label": "FPN (MiT-B2, ImageNet)"
+    },
+    "dino_linear": {
+      "kind": "dino_linear",
+      "label": "DINOv2 + linear"
+    },
+    "dino_head": {
+      "kind": "dino_head",
+      "label": "DINOv2 + conv head"
+    },
+    "stemfuse": {
+      "kind": "stemfuse",
+      "levels": 1,
+      "label": "StemFuse (ours)"
+    },
+    "stemfuse_l4": {
+      "kind": "stemfuse",
+      "levels": 4,
+      "label": "Stem to 1/4"
+    },
+    "stemfuse_l2": {
+      "kind": "stemfuse",
+      "levels": 2,
+      "label": "Stem to 1/2"
+    },
+    "stemfuse_last1": {
+      "kind": "stemfuse",
+      "levels": 1,
+      "layers": 1,
+      "label": "Last block only"
+    },
+    "stemfuse_ft": {
+      "kind": "stemfuse",
+      "levels": 1,
+      "frozen": false,
+      "label": "Fine-tuned backbone"
+    }
+  },
+  "boundary_px_thin": 5,
+  "boundary_note": "Boundary IoU band: 13 px is 2% of the 448 px image diagonal (the Boundary IoU default); 5 px is a thin band reported as a second score"
+}

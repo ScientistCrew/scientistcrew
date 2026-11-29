@@ -1,0 +1,36 @@
+\section{Introduction}\label{sec:intro}
+
+Supervised denoisers such as DnCNN~\citep{zhang2017beyond} are commonly trained on pairs of noisy and clean images~\citep{krull2019noise2void}.
+A clean image is expensive: it may be the average of many exposures of a static scene, as in a microscopy dataset~\citep{zhang2019poissongaussian}, or need other dedicated capture and processing~\citep{abdelhamed2018highquality,plotz2017benchmarking,anaya2018renoir}.
+Training on noisy data instead leaves a choice between more scenes and more shots per scene.
+
+Training targets differ in how many camera shots (noisy captures) they need per scene.
+An averaged target needs many.
+Noise2Noise learns from corrupted examples only~\citep{lehtinen2018noise2noise}, here with a second noisy shot as the target.
+Blind-spot methods such as Noise2Void and Noise2Self need a single shot~\citep{krull2019noise2void,batson2019noise2self}.
+Where a static, aligned scene can be shot twice, comparing targets at an equal number of scenes ignores the cost of the second shot.
+It also leaves open whether many more single-shot scenes can offset a missing second shot.
+
+We study this choice with synthetic Gaussian noise (Figure~\ref{fig:teaser}).
+On 1,600\src{scenes_e1} scenes, a second shot in place of the clean target changes the mean peak signal-to-noise ratio (PSNR) little at three noise levels, while our blind spot loses much more (Table~\ref{tab:noise}).
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/teaser.pdf}
+  \caption{At $\sigma = 25$\src{sigma_mid}: (a) Noise2Noise and a basic masked-pixel blind spot each train the same U-Net (schematic).
+  (b) Test PSNR of scene-count and shot-budget runs (3\src{n_seeds}-seed means $\pm$ sd, truncated axis).
+  Simulated averaged targets (hollow) are offset sideways, and the clean target is omitted.
+  The brace label refers only to multi-shot budget runs.
+  Noise2Noise on 100\src{scenes_min} scenes leads the blind spot on 13,600\src{scenes_n2s_b13600} scenes by 1.99\src{diff_n2n100_n2s13600} dB (ringed points).}
+  \label{fig:teaser}
+\end{figure}
+
+% Noise-level table only: footnotesize cells and tighter columns, so it fits one column without scaling.
+\AddToHookNext{env/tabular/begin}{\footnotesize\setlength{\tabcolsep}{2.5pt}}
+\input{table_noise}
+
+Our contributions are:
+\begin{itemize}
+  \item \textbf{A shot-counted comparison.} We compare four types of training target using one U-Net, counting noisy data in camera shots, and test whether more scenes close the blind-spot deficit.
+  \item \textbf{Clean-target parity and its scope.} We show that, at a fixed scene count, Noise2Noise is equivalent in PSNR to a fixed-input clean target at the lowest and highest noise levels, while the blind spot's PSNR deficit widens as noise falls.
+  \item \textbf{Scene count and shot budget.} We show that, at one noise level, more scenes leave our blind spot flat and behind strategies with two or more shots per scene (\emph{multi-shot}), which our budgets do not rank.
+\end{itemize}

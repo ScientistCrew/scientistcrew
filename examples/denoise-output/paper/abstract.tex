@@ -1,0 +1,7 @@
+A clean denoising target can require averaging many camera shots, and training on noisy data instead leaves open whether to capture more scenes or more shots of each scene.
+We train one U-Net with one schedule on clean, simulated averaged, second-shot (Noise2Noise), and masked-pixel blind-spot targets under synthetic Gaussian noise, counting noisy data in camera shots.
+With 1,600\src{scenes_e1} scenes, Noise2Noise stays close to a clean-target reference at three noise levels (formally equivalent in peak signal-to-noise ratio, PSNR, at the lowest and highest levels).
+At noise level $\sigma = 25$\src{sigma_mid}, our basic blind spot stays flat as scenes are added, and Noise2Noise on far fewer scenes beats the blind-spot model trained on the whole training pool.
+At each tested shot budget, strategies with two or more shots per scene all lead the blind spot.
+Their mean PSNRs differ by less than our equivalence margin, and we do not rank them (all pairs are equivalent only at the smallest budget).
+For this blind spot and training length, our results favor \emph{a second shot of each static scene over more single-shot scenes}.

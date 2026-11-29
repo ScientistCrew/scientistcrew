@@ -1,0 +1,17 @@
+\section{Related Work}\label{sec:related}
+
+\paragraph{Classical denoisers.}
+Wavelet shrinkage with Bayes\-Shrink thresholding~\citep{chang2000adaptive}, non-local means~\citep{buadesnonlocal}, and BM3D~\citep{dabov2007image} need no training data.
+We run the first two but do not run BM3D or the learned denoiser DnCNN~\citep{zhang2017beyond}.
+
+\paragraph{Training without clean targets.}
+\citet{lehtinen2018noise2noise} already report that Noise2Noise matches, and sometimes exceeds, the performance of clean-target training.
+For single-shot training, Noise2Void reports a moderate drop in performance relative to methods trained with clean targets or noisy pairs~\citep{krull2019noise2void}.
+Stronger single-shot methods exist. With improved blind-spot networks, \citet{laine2019highquality} report quality on par with state-of-the-art neural denoisers for i.i.d.\ additive Gaussian noise, our noise model.
+Other single-shot methods use recorrupted~\citep{pang2021recorruptedtorecorrupted} or subsampled~\citep{huang2021neighbor2neighbor} pairs, or noise models~\citep{moran2020noisier2noise,krull2020probabilistic}.
+We add shot accounting and a test of whether more single-shot scenes close the blind-spot deficit.
+
+\paragraph{How much training data a denoiser needs.}
+In image reconstruction, including denoising, gains from more training images slow considerably at moderate set sizes, even as the network grows~\citep{klug2022scaling}.
+Self-supervised methods such as Noise2Noise can match supervised training but need more examples~\citep{klug2023analyzing}.
+We instead fix the network and training length, vary the scene count at one noise level, and compare training targets by shot cost.

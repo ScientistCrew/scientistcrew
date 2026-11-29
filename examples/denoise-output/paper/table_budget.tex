@@ -1,0 +1,29 @@
+\begin{table}[t]
+\centering
+\small
+\caption{PSNR (dB) and SSIM by training shots at $\sigma = 25$\src{sigma_mid}: 3\src{n_seeds}-seed means (PSNR $\pm$ sd); averaged targets are simulated. Underlined: PSNR within the tie margin of the block's best. Multi-shot pairs within a budget are equivalent, except Noise2Noise vs.\ 16\src{avg_k_large}-shot at 6,800\src{budget_mid} and 4\src{avg_k_small}-shot vs.\ both others at 13,600\src{budget_high} (all inconclusive).}
+\label{tab:budget}
+\begin{tabular}{lcccc}
+\toprule
+Shots & Method & Scenes & PSNR (dB)$\uparrow$ & SSIM$\uparrow$ \\
+\midrule
+200\src{shots_n2n_n100} & Noise2Noise & 100\src{scenes_min} & 30.06\src{psnr_n2n_s25_n100} $\pm$ 0.02\src{psnrstd_n2n_s25_n100} & 0.854\src{ssim_n2n_s25_n100} \\
+800\src{shots_n2n_n400} & Noise2Noise & 400\src{scenes_second} & 30.31\src{psnr_n2n_s25_n400} $\pm$ 0.05\src{psnrstd_n2n_s25_n400} & 0.862\src{ssim_n2n_s25_n400} \\
+\midrule
+\multirow{4}{*}{1,700\src{budget_low}} & \underline{Noise2Noise} & 850\src{scenes_n2n_b1700} & 30.33\src{psnr_n2n_b1700} $\pm$ 0.05\src{psnrstd_n2n_b1700} & 0.862\src{ssim_n2n_b1700} \\
+{} & \underline{4\src{avg_k_small}-shot avg.} & 340\src{scenes_avg4_b1700} & 30.28\src{psnr_n2c_avg4_b1700} $\pm$ 0.01\src{psnrstd_n2c_avg4_b1700} & 0.861\src{ssim_n2c_avg4_b1700} \\
+{} & \underline{16\src{avg_k_large}-shot avg.} & 100\src{scenes_avg16_b1700} & 30.27\src{psnr_n2c_avg16_b1700} $\pm$ 0.04\src{psnrstd_n2c_avg16_b1700} & 0.861\src{ssim_n2c_avg16_b1700} \\
+{} & Blind spot & 1,700\src{scenes_n2s_b1700} & 28.00\src{psnr_n2s_b1700} $\pm$ 0.04\src{psnrstd_n2s_b1700} & 0.792\src{ssim_n2s_b1700} \\
+\midrule
+\multirow{4}{*}{6,800\src{budget_mid}} & \underline{Noise2Noise} & 3,400\src{scenes_n2n_b6800} & 30.28\src{psnr_n2n_b6800} $\pm$ 0.10\src{psnrstd_n2n_b6800} & 0.861\src{ssim_n2n_b6800} \\
+{} & \underline{4\src{avg_k_small}-shot avg.} & 1,360\src{scenes_avg4_b6800} & 30.30\src{psnr_n2c_avg4_b6800} $\pm$ 0.04\src{psnrstd_n2c_avg4_b6800} & 0.862\src{ssim_n2c_avg4_b6800} \\
+{} & \underline{16\src{avg_k_large}-shot avg.} & 400\src{scenes_avg16_b6800} & 30.30\src{psnr_n2c_avg16_b6800} $\pm$ 0.02\src{psnrstd_n2c_avg16_b6800} & 0.861\src{ssim_n2c_avg16_b6800} \\
+{} & Blind spot & 6,800\src{scenes_n2s_b6800} & 28.04\src{psnr_n2s_b6800} $\pm$ 0.06\src{psnrstd_n2s_b6800} & 0.793\src{ssim_n2s_b6800} \\
+\midrule
+\multirow{4}{*}{13,600\src{budget_high}} & \underline{Noise2Noise} & 6,800\src{scenes_n2n_b13600} & 30.29\src{psnr_n2n_b13600} $\pm$ 0.07\src{psnrstd_n2n_b13600} & 0.862\src{ssim_n2n_b13600} \\
+{} & \underline{4\src{avg_k_small}-shot avg.} & 2,720\src{scenes_avg4_b13600} & 30.21\src{psnr_n2c_avg4_b13600} $\pm$ 0.19\src{psnrstd_n2c_avg4_b13600} & 0.859\src{ssim_n2c_avg4_b13600} \\
+{} & \underline{16\src{avg_k_large}-shot avg.} & 800\src{scenes_avg16_b13600} & 30.29\src{psnr_n2c_avg16_b13600} $\pm$ 0.01\src{psnrstd_n2c_avg16_b13600} & 0.861\src{ssim_n2c_avg16_b13600} \\
+{} & Blind spot & 13,600\src{scenes_n2s_b13600} & 28.07\src{psnr_n2s_b13600} $\pm$ 0.08\src{psnrstd_n2s_b13600} & 0.794\src{ssim_n2s_b13600} \\
+\bottomrule
+\end{tabular}
+\end{table}

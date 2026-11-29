@@ -8,7 +8,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from common import ask, pdf_chunks
+import re
+from collections import Counter
+
+from common import ask, pdf_chunks, pdf_tables
 
 FIELD = {"type": "string"}
 SCHEMA = {
@@ -81,10 +84,46 @@ def vocab_text(key: dict) -> str:
     return "\n".join(out)
 
 
-def extract(paper: Path, key: dict, cache: Path | None = None) -> dict:
-    """{'numbers': [...], 'claims': [...], 'tokens': n}, cached in `cache` (a JSON file) when given."""
+NUM_RE = re.compile(r"(?<![\w.])\d+(?:\.\d+)?")
+TABLE_PROMPT = """The part of the paper below is one table, as the PDF parser read it (rows as lines of cells; the
+caption may be missing). List one entry per numeric cell, with where = "table" and context = "{name} | row label |
+column label", following the same rules as for the rest of the paper.
+
+"""
+
+
+def _norm(s: str) -> str:
+    return s.replace("\\%", "").replace("%", "").replace("$", "").replace(",", "").strip().lstrip("+")
+
+
+def table_coverage(res: dict, tables: dict[str, str]) -> dict[str, tuple[int, int]]:
+    """{'Table 2': (numeric cells the PDF shows, of those, how many the extraction lists for that table)}."""
+    out = {}
+    for name, text in tables.items():
+        cells = NUM_RE.findall(text)
+        got = Counter(_norm(n.get("printed", "")) for n in res["numbers"]
+                      if n.get("where") == "table" and str(n.get("context", "")).startswith(name))
+        have = 0
+        for c in cells:
+            if got[c] > 0:
+                got[c] -= 1
+                have += 1
+        out[name] = (len(cells), have)
+    return out
+
+
+def extract(paper: Path, key: dict, cache: Path | None = None, min_coverage: float = 0.8) -> dict:
+    """{'numbers': [...], 'claims': [...], 'tokens': n, 'tables': {...}}, cached in `cache` (a JSON file) when given.
+
+    A model reading a whole page can skip a table. After the page pass, every table the PDF parser finds is compared
+    with what was extracted for it; a table with less than `min_coverage` of its numeric cells listed is extracted
+    again on its own, and the better of the two readings is kept. `tables` records the coverage before and after."""
     if cache and cache.exists():
-        return json.loads(cache.read_text())
+        res = json.loads(cache.read_text())
+        if "tables" not in res:          # a cache from checker v0: add the table pass, keep the page pass
+            fill_tables(paper, key, res, min_coverage)
+            cache.write_text(json.dumps(res, indent=1))
+        return res
     res = {"numbers": [], "claims": [], "tokens": 0}
     for i, part in enumerate(pdf_chunks(paper)):
         r = ask(PROMPT.format(vocab=vocab_text(key), text=part), SCHEMA)
@@ -93,6 +132,31 @@ def extract(paper: Path, key: dict, cache: Path | None = None) -> dict:
             res["numbers"].append(n)
         res["claims"] += r["data"].get("claims", [])
         res["tokens"] += r["tokens"]
+    fill_tables(paper, key, res, min_coverage)
     if cache:
         cache.write_text(json.dumps(res, indent=1))
+    return res
+
+
+def fill_tables(paper: Path, key: dict, res: dict, min_coverage: float = 0.8) -> dict:
+    """Re-extract, on its own, every table the page pass under-listed (see `extract`); updates `res` in place."""
+    tables = pdf_tables(paper)
+    before = table_coverage(res, tables)
+    for name, (cells, have) in before.items():
+        if cells == 0 or have >= min_coverage * cells:
+            continue
+        r = ask(TABLE_PROMPT.format(name=name) + PROMPT.format(vocab=vocab_text(key), text=f"{name}\n{tables[name]}"),
+                SCHEMA)
+        res["tokens"] += r["tokens"]
+        again = [dict(n, where="table", chunk=f"table:{name}") for n in r["data"].get("numbers", [])]
+        for n in again:
+            if not str(n.get("context", "")).startswith(name):
+                n["context"] = f"{name} | {n.get('context', '')}"
+        trial = {"numbers": again}
+        if table_coverage(trial, {name: tables[name]})[name][1] > have:
+            res["numbers"] = [n for n in res["numbers"]
+                              if not (n.get("where") == "table" and str(n.get("context", "")).startswith(name))]
+            res["numbers"] += again
+    res["tables"] = {k: {"cells": c, "listed_first_pass": h, "listed": table_coverage(res, {k: tables[k]})[k][1]}
+                     for k, (c, h) in before.items()}
     return res

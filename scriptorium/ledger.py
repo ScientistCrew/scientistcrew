@@ -19,6 +19,8 @@ Rules checked in code:
 - a comparison or trend claim marked strong names a test key whose recipe is a p-value below 0.05 (a recipe whose
   `means` says "p-value"), so "better" always rests on a paired test;
 - every claim in the brief is mapped: supported, narrowed or unsupported.
+- the ledger lists `limits`, the broader classes the study did not test, and a claim whose text uses a universal
+  word ("every", "all", "consistently") carries a `holds` count that covers every setting (scope.py).
 Writers may make only ledger claims that are not unsupported; weak claims are stated with their limits.
 """
 from __future__ import annotations
@@ -91,6 +93,8 @@ def validate(cfg: Config, numbers: dict, figures: list[str], tables: list[str]) 
                 bad = ", ".join(f"{k} = {p:.3g}" for k, p in ps if p >= 0.05)
                 errs.append(f"claim {cid}: marked strong but its test gives {bad}; mark it weak, or narrow it to the "
                             "settings where the test passes")
+    from . import scope
+    errs += scope.limits_validate(led) + scope.holds_problems(cfg, numbers)
     if sum(c.get("strength") == "strong" for c in claims) < 2:
         errs.append("the ledger has fewer than 2 strong claims; a paper needs claims the data supports")
     for b in led.get("brief") or []:
@@ -107,9 +111,18 @@ def render_md(cfg: Config) -> str:
         ev = c.get("evidence") or {}
         keys = ", ".join(f"`{k}`" for k in (ev.get("numbers") or []) + (ev.get("tests") or []))
         lines.append(f"- **{c.get('id')}** ({c.get('kind')}, {c.get('strength')}): {c.get('text')}  ")
+        h = c.get("holds") or {}
+        if h:
+            lines.append(f"  Holds in `{h.get('count')}` of `{h.get('of')}` settings.")
         lines.append(f"  Scope: {c.get('scope')}. Evidence: {keys or 'none'}"
                      + (f"; figures {', '.join(ev.get('figures'))}" if ev.get("figures") else "")
                      + (f"; tables {', '.join(ev.get('tables'))}" if ev.get("tables") else "") + ".")
+    if led.get("limits"):
+        lines += ["", "## Limits (what the study did not test)", "",
+                  "Never use these terms for this study's results. A sentence with one of them must cite other work "
+                  "or state it as a limit; code rejects anything else.", ""]
+        for x in led["limits"]:
+            lines.append(f"- \"{x.get('term')}\": tested only {x.get('tested')}. {x.get('why', '')}")
     if led.get("brief"):
         lines += ["", "## Claims in the brief", ""]
         for b in led["brief"]:

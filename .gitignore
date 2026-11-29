@@ -11,3 +11,5 @@ examples/*/paper/*.bbl
 examples/*/paper/*.blg
 .venv/
 workspace/
+examples/*/logs/
+examples/*/logs_*/

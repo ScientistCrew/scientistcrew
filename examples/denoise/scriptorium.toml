@@ -1,0 +1,29 @@
+# Example configuration: a 4-page CVPR workshop paper (anonymous review version).
+
+[paper]
+title = "A second shot beats more scenes: what self-supervised denoisers need"
+authors = ["Anonymous"]
+affiliation = "Anonymous institution"
+venue = "a CVPR 2027 workshop (4-page short paper)"
+conference = "cvpr"
+template = "cvpr"
+mode = "review"
+page_limit = 4
+
+[run]
+preset = "standard"
+parallel = 6
+session_timeout_min = 45
+check_mode = "feedback"
+unset_api_key = false
+latex = ""
+python = ""
+
+[venue]
+study = true
+
+[figures]
+theme = "harbor"
+
+[lock]
+ignore = ["logs/**"]

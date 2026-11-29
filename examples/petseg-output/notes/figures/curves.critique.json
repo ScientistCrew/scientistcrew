@@ -1,0 +1,39 @@
+{
+ "verdict": "pass",
+ "issues": [
+  {
+   "issue": "StemFuse stands out only by its accent colour and a slightly thicker line in (a). In the legend and on the (b) axis it reads as one more method, while Figure 1 and the qualitative grid both mark it '(ours)', and the grid also sets it in bold.",
+   "fix": "Label it 'StemFuse (ours)' in the top legend and on the (b) y axis, both in semibold (set the weight on that one legend text and that one tick label). Check that the legend still fits on one row and that the longer tick label stays clear of the (a) band names.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The caption says U-Net (scratch) is far lower on region IoU and 13 px boundary IoU. It leaves out thin boundary IoU, where Table 1 also shows it well below every pretrained method at every label budget, so a reader may think it catches up in the bottom band. The table number is also typed by hand.",
+   "fix": "Write 'U-Net (scratch) scores far lower on all three metrics and is not drawn here; its scores are in \\cref{tab:main}.'",
+   "severity": "minor"
+  },
+  {
+   "issue": "In the first caption sentence, 'for every pretrained model' covers only the first clause. The claim that 13 px boundary IoU gains more points than region IoU therefore reads as true of all six methods in (b), although the U-Net (scratch) difference is not significant.",
+   "fix": "Scope both clauses: 'For every pretrained model, boundary IoU stays far below region IoU, and 13 px boundary IoU gains more points than region IoU from 25 to 3,680 labeled images.'",
+   "severity": "minor"
+  },
+  {
+   "issue": "The caption runs to eight sentences and repeats what the figure already shows (upper and lower bar, the gray divider, the 'n.s.' mark), which costs space in an 8-page paper and buries the take-away.",
+   "fix": "Drop 'upper bar' and 'lower bar' (the key and bar order show them) and the clause about the gray line (the 'Pretrained' label says it). Merge the two sentences on means, seeds and error bars for (a) and (b). Keep the test description, the meaning of n.s. and the share-of-shortfall caveat.",
+   "severity": "minor"
+  },
+  {
+   "issue": "In (b) the black error bars largely disappear where they run inside the dark solid bars, most clearly on U-Net (scratch) and to a lesser degree on StemFuse. The seed dots sit on the same short whiskers, so the spread is harder to read there than on the hatched bars.",
+   "fix": "Give the error bar lines and caps in (b) a thin white halo (matplotlib.patheffects.withStroke, about 2 pt) under the black stroke, and keep the seed dots on top.",
+   "severity": "minor"
+  }
+ ],
+ "strengths": [
+  "Both halves of the message read at a glance: the empty space between the region IoU and boundary IoU bands in (a), and the longer solid bar for all five pretrained methods in (b).",
+  "The chart forms suit the data: lines on a log label axis for the trends, and zero-based paired bars with seed dots and sample sd for the gains.",
+  "Direct band names in (a) and a gray hatched and solid key in (b) keep the metric encoding separate from the method colours.",
+  "The horizontal bars in (b) give six level, readable method names, with the convolutional head directly above StemFuse for the closest comparison.",
+  "U-Net (scratch) is clearly set apart by a gap, a divider and the 'Pretrained' label, and the bracketed 'n.s.' plainly refers to its pair.",
+  "Method colours match the qualitative grid, the shared markers match Figure 1, and panel titles are left-aligned and in sentence case.",
+  "The caption states that the gain comparison is in absolute points and that the share-of-shortfall view goes the other way for the frozen methods."
+ ]
+}

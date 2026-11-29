@@ -3,6 +3,7 @@ team's notes (setup, statistics, claim ledger, notation, literature cards, audit
 report, a run summary, and assets/example_pages.png (the first three pages).
 
 Usage: python tools/export_demo.py /path/to/finished/demo/run
+       python tools/export_demo.py RUN --name petseg     (examples/petseg-output, assets/example_pages_petseg.png)
 """
 import json
 import re
@@ -16,7 +17,9 @@ NOTES = ("inventory.md", "setup.md", "evidence_notes.md", "numbers.md", "stats.m
          "outline.json", "story.json", "related.md", "audit.json", "report.md", "report.html")
 
 
-def main(run: Path) -> None:
+def main(run: Path, label: str = "demo") -> None:
+    global DST
+    DST = ROOT / "examples" / f"{label}-output"
     if DST.exists():
         shutil.rmtree(DST)
     w = run / ".scriptorium"
@@ -47,7 +50,7 @@ def main(run: Path) -> None:
     # no absolute paths, and no links to session logs (they hold full prompts and are not exported)
     for f in n.rglob("*"):
         if f.is_file() and f.suffix in (".md", ".json", ".html"):
-            t = f.read_text().replace(str(run), "examples/demo")
+            t = f.read_text().replace(str(run), f"examples/{label}")
             t = re.sub(r"<a href='logs/[^']*'>log</a>", "", t).replace("href='../paper/main.pdf'>paper/main.pdf",
                                                                          "href='../paper.pdf'>paper.pdf")
             f.write_text(t)
@@ -65,7 +68,8 @@ def main(run: Path) -> None:
                "scores": {k: v["mean"] for k, v in st["scores"].items()}, "decisions": st.get("decisions", {}),
                "agents": agents}
     (DST / "run_summary.json").write_text(json.dumps(summary, indent=1))
-    pages_png(DST / "paper.pdf", ROOT / "assets" / "example_pages.png")
+    pages_png(DST / "paper.pdf", ROOT / "assets" / ("example_pages.png" if label == "demo" else
+                                                    f"example_pages_{label}.png"))
     print(json.dumps(summary, indent=1))
 
 
@@ -89,4 +93,6 @@ def pages_png(pdf: Path, out: Path, n: int = 3, dpi: int = 110) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    args = sys.argv[1:]
+    nm = args[args.index("--name") + 1] if "--name" in args else "demo"
+    main(Path(args[0]).resolve(), nm)

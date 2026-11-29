@@ -1,0 +1,13 @@
+Segmentation masks are costly, which makes light heads on frozen self-supervised features attractive.
+We ask whether region intersection over union (IoU) is enough to compare such heads with fine-tuned ImageNet-pretrained models on pet segmentation, over four label budgets and three seeds.
+We also score a band along each mask contour: boundary IoU, with a wider band, is our primary boundary score, and thin boundary IoU, with a narrower one, is secondary.
+We compare methods across seeds and correct these comparisons for testing four budgets.
+On identical frozen DINOv2 features, a convolutional head is above a linear head on all three scores at every budget.
+Across all method pairs and budgets, region IoU and a boundary score order two methods oppositely after correction in only three cases.
+Each pairs the linear head with a fine-tuned model, and only one is on the primary band.
+The one case against a feature pyramid network is on the thin band with 25\src{n_labels_b25} labeled images.
+The convolutional head's opposite orderings against that network hold only in mean scores.
+At every budget, the method with the highest mean region IoU also has the highest mean boundary IoU.
+We then probe StemFuse, which fuses a shallow full-resolution stem with the frozen patch features.
+From 100\src{n_labels_second} labels up, it adds about a point or less of boundary IoU over the convolutional head, a gain that does not survive correction.
+Here, the choice of head on the frozen features moves the boundary scores more than adding the stem does.

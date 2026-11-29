@@ -1,0 +1,19 @@
+\section{Limitations and Conclusion}\label{sec:conclusion}
+
+\paragraph{Limitations.}
+We use only synthetic Gaussian noise; real camera noise~\citep{abdelhamed2018highquality,plotz2017benchmarking} is the next step.
+Scene-count, shot-budget, and averaged-target tests use one noise level, and none goes below our smallest scene count.
+Under-training is not ruled out (Section~\ref{sec:results_scenes}), and the flat curves do not show that data never matters.
+One basic blind-spot variant cannot speak for single-shot methods.
+We do not test improved blind-spot networks~\citep{laine2019highquality}, recorruption~\citep{pang2021recorruptedtorecorrupted}, supervised training with fresh noise, DnCNN, BM3D, or tuned classical baselines.
+Statistics use few seeds and one test set, lack multiple-comparison correction, and compare runs trained on differing scene subsets.
+Shot cost omits scene setup, alignment, motion, and the clean image; averaged targets are simulated.
+
+\paragraph{Conclusion.}
+Where a static, aligned scene allows a second shot, our results favor it over more single-shot scenes, for our blind spot and training length at $\sigma = 25$\src{sigma_mid}.
+
+% The non-local means entry in refs.bib contains U+2032, which the text font of this build lacks.
+\ifdefined\XeTeXrevision
+  \catcode"2032=\active
+  \protected\gdef^^^^2032{\ensuremath{{}^{\prime}}}
+\fi

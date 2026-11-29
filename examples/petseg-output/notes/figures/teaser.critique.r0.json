@@ -1,0 +1,57 @@
+{
+ "verdict": "revise",
+ "issues": [
+  {
+   "issue": "The gain arrows read as loops or hooks, not as upward gains. Each has a different shape and its head points sideways or down. Their size comes from the fixed BULGE, so the n.s. +0.1 move at 25 labels draws the tallest loop and looks at least as large as the +0.9 to +1.1 gains. The heavy black curves also compete with the teal StemFuse markers, and the four labels sit at four different heights. The StemFuse half of the message comes across only by reading the numbers.",
+   "fix": "Replace the arc3 arrows with straight vertical arrows just to the right of each pair: x = the larger of the two mean x values plus about 7 pt, running from the convolutional-head y to the StemFuse y, with thin gray ticks back to both markers. Arrow length then equals the gain. At 25 labels draw no arrow (the move is too small to show and is n.s.), only the label. Put all four labels ('+0.1 n.s.', '+1.1', '+1.1', '+0.9') on one common height in a reserved strip at the top of the planes (add top padding so the 400-label seed dot stays clear), centred on their arrow. Use the freed vertical resolution described in the next issues so the short arrows are legible.",
+   "severity": "major"
+  },
+  {
+   "issue": "In the 3,680-label plane the FPN star, the ringed convolutional-head square and the StemFuse circle pile into one blob. The ring (zorder 6) is drawn over our marker and the star, so a reader cannot tell which method is ringed and may think it includes StemFuse, which has no reversal.",
+   "fix": "Give the planes more height: set the figure to the planned 2.5 in and let the planes be taller than wide (limits still shared). Reduce the bottom y padding from 1.80 to about 0.5, so that 1 point spans at least about 9.5 pt. Shrink the ring to ms about 9.5 and draw it below all method markers and the star (e.g. ring zorder 3.5, star 3.6, methods 4 and 5), so StemFuse is never covered. Check at 3,680 labels that the ring clears the teal circle.",
+   "severity": "major"
+  },
+  {
+   "issue": "Nothing in the figure says that the linear head, convolutional head and StemFuse sit on a frozen DINOv2 backbone, which is the subject of the message ('light heads on frozen DINOv2 beat a fine-tuned FPN ...'). The legend entry 'Arrow: StemFuse gain' also does not say gain over what. A reader without the caption cannot name either half of the message.",
+   "fix": "Group the method legend row: a lead entry 'On frozen DINOv2:' followed by 'Linear head', 'Convolutional head', 'StemFuse (ours)' (as in the qualitative grid), then a gap and 'Fine-tuned: FPN (MiT-B2)'. Change the arrow entry to 'Arrow: StemFuse gain over convolutional head'. If the row gets too wide, use handle-less text and smaller column spacing, or move the FPN entry to the second legend row.",
+   "severity": "major"
+  },
+  {
+   "issue": "The quadrant label is squeezed into the first plane under the ringed linear head. Its first line almost touches the ring and sits on a seed dot, and it breaks awkwardly over three lines. It also forces the extra bottom y range that compresses the 1-point gains. 'Better IoU' is ambiguous because both axes are IoU.",
+   "fix": "Move it to the empty lower-right quadrant of the 3,680-label plane (a small departure from the spec's 'first plane') and word it 'Higher\\nregion IoU,\\nlower\\nboundary IoU'. Then tighten ylim to the data plus about 0.5 at the bottom.",
+   "severity": "minor"
+  },
+  {
+   "issue": "In (b) the difference between the convolutional-head and StemFuse contours is hard to find at a glance: the tiles are small, the white halo largely hides the dashed ground truth where the lines run together, and the tile titles are not linked to the method colours as they are in the qualitative grid.",
+   "fix": "At 2.5 in figure height let the tiles grow accordingly. Reduce the prediction halo from 2.2 to about 1.7 pt so the dashed ground truth stays visible beside it. Add a short colour bar in the partner and accent colours under or over the two prediction tile titles, as in qual.py. Keep the shared crop rule; do not hand-pick a different crop or case.",
+   "severity": "minor"
+  },
+  {
+   "issue": "(a) and (b) do not share a bottom edge: the lower tiles run to the very bottom of the canvas (risking clipped contours), while the legend of (a) ends higher.",
+   "fix": "Size the tiles from a common bottom margin (about 0.05 in) and place the second legend row so that its baseline matches the bottom of the lower tiles.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The seed dots are small and faint. Several disappear under the means, ring or arrows, so the three-seed spread is hard to see and some dots are hard to assign to a method.",
+   "fix": "Raise the dot size from ms 2.3 to about 2.8 and alpha from 0.5 to about 0.65. With the straight offset arrows, keep arrows and labels off the dots. The caption should keep saying that dots hidden under a mean marker are close to it.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The y label says '5 px boundary IoU' while notation.md and the draft caption name this metric 'thin boundary IoU'.",
+   "fix": "Label the axis 'Thin boundary IoU (5 px)\\nminus FPN (points)'.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The caption is long and dense for Figure 1 (the 13 px band and Holm remarks bury the take-away), and it does not say that the current arrows are bowed and that their length carries no data.",
+   "fix": "With straight arrows, state that arrow length is the gain. Keep the order what is shown, how to read it, what to notice. Move the 13 px band sentence to the results text if the ledger allows, but keep n (three seeds), the test, the lack of correction with the Holm outcome, and the single-image caveat for (b).",
+   "severity": "minor"
+  }
+ ],
+ "strengths": [
+  "Four planes with shared limits and the FPN at the origin make the reversal and its change with label budget directly comparable.",
+  "The shaded quadrant and bold rings pick out the significant reversals without adding text to every plane.",
+  "Method colours and markers match the budget-curve and qualitative figures, and ground-truth and crop-box styling matches the qualitative grid.",
+  "Seed values are shown, nothing is clipped, the 25-label null is flagged n.s., and the legend is off the data.",
+  "Panel (b) uses the rule-chosen median case and shows no cherry-picked scores."
+ ]
+}

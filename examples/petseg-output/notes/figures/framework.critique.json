@@ -1,0 +1,39 @@
+{
+ "verdict": "pass",
+ "issues": [
+  {
+   "issue": "Band 1 does not say what the 'light heads' are. 'Light heads vs FPN, some budgets' appears before any mention of DINOv2 or frozen features, so a reader of the figure alone cannot tell that the disagreement is between heads on frozen features and a fine-tuned network.",
+   "fix": "Change the line to 'Light heads on frozen DINOv2 vs FPN, some budgets'. It fits on one line at the current size (about 2.8 in).",
+   "severity": "minor"
+  },
+  {
+   "issue": "Band 3 never names whose gain it shows. The header 'Boundary IoU gain over convolutional head (points)' follows '6 methods, 3 seeds', and the line '3,680: all scores above fine-tuned U-Net, FPN' has no subject and an unexplained '3,680:' prefix.",
+   "fix": "Head the grid 'StemFuse boundary IoU gain over convolutional head', start the note under the grid with the unit ('Points. Filled: p < 0.05, uncorrected'), and write the last line as 'StemFuse, 3,680: all scores above fine-tuned U-Net, FPN' (one line, about 2.9 in).",
+   "severity": "minor"
+  },
+  {
+   "issue": "'Upsampled mask' sits level with the 'Projection' box and just to its right, so at a glance it can read as the output of the projection. It is also placed above its thumbnail, while 'Full-resolution mask' is below its thumbnail.",
+   "fix": "Delete the 'Upsampled mask' label (the dashed arrow, the partner-colour frame and the caption identify the baseline mask, with 'upsamples' stated in the caption). If the label is kept, put it below the lower thumbnail and make room by adding about 0.2 in to band 2.",
+   "severity": "minor"
+  },
+  {
+   "issue": "'0.99M trained' under the key has no unit and reads like a third key entry without a swatch.",
+   "fix": "Write '0.99M parameters' on that line, directly under 'Trained (StemFuse)'. It still clears the dashed head box.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The ready caption states the reversal in (1) but not the central claim. It also leaves out that (1) rests on uncorrected tests and that the conv head trails only on the 5 px band, that grid cells are 3-seed mean differences with no spread shown, and that the baseline head predicts on the patch grid, which is the contrast with 'Full-resolution mask'.",
+   "fix": "Open (1) with 'Region IoU alone does not tell which label-efficient segmenter draws the better contour:' and end it with '(on one or both band widths; paired t-tests, uncorrected)'. In (2) write 'The dashed branch is the convolutional head on the same backbone, which predicts on the patch grid and upsamples; both mask thumbnails show the median case by a fixed rule, ...'. Start (3) with 'Cells give StemFuse minus the convolutional head, as means over three seeds; all three seeds are positive in every filled cell.'",
+   "severity": "minor"
+  }
+ ],
+ "strengths": [
+  "The three numbered bands follow the three contributions and read top to bottom: metrics disagree, StemFuse, gain per label budget",
+  "The value grid makes both the small size of the gain (about one point or less) and the null at 25 labels visible at a glance, and states its significance rule next to the cells",
+  "The U layout with rows as resolutions shows the two paths and their coarse-to-fine fusion without equations",
+  "Solid accent against gray with a padlock separates trained from frozen parts, and the thin dashed partner-colour branch keeps the baseline secondary",
+  "Both output thumbnails are real predictions for the same image, so the figure does not exaggerate the visual difference",
+  "Grid values, filled cells and the parameter count agree with the recipe values in numbers.md; StemFuse and convolutional head colours match the teaser",
+  "Connectors are light, alignment is clean, and labels are short and in sentence case"
+ ]
+}

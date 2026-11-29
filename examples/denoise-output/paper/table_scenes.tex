@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+\small
+\caption{PSNR (dB) by training scenes at $\sigma = 25$\src{sigma_mid} (3\src{n_seeds}-seed mean $\pm$ sd). Underlined column heads: within the tie margin of the best in every row (on 100\src{scenes_min} scenes Noise2Noise is still significantly below the clean target).}
+\label{tab:scenes}
+\begin{tabular}{lccc}
+\toprule
+Scenes & \underline{Clean target} & \underline{Noise2Noise} & Blind spot \\
+\midrule
+100\src{scenes_min} & 30.24\src{psnr_n2c_s25_n100} $\pm$ 0.04\src{psnrstd_n2c_s25_n100} & 30.06\src{psnr_n2n_s25_n100} $\pm$ 0.02\src{psnrstd_n2n_s25_n100} & 28.02\src{psnr_n2s_s25_n100} $\pm$ 0.07\src{psnrstd_n2s_s25_n100} \\
+400\src{scenes_second} & 30.35\src{psnr_n2c_s25_n400} $\pm$ 0.03\src{psnrstd_n2c_s25_n400} & 30.31\src{psnr_n2n_s25_n400} $\pm$ 0.05\src{psnrstd_n2n_s25_n400} & 28.01\src{psnr_n2s_s25_n400} $\pm$ 0.06\src{psnrstd_n2s_s25_n400} \\
+1,600\src{scenes_e1} & 30.13\src{psnr_n2c_s25_n1600} $\pm$ 0.15\src{psnrstd_n2c_s25_n1600} & 30.30\src{psnr_n2n_s25_n1600} $\pm$ 0.08\src{psnrstd_n2n_s25_n1600} & 28.06\src{psnr_n2s_s25_n1600} $\pm$ 0.12\src{psnrstd_n2s_s25_n1600} \\
+6,400\src{scenes_max} & 30.23\src{psnr_n2c_s25_n6400} $\pm$ 0.12\src{psnrstd_n2c_s25_n6400} & 30.25\src{psnr_n2n_s25_n6400} $\pm$ 0.04\src{psnrstd_n2n_s25_n6400} & 28.05\src{psnr_n2s_s25_n6400} $\pm$ 0.09\src{psnrstd_n2s_s25_n6400} \\
+\bottomrule
+\end{tabular}
+\end{table}

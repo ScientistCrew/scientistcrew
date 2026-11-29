@@ -1,0 +1,103 @@
+{
+  "framing": "problem-first",
+  "title": "When More Scenes Do Not Help: Noisy Pairs from 100 Scenes Beat Blind-Spot Training on 13,600 at Gaussian Noise Level 25",
+  "insight": "More single-shot scenes did not move our blind-spot denoiser, but recording scenes twice paid off at once: at noise level 25, Noise2Noise on 100 scenes (200 shots) beats the blind-spot model trained on 13,600.",
+  "abstract_sketch": "Clean training targets are costly to capture, so it is tempting to train a denoiser on single noisy shots with a blind spot and to collect more scenes when it falls short. We train one U-Net with one schedule on clean targets, simulated averaged targets, second noisy shots (Noise2Noise) and blind-spot single shots under synthetic Gaussian noise, and we count what each training set costs in camera shots. In our scene-count test at one noise level, more scenes do not move the blind-spot model, yet Noise2Noise on 100 scenes already beats that model trained on 13,600. At equal shot budgets there, every strategy with at least two shots per scene leads it, while in our sweep over three noise levels Noise2Noise shows no significant difference from clean-target training. For this network, schedule and blind-spot variant, a fixed budget is better spent on at least two shots per scene than on more single-shot scenes.",
+  "figure1": "One column, two panels, one colour per training target held across all figures. Panel (a), 'what you record per scene': three rows of shot icons (one shot for the blind spot; two shots for Noise2Noise; one input shot plus a K-shot average target, drawn dashed and labeled simulated), all feeding one box labeled 'same U-Net, same schedule'. Panel (b), 'what it buys' (noise level 25): mean test PSNR against training-set camera shots on a log axis. The blind-spot points from 100 to 13,600 shots form a flat line near 28 dB, which shows the problem. Noise2Noise points from 200 to 13,600 shots and averaged-target points at 1,700, 6,800 and 13,600 shots sit about 2 dB higher, which shows the way out. A bracket joins Noise2Noise at 200 shots to the blind spot at 13,600 shots and reads '+1.99 dB with 68 times fewer shots'. The 200-shot pair point stays visibly a little below the larger pair settings, so the cost of very few scenes is on the figure too. Markers are 3-seed means with the individual seeds shown. The clean-target model is left off the shot axis because its count omits the cost of the clean image. The caption says that points come from the scene-count and shot-budget runs, which use different scene subsets.",
+  "contributions": [
+    "We compare clean, simulated averaged, second-shot and blind-spot training targets under one U-Net and one schedule and report what each training set costs in camera shots, at three noise levels with 1,600 scenes and, at noise level 25 only, across scene counts and shot budgets.",
+    "We show that at noise level 25 the single-shot blind-spot model stays flat from 100 to 13,600 scenes, while Noise2Noise on 100 scenes (200 shots) beats it, although using only 100 scenes does cost Noise2Noise some quality compared with 400 or more.",
+    "We show that at budgets of 1,700, 6,800 and 13,600 shots at noise level 25, strategies with at least two shots per scene are not ranked apart and all lead the blind-spot model by more than 2 dB, which favors recording at least two shots per scene over adding single-shot scenes for that model."
+  ],
+  "storyline": "A denoiser trained on single noisy shots with a blind spot needs no clean image, but our blind-spot model trails both Noise2Noise and clean-target training in every setting where we compare them at equal scene count, and at the lowest noise level it falls below non-local means. The natural remedy is more scenes, yet at noise level 25 the model stays flat from 100 to 13,600 scenes, so we ask how camera shots should be spent instead and count each training set in shots. The alternative is to record a second independent noisy shot and use it as the target, which under zero-mean noise requires neither a clean image nor a blind spot (Noise2Noise, Lehtinen et al.). Pairs from 100 scenes already beat the blind-spot model trained on 13,600, and with 1,600 scenes pairs show no significant difference from clean targets at three noise levels while beating two untuned classical denoisers by a wide margin. At three equal budgets at noise level 25, pairs and simulated averaged targets tie by our 0.2 dB rule and all lead the blind spot by more than 2 dB. For this setup and noise level, the capture advice changes from 'more scenes' to 'at least two shots per scene', with real camera noise as the untested next step.",
+  "sections": [
+    {
+      "title": "Introduction",
+      "claims": [
+        "blind_flat_in_scenes",
+        "second_shot_beats_more_scenes",
+        "contribution_shot_counted_comparison",
+        "contribution_shot_budget_guidance"
+      ]
+    },
+    {
+      "title": "Related work",
+      "claims": []
+    },
+    {
+      "title": "One network and schedule, different targets, cost counted in camera shots",
+      "claims": [
+        "same_protocol_four_targets",
+        "scope_synthetic_noise_and_settings"
+      ]
+    },
+    {
+      "title": "The single-shot blind spot trails, and more scenes do not close the gap",
+      "claims": [
+        "blind_trails_every_setting",
+        "blind_flat_in_scenes",
+        "blind_gap_grows_as_noise_falls",
+        "blind_vs_classical_at_noise_extremes",
+        "blind_vs_nlm_sigma25_mixed"
+      ]
+    },
+    {
+      "title": "A second shot shows no significant gap to clean targets at 1,600 scenes, and pairs from 100 scenes already beat 13,600 single shots",
+      "claims": [
+        "n2n_clean_gap_small_1600",
+        "n2n_equivalent_to_clean",
+        "pair_and_clean_beat_classical",
+        "second_shot_beats_more_scenes",
+        "n2n_penalty_at_100_scenes",
+        "n2n_no_gain_beyond_400_scenes",
+        "clean_scene_curve_no_clear_trend",
+        "qualitative_cases"
+      ]
+    },
+    {
+      "title": "At equal shot budgets, strategies with two or more shots per scene tie and lead the blind spot by over 2 dB",
+      "claims": [
+        "blind_trails_multi_shot_each_budget",
+        "multi_shot_means_within_tie_band",
+        "multi_shot_equivalent_at_1700",
+        "n2n_400_scenes_matches_1700_shot_settings",
+        "contribution_shot_budget_guidance"
+      ]
+    },
+    {
+      "title": "Limitations and conclusion",
+      "claims": [
+        "limit_one_model_one_variant",
+        "limit_seeds_and_shot_accounting",
+        "scope_synthetic_noise_and_settings",
+        "contribution_shot_budget_guidance"
+      ]
+    }
+  ],
+  "claims": [
+    "same_protocol_four_targets",
+    "contribution_shot_counted_comparison",
+    "contribution_shot_budget_guidance",
+    "second_shot_beats_more_scenes",
+    "blind_flat_in_scenes",
+    "blind_trails_every_setting",
+    "blind_gap_grows_as_noise_falls",
+    "blind_vs_classical_at_noise_extremes",
+    "blind_vs_nlm_sigma25_mixed",
+    "n2n_clean_gap_small_1600",
+    "n2n_equivalent_to_clean",
+    "pair_and_clean_beat_classical",
+    "n2n_penalty_at_100_scenes",
+    "n2n_no_gain_beyond_400_scenes",
+    "clean_scene_curve_no_clear_trend",
+    "qualitative_cases",
+    "blind_trails_multi_shot_each_budget",
+    "multi_shot_means_within_tie_band",
+    "multi_shot_equivalent_at_1700",
+    "n2n_400_scenes_matches_1700_shot_settings",
+    "scope_synthetic_noise_and_settings",
+    "limit_one_model_one_variant",
+    "limit_seeds_and_shot_accounting"
+  ],
+  "risks": "First attack: the blind spot is one untuned variant with one U-Net, one training length, no convergence check and a loss on few pixels, so its deficit and flat curve may reflect the setup and not single-shot data. Answer: the text names blind-spot training as tested, never extends the claims to single-shot methods in general, and states that the flat curve does not show that data never matters. Second: pairs beating a blind spot is expected from prior work. Answer: the contribution is the shot-counted accounting under one protocol (200 shots of pairs against 13,600 single shots, the comparison with clean targets, and the equal-budget test), not a new method or a new ordering. Third: pairs are not shown to be the cheapest option, since averaged targets tie them at equal budgets and nothing below 100 scenes was run. Answer: we claim only 'at least two shots per scene' and report the 100-scene cost of Noise2Noise beside the headline. Fourth: noise is synthetic Gaussian, scene and budget tests use one noise level, and shot counts ignore scene setup, alignment and motion. Answer: each is scoped in the text and real camera noise is named as the next step. Fifth: three seeds, no multiple-comparison correction, and different scene subsets across counts. Answer: the headline lead holds in every seed, ties are reported only with their tests or the stated 0.2 dB rule, and these limits are listed. Two weak spots are stated openly: at noise level 25 the blind spot against non-local means is mixed (lower PSNR, not significant; higher SSIM), and equivalence of pairs to clean targets is not established at noise level 25 with 1,600 scenes."
+}

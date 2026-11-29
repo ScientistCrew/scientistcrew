@@ -1,0 +1,52 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\providecommand{\src}[1]{}
+\providecommand{\val}[2][1]{}
+% The compiler is XeTeX based: without the T1 encoding the Times families that cvpr.sty selects have no bold or italic.
+\usepackage[T1]{fontenc}
+\usepackage{newunicodechar}
+\newunicodechar{–}{--}% page ranges in refs.bib are Unicode en dashes
+\usepackage[review]{cvpr}
+\makeatletter\@ifpackageloaded{natbib}{}{\usepackage[numbers,sort&compress]{natbib}}\makeatother
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\makeatletter\@ifpackageloaded{hyperref}{}{\usepackage[hidelinks]{hyperref}}\makeatother
+
+\def\paperID{*****}
+\def\confName{CVPR}
+\def\confYear{2027}
+
+\title{The Head on Frozen Features Shapes the Contour in Label-Efficient Pet Segmentation}
+\author{Anonymous Authors \\ Anonymous Institution}
+
+\begin{document}
+\makeatletter
+\let\oldlabel\label
+\renewcommand{\label}[1]{\oldlabel{#1}\pdfsavepos\write-1{PAGEMARK #1 \thepage\space x \the\numexpr\pdflastxpos/65536\relax\space y \the\numexpr\pdflastypos/65536\relax}}
+\makeatother
+\maketitle
+
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+
+\input{01_intro}
+\input{02_related}
+\input{03_method}
+\input{04_setup}
+\input{05_results}
+\input{06_results_boundary}
+\input{07_results_stemfuse}
+\input{08_results_ablation}
+\input{09_discussion}
+\input{10_conclusion}
+
+\label{end:refsstart}
+{\small
+\bibliographystyle{ieeenat_fullname}
+\bibliography{refs}
+}
+
+\end{document}

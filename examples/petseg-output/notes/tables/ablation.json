@@ -1,0 +1,60 @@
+{
+  "caption": "StemFuse ablations at 100\\src{ablation_budget} labeled images. Region IoU, boundary IoU (13\\src{cfg_boundary_px} px band) and thin boundary IoU (5\\src{cfg_boundary_px_thin} px band) are test scores in \\%, mean $\\pm$ sd over $n = 3$\\src{n_seeds} seeds. Par.\\ counts trained parameters in millions, and bold marks the highest mean, not significance. Fine-tuned backbone against full StemFuse on boundary IoU: $p = 0.054$\\src{p_biou_stemfuse_ft_vs_stemfuse_b100} (paired $t$-test, uncorrected). $^{\\dagger}$Parameters used in the forward pass; the recorded counts also include unused decoder blocks.",
+  "label": "tab:ablation",
+  "columns": ["Method", "Par. (M)", "\\shortstack{Region\\\\IoU}", "\\shortstack{Boundary\\\\IoU}", "\\shortstack{Thin\\\\boundary IoU}"],
+  "rows": [
+    {"cells": [
+      {"text": "FPN (MiT-B2)"},
+      {"key": "params_m_fpn_mitb2", "decimals": 2},
+      {"key": "iou_fpn_mitb2_b100", "sd": "iou_std_fpn_mitb2_b100"},
+      {"key": "biou_fpn_mitb2_b100", "sd": "biou_std_fpn_mitb2_b100"},
+      {"key": "bthin_fpn_mitb2_b100", "sd": "bthin_std_fpn_mitb2_b100"}
+    ]},
+    {"cells": [
+      {"text": "Convolutional head"},
+      {"key": "params_m_dino_head", "decimals": 2},
+      {"key": "iou_dino_head_b100", "sd": "iou_std_dino_head_b100"},
+      {"key": "biou_dino_head_b100", "sd": "biou_std_dino_head_b100"},
+      {"key": "bthin_dino_head_b100", "sd": "bthin_std_dino_head_b100"}
+    ]},
+    {"cells": [
+      {"text": "Last block only"},
+      {"key": "params_m_stemfuse_last1", "decimals": 2},
+      {"key": "iou_stemfuse_last1_b100", "sd": "iou_std_stemfuse_last1_b100"},
+      {"key": "biou_stemfuse_last1_b100", "sd": "biou_std_stemfuse_last1_b100"},
+      {"key": "bthin_stemfuse_last1_b100", "sd": "bthin_std_stemfuse_last1_b100"}
+    ]},
+    {"cells": [
+      {"text": "Decoder to 1/4$^{\\dagger}$"},
+      {"key": "params_m_used_stemfuse_l4", "decimals": 2},
+      {"key": "iou_stemfuse_l4_b100", "sd": "iou_std_stemfuse_l4_b100"},
+      {"key": "biou_stemfuse_l4_b100", "sd": "biou_std_stemfuse_l4_b100"},
+      {"key": "bthin_stemfuse_l4_b100", "sd": "bthin_std_stemfuse_l4_b100"}
+    ]},
+    {"cells": [
+      {"text": "Decoder to 1/2$^{\\dagger}$"},
+      {"key": "params_m_used_stemfuse_l2", "decimals": 2},
+      {"key": "iou_stemfuse_l2_b100", "sd": "iou_std_stemfuse_l2_b100"},
+      {"key": "biou_stemfuse_l2_b100", "sd": "biou_std_stemfuse_l2_b100"},
+      {"key": "bthin_stemfuse_l2_b100", "sd": "bthin_std_stemfuse_l2_b100"}
+    ]},
+    {"cells": [
+      {"text": "Fine-tuned backbone"},
+      {"key": "params_m_stemfuse_ft", "decimals": 2},
+      {"key": "iou_stemfuse_ft_b100", "sd": "iou_std_stemfuse_ft_b100"},
+      {"key": "biou_stemfuse_ft_b100", "sd": "biou_std_stemfuse_ft_b100"},
+      {"key": "bthin_stemfuse_ft_b100", "sd": "bthin_std_stemfuse_ft_b100"}
+    ]},
+    {"cells": [
+      {"text": "StemFuse (ours)"},
+      {"key": "params_m_stemfuse", "decimals": 2},
+      {"key": "iou_stemfuse_b100", "sd": "iou_std_stemfuse_b100"},
+      {"key": "biou_stemfuse_b100", "sd": "biou_std_stemfuse_b100"},
+      {"key": "bthin_stemfuse_b100", "sd": "bthin_std_stemfuse_b100"}
+    ], "ours": true}
+  ],
+  "best": {"2": "max", "3": "max", "4": "max"},
+  "decimals": 1,
+  "rule_after": [1],
+  "fit": true
+}

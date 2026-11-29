@@ -1,0 +1,104 @@
+{
+ "sigma": 50,
+ "scenes": 1600,
+ "seed": 0,
+ "rule": "Pick the qualitative test images by a rule fixed before looking at any image, and export them as PNGs.\n\nRule: in the qualitative setting (sigma 50, 1,600 scenes, seed 0), take the per-image PSNR of Noise2Noise minus that\nof the clean-target reference. Export the test images at the 10th, 50th and 90th percentile of that difference.\nThe 10th percentile case is the one where noisy targets fall furthest behind clean ones.\n\nWrites results/qual/<n>_{clean,noisy,<method>}.png and results/qual/cases.json.",
+ "cases": [
+  {
+   "test_index": 98,
+   "coco_file": "000000451435.jpg",
+   "percentile": 10,
+   "psnr_diff": -0.09222221374511719,
+   "scores": {
+    "n2c": {
+     "psnr": 30.861835479736328,
+     "ssim": 0.8159681558609009
+    },
+    "n2n": {
+     "psnr": 30.76961326599121,
+     "ssim": 0.812879204750061
+    },
+    "n2s": {
+     "psnr": 29.066383361816406,
+     "ssim": 0.7294475436210632
+    },
+    "nlm": {
+     "psnr": 28.113475799560547,
+     "ssim": 0.7300177812576294
+    },
+    "wavelet": {
+     "psnr": 27.963762283325195,
+     "ssim": 0.6960321664810181
+    },
+    "noisy": {
+     "psnr": 14.455808639526367,
+     "ssim": 0.08160572499036789
+    }
+   }
+  },
+  {
+   "test_index": 15,
+   "coco_file": "000000099053.jpg",
+   "percentile": 50,
+   "psnr_diff": -0.04626274108886719,
+   "scores": {
+    "n2c": {
+     "psnr": 26.55742835998535,
+     "ssim": 0.7958341836929321
+    },
+    "n2n": {
+     "psnr": 26.511165618896484,
+     "ssim": 0.7931542992591858
+    },
+    "n2s": {
+     "psnr": 25.22172737121582,
+     "ssim": 0.7411273717880249
+    },
+    "nlm": {
+     "psnr": 23.885162353515625,
+     "ssim": 0.6678189039230347
+    },
+    "wavelet": {
+     "psnr": 22.901100158691406,
+     "ssim": 0.6159684658050537
+    },
+    "noisy": {
+     "psnr": 15.041051864624023,
+     "ssim": 0.27991390228271484
+    }
+   }
+  },
+  {
+   "test_index": 171,
+   "coco_file": "000000032861.jpg",
+   "percentile": 90,
+   "psnr_diff": -0.018650054931640625,
+   "scores": {
+    "n2c": {
+     "psnr": 27.787487030029297,
+     "ssim": 0.7721130847930908
+    },
+    "n2n": {
+     "psnr": 27.768836975097656,
+     "ssim": 0.7707068920135498
+    },
+    "n2s": {
+     "psnr": 26.424245834350586,
+     "ssim": 0.7202392816543579
+    },
+    "nlm": {
+     "psnr": 25.49090003967285,
+     "ssim": 0.6753018498420715
+    },
+    "wavelet": {
+     "psnr": 24.060165405273438,
+     "ssim": 0.5956130623817444
+    },
+    "noisy": {
+     "psnr": 15.487265586853027,
+     "ssim": 0.22174955904483795
+    }
+   }
+  }
+ ]
+}

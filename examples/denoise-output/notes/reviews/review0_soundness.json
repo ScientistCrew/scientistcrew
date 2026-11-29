@@ -1,0 +1,106 @@
+{
+  "summary": "The paper trains one small U-Net on clean, simulated K-shot-average, Noise2Noise and blind-spot targets under synthetic Gaussian noise and counts training data in camera shots. At sigma = 25, Noise2Noise on 100 scenes (200 shots) beats the blind-spot model on 13,600 shots by 1.99 dB, the blind spot is flat in scene count, and multi-shot strategies are not separated at 1,700 to 13,600 shots; at 1,600 scenes, Noise2Noise stays within 0.17 dB of clean-target training at three noise levels.",
+  "strengths": [
+    "The question is simple and practical, and counting training data in camera shots is a useful framing for comparing training targets.",
+    "The learned arms share network, loss form (squared error), learning-rate schedule and test noise, and arms at the same seed and scene count share scenes and first shots.",
+    "The main gap (about 2 dB in PSNR, leading in every seed and also in SSIM) is far larger than the seed spread, so its direction for the tested recipe is not in doubt.",
+    "The text is unusually careful in several places: it separates non-significance from equivalence in the body, says where equivalence is not established, states that no minimum budget is located, and lists many limitations (one blind-spot variant, no convergence check, simulated averages, untuned classical baselines).",
+    "Figures 1 and 2 show the main result clearly, with seed bars and an explicit note that the axis does not start at zero."
+  ],
+  "weaknesses": [
+    {
+      "issue": "The blind-spot arm is handicapped in a way the paper never spells out, so the deficit cannot be attributed to having a single shot. With a 2% mask and loss on masked pixels only, each step supervises about 1/50 as many pixels as the other arms, under the same 6,000 iterations, batch and learning rate, with no convergence check, mask-fraction ablation or longer run. 'Same schedule' is therefore not an equal training signal. A curve that is flat from 100 to 13,600 scenes is also what a model limited by optimization or by the recipe would show. The arm trails untuned wavelet shrinkage at sigma = 15 and is not above non-local means at sigma = 25, which suggests a weak comparator.",
+      "where": "Sec. 3 'Training targets' and 'Shared network and schedule'; Sec. 4.1 'The blind spot does not move with scenes'; Sec. 5 'Limitations'; Fig. 1",
+      "severity": "major",
+      "suggestion": "State in Sec. 3 that the blind-spot loss uses about 2% of pixels per step, so equal iterations give it about 50 times fewer supervised pixels. Say in Limitations that under-training of this arm is not ruled out and could explain part of the gap and the flat curve. Replace 'Little differs between learned arms beyond the training target' with an explicit list of what differs (loss support, input corruption, train/test input mismatch). Attribute the result to 'this blind-spot recipe at this training length', not to single shots, including in Fig. 1 ('A second shot beats more scenes', 'take 2+ shots/scene')."
+    },
+    {
+      "issue": "'A second shot beats more scenes' does not follow as a general statement. The comparison changes the objective together with the number of shots, and it holds only against the blind-spot arm. Within the multi-shot arms the data are more nuanced. On the same 100 scenes, the 16-shot average beats Noise2Noise by about 0.20 dB (30.27 vs 30.06; the repository tests give p = 0.023), so shots beyond the second do help when scenes are few. Noise2Noise also gains 0.25 dB from 100 to 400 scenes, so more scenes help there too. The text says Noise2Noise on 100 scenes is lower than each 1,700-shot setting but draws no conclusion about the scenes-versus-shots question posed in the introduction.",
+      "where": "Title; Sec. 1 second contribution; Sec. 4.1 'A second shot beats more scenes'; Sec. 4.2 last paragraph; Table 2",
+      "severity": "major",
+      "suggestion": "Report the same-scene comparison at 100 scenes explicitly. Then give the trade it implies from Table 2: 400 scenes with 2 shots (800 shots, 30.31 dB) is no worse than 100 scenes with 17 shots (1,700 shots, 30.27 dB). Reword the headline to what is shown, e.g. 'Noise2Noise on 100 pairs beats our blind spot on 13,600 single shots', and say that among multi-shot targets both more scenes and more shots per scene raise PSNR over Noise2Noise on 100 scenes."
+    },
+    {
+      "issue": "The shot-budget experiment sits entirely on the plateau. Noise2Noise already reaches about 30.3 dB at 800 shots, the multi-shot settings from 1,700 to 13,600 shots span only 0.11 dB, and the blind spot is flat. No budget in this range can tell allocation strategies apart, so the 'Guidance for a fixed shot budget' contribution adds little beyond the method gap already shown in Sec. 4.1. The plateau may itself come from the model size or the 6,000 iterations.",
+      "where": "Sec. 1 third contribution; Sec. 4.2; Table 2; Fig. 1b 'Tie at equal budgets'",
+      "severity": "major",
+      "suggestion": "Say plainly that all tested budgets are past saturation for this model and training length, so the experiment shows that allocation among multi-shot targets made no resolvable difference there, not how to spend a scarce budget. Fold the third contribution into the second as a corollary, and use the freed lines for the 100-scene same-scene comparison, which is where the strategies do separate."
+    },
+    {
+      "issue": "'Tie' is stronger than the tests support. It is defined once as a mean difference under 0.2 dB, yet it appears in the abstract, Fig. 1, the Sec. 4.2 heading and the Table 2 caption. Equivalence holds for all pairs only at 1,700 shots; it fails for Noise2Noise vs 16-shot at 6,800 (p = 0.056) and for two of three pairs at 13,600 (p about 0.18 and 0.19). With three seeds, non-significance says little. Table 3 similarly bolds Noise2Noise and clean target together although equivalence is not established at sigma = 25 (p = 0.36). The 0.2 dB margin is not justified and is about as large as the largest seed sd (0.19 dB).",
+      "where": "Abstract; Fig. 1; Sec. 3 'Baselines and statistics'; Sec. 4.2 heading and 'The multi-shot strategies tie'; Tables 2 and 3 captions",
+      "severity": "minor",
+      "suggestion": "Use 'differ by under 0.2 dB and are not ranked' in the abstract, figure label and heading, and add 'equivalence confirmed for all pairs only at 1,700 shots'. Explain in one clause why 0.2 dB was chosen and whether it was fixed before the analysis. Say in the Table 3 caption that bold does not imply equivalence at sigma = 25."
+    },
+    {
+      "issue": "Tests are paired by seed even where seeds share little: different scene counts and different strategies mostly use different, non-nested scene subsets (and the full-pool run has the same scenes for every seed). Several 'equivalent' verdicts rest on this pairing with n = 3 and no multiplicity correction, some not far below the threshold (blind-spot flatness p = 0.033 and 0.035).",
+      "where": "Sec. 3 'Baselines and statistics'; Sec. 4.1 and 4.2 equivalence statements",
+      "severity": "minor",
+      "suggestion": "From the same per-seed runs, use unpaired (Welch) tests and TOST wherever scene sets differ, keeping pairing only for same-scene comparisons, or give 95% intervals for the differences. State which verdicts change."
+    },
+    {
+      "issue": "The classical comparison at low noise is reported selectively. Sec. 4.3 says the blind spot is below non-local means at sigma = 15 but not that it is also below wavelet shrinkage, the weaker classical baseline, in PSNR (29.24 vs 29.93 dB), while staying above it in SSIM. This is one of the clearest signs for judging the blind-spot comparator.",
+      "where": "Sec. 4.3 'Against classical methods, the noise level decides'; Table 3",
+      "severity": "minor",
+      "suggestion": "Add that at the lowest level the blind spot also trails wavelet shrinkage in PSNR by 0.69 dB (but not in SSIM), and connect this to the under-training caveat."
+    },
+    {
+      "issue": "Setup facts that affect how the arms should be read are missing or only implicit. Training noise is frozen per shot for the clean-target arm too, so it is likely weaker than a synthetic supervised baseline that resamples noise at each step, and the paper does not draw this out. One crop position and one flip are drawn per batch, not per sample. At crop borders, coordinate clamping can replace a masked pixel with itself, so the blind spot is not strict there.",
+      "where": "Sec. 3 'Noise' and 'Training targets'",
+      "severity": "minor",
+      "suggestion": "Add one sentence for each. Call the clean-target arm a 'fixed-noise supervised reference' so that 'Noise2Noise stays near the clean target' is not read as parity with standard supervised training."
+    },
+    {
+      "issue": "The margins over classical methods are against two untuned baselines without BM3D, so 'beat ... by 1.72 to 2.56 dB' invites reading a larger win over classical denoising than is shown. The float-versus-8-bit PSNR mismatch is listed as a limitation without saying how large it can be.",
+      "where": "Sec. 4.3 'Both lead the classical methods'; Sec. 5 'Limitations'",
+      "severity": "minor",
+      "suggestion": "Write 'these two untuned classical baselines (BM3D not run)' next to the margin. Note that 8-bit rounding is expected to add about 1/12 grey level squared to the MSE, on the order of 0.01 dB at these PSNRs, far below any reported gap over the classical methods."
+    },
+    {
+      "issue": "The reported uncertainty is over training seeds only. The headline comparison does not say how consistent the 1.99 dB lead is across the 200 test images, although per-image scores exist.",
+      "where": "Sec. 4.1 first paragraph",
+      "severity": "minor",
+      "suggestion": "From results/per_image, report on how many of the 200 images Noise2Noise on 100 scenes beats the 13,600-scene blind spot, and the spread of the per-image difference."
+    },
+    {
+      "issue": "The title is unscoped. The 100-pairs-versus-13,600-shots comparison exists only at sigma = 25, with one small U-Net and one basic blind-spot variant; the title speaks of a 'Gaussian denoiser' without a noise level.",
+      "where": "Title",
+      "severity": "minor",
+      "suggestion": "Put sigma = 25 and 'our blind spot' (or 'a basic blind spot') in the title."
+    },
+    {
+      "issue": "The placement against prior work is thin on expected outcomes. A reader cannot tell which findings are expected: that a basic blind-spot method trails paired and supervised training, and that Noise2Noise approaches clean-target training, are already reported by the cited work. The paper does not say how its blind-spot gap or its standing against training-free methods compares with those reports, nor relate the Noise2Noise penalty at 100 scenes to the sample-complexity study it cites.",
+      "where": "Sec. 2 'Training without clean targets' and 'How much training data a denoiser needs'; Sec. 4.3",
+      "severity": "minor",
+      "suggestion": "Add two sentences: what Noise2Void reports about its drop and about training-free methods versus what is seen here at each noise level, and note the 100-scene penalty next to the Klug et al. sample-complexity statement. State that the new element is the shot accounting."
+    },
+    {
+      "issue": "The conclusion does not follow from its own premise. The first sentence compares Noise2Noise on 400 scenes with the 1,700-shot multi-shot runs, then 'So' draws a conclusion about a second shot versus single-shot blind-spot scenes.",
+      "where": "Sec. 5 'Conclusion'",
+      "severity": "minor",
+      "suggestion": "Open the conclusion with the evidence that supports it: the 1.99 dB lead of 100 pairs over 13,600 single shots and the 2.14 to 2.33 dB gap at equal budgets."
+    },
+    {
+      "issue": "The qualitative example is hard to use as evidence. It is at sigma = 50 rather than the headline level, the crop is mostly flat so differences are faint, and 'hard for noisy targets' describes a case where Noise2Noise is only 0.09 dB behind and which scores far higher (about 30.8 dB) than the median case (about 26.5 dB).",
+      "where": "Fig. 3 and caption",
+      "severity": "minor",
+      "suggestion": "Reword to 'a 10th-percentile case of Noise2Noise minus clean target (only 0.09 dB behind)', note that it is a smooth, high-PSNR image, and consider adding the median case, which is already exported."
+    },
+    {
+      "issue": "The text is hard to follow in places. The abstract says 'a single scene count', 'the middle level' and 'There' without giving 1,600 or sigma = 25; many sentences re-state their scope; the noise-level experiment, which establishes Noise2Noise against clean targets, comes last although Table 3 is the first table cited. The page header says CVPR 2026 for a 2027 workshop, and the sentence about the checking pipeline is not part of the experimental protocol.",
+      "where": "Abstract; Sec. 1; Sec. 3 last sentence; Sec. 4 order; main.tex confYear",
+      "severity": "minor",
+      "suggestion": "Name sigma = 25 and 1,600 scenes in the abstract, state the scope once per subsection instead of per sentence, consider moving Sec. 4.3 first, set the year to 2027, and move the pipeline sentence to an acknowledgement after review."
+    }
+  ],
+  "questions": [
+    "Were the blind-spot training or test curves still improving at 6,000 iterations? Is any longer run or other mask fraction available?",
+    "Clean-target PSNR goes 30.24, 30.35, 30.13, 30.23 dB over 100 to 6,400 scenes. Do the authors read this as run-to-run noise of about the size of the 0.2 dB equivalence margin?",
+    "What sets the plateau near 30.3 dB: model capacity, training length, or something else such as the per-batch crop and flip?",
+    "Was the 0.2 dB margin chosen before the results were seen?",
+    "Does the 100-scene gap between the 16-shot average and Noise2Noise appear in every seed and in SSIM?"
+  ],
+  "scores": {"soundness": 2, "presentation": 3, "contribution": 2},
+  "overall": 5,
+  "confidence": 4
+}

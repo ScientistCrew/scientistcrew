@@ -1,0 +1,29 @@
+# Example configuration: an 8-page CVPR main-track paper (anonymous review version).
+
+[paper]
+title = "What frozen features miss: boundaries in label-efficient segmentation"
+authors = ["Anonymous"]
+affiliation = "Anonymous institution"
+venue = "CVPR 2027 main track (8-page paper)"
+conference = "cvpr"
+template = "cvpr"
+mode = "review"
+page_limit = 8
+
+[run]
+preset = "standard"
+parallel = 6
+session_timeout_min = 45
+check_mode = "feedback"
+unset_api_key = false
+latex = ""                    # tectonic or latexmk; found on PATH when empty
+python = ""
+
+[venue]
+study = true
+
+[figures]
+theme = "harbor"
+
+[lock]
+ignore = ["logs/**"]

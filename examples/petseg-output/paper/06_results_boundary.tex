@@ -1,0 +1,9 @@
+\subsection{Boundary IoU Rises with Labels and Is Also Low Without a Patch Grid}\label{sec:results_boundary}
+
+Every main method has a higher mean on both boundary scores at the largest budget than at the smallest (Figure~\ref{fig:curves} and Table~\ref{tab:main}).
+Low boundary IoU is not specific to frozen features: U-Net (ResNet-34) and FPN (MiT-B2), which do not use the patch grid, also score far lower on boundary IoU than on region IoU.
+With all labels, neither has a higher mean boundary IoU than the convolutional head.
+Which score gains more from labels depends on how the gain is measured.
+In points, the frozen-feature methods and the FPN gain more boundary IoU than region IoU.
+As a share of the shortfall from a perfect score at the smallest budget, the frozen-feature methods recover more on region IoU than on boundary IoU.
+For the convolutional head, the shares are 24.8\%\src{shortfall_removed_iou_dino_head_b25_to_b3680} on region IoU and 15.8\%\src{shortfall_removed_biou_dino_head_b25_to_b3680} on boundary IoU.

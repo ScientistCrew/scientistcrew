@@ -170,5 +170,31 @@ def framework_ref_problems(cfg: Config) -> list[str]:
     return []
 
 
+TITLE_WORDS = 15
+
+
+def title_problems(cfg: Config) -> list[str]:
+    """A title names the idea, not the setting: at most 15 words and 1 number. Narrowing every scope into the title
+    (each dataset, noise level and count) turns it into a sentence nobody can remember; the abstract holds the scope."""
+    m = cfg.paper / "main.tex"
+    if not m.exists():
+        return []
+    t = re.search(r"\\title\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}", m.read_text(errors="replace"))
+    if not t:
+        return []
+    txt = re.sub(r"\\src\{[^}]*\}", "", t.group(1))
+    txt = re.sub(r"\\[a-zA-Z]+\*?|[{}$]", " ", txt)
+    words = [w for w in re.split(r"\s+", txt) if re.search(r"\w", w)]
+    nums = [w for w in words if re.fullmatch(r"[\d][\d,.]*%?[,:;]?", w)]
+    errs = []
+    if len(words) > TITLE_WORDS:
+        errs.append(f"main.tex: the title has {len(words)} words; keep it to {TITLE_WORDS} or fewer and name the idea "
+                    "(the working title in scriptorium.toml shows the author's intent). Settings, counts and "
+                    "noise levels belong in the abstract")
+    if len(nums) > 1:
+        errs.append(f"main.tex: the title prints {len(nums)} numbers ({', '.join(nums)}); at most 1")
+    return errs
+
+
 def problems(cfg: Config) -> list[str]:
-    return number_problems(cfg) + emphasis_problems(cfg) + framework_ref_problems(cfg)
+    return number_problems(cfg) + emphasis_problems(cfg) + framework_ref_problems(cfg) + title_problems(cfg)

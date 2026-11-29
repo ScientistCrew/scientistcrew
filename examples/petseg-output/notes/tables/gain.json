@@ -1,0 +1,20 @@
+{
+  "caption": "StemFuse minus the convolutional head on the same frozen backbone (positive favors StemFuse). Differences are in points, as means over 3\\src{n_seeds} seed-paired runs, with $p$ from an uncorrected paired $t$-test and the extreme per-seed differences. Images won is the percentage of the 3,669\\src{n_test} test images on which StemFuse scores strictly higher on that block's metric (13\\src{cfg_boundary_px} px or 5\\src{cfg_boundary_px_thin} px band), after averaging each image's score over seeds. No budget survives Holm correction over the four budgets.",
+  "label": "tab:gain",
+  "columns": ["Labeled images", "25\\src{n_labels_b25}", "100\\src{n_labels_second}", "400\\src{n_labels_b400}", "3,680\\src{n_labels_b3680}"],
+  "rows": [
+    {"cells": [{"text": "Region IoU"}, {"key": "diff_iou_stemfuse_vs_dino_head_b25"}, {"key": "diff_iou_stemfuse_vs_dino_head_b100"}, {"key": "diff_iou_stemfuse_vs_dino_head_b400"}, {"key": "diff_iou_stemfuse_vs_dino_head_b3680"}]},
+    {"cells": [{"text": "\\quad $p$"}, {"key": "p_iou_stemfuse_vs_dino_head_b25", "decimals": 3}, {"key": "p_iou_stemfuse_vs_dino_head_b100", "decimals": 3}, {"key": "p_iou_stemfuse_vs_dino_head_b400", "decimals": 3}, {"key": "p_iou_stemfuse_vs_dino_head_b3680", "decimals": 3}]},
+    {"cells": [{"text": "Boundary IoU"},{"key": "diff_biou_stemfuse_vs_dino_head_b25"}, {"key": "diff_biou_stemfuse_vs_dino_head_b100"}, {"key": "diff_biou_stemfuse_vs_dino_head_b400"}, {"key": "diff_biou_stemfuse_vs_dino_head_b3680"}]},
+    {"cells": [{"text": "\\quad $p$"}, {"key": "p_biou_stemfuse_vs_dino_head_b25", "decimals": 3}, {"key": "p_biou_stemfuse_vs_dino_head_b100", "decimals": 3}, {"key": "p_biou_stemfuse_vs_dino_head_b400", "decimals": 3}, {"key": "p_biou_stemfuse_vs_dino_head_b3680", "decimals": 3}]},
+    {"cells": [{"text": "\\quad seed min"}, {"key": "seedmin_biou_stemfuse_vs_dino_head_b25"}, {"key": "seedmin_biou_stemfuse_vs_dino_head_b100"}, {"key": "seedmin_biou_stemfuse_vs_dino_head_b400"}, {"key": "seedmin_biou_stemfuse_vs_dino_head_b3680"}]},
+    {"cells": [{"text": "\\quad seed max"}, {"key": "seedmax_biou_stemfuse_vs_dino_head_b25"}, {"key": "seedmax_biou_stemfuse_vs_dino_head_b100"}, {"key": "seedmax_biou_stemfuse_vs_dino_head_b400"}, {"key": "seedmax_biou_stemfuse_vs_dino_head_b3680"}]},
+    {"cells": [{"text": "\\quad images won (\\%)"}, {"key": "winrate_biou_stemfuse_vs_dino_head_b25", "decimals": 1}, {"key": "winrate_biou_stemfuse_vs_dino_head_b100", "decimals": 1}, {"key": "winrate_biou_stemfuse_vs_dino_head_b400", "decimals": 1}, {"key": "winrate_biou_stemfuse_vs_dino_head_b3680", "decimals": 1}]},
+    {"cells": [{"text": "Thin boundary IoU"},{"key": "diff_bthin_stemfuse_vs_dino_head_b25"}, {"key": "diff_bthin_stemfuse_vs_dino_head_b100"}, {"key": "diff_bthin_stemfuse_vs_dino_head_b400"}, {"key": "diff_bthin_stemfuse_vs_dino_head_b3680"}]},
+    {"cells": [{"text": "\\quad $p$"}, {"key": "p_bthin_stemfuse_vs_dino_head_b25", "decimals": 3}, {"key": "p_bthin_stemfuse_vs_dino_head_b100", "decimals": 3}, {"key": "p_bthin_stemfuse_vs_dino_head_b400", "decimals": 3}, {"key": "p_bthin_stemfuse_vs_dino_head_b3680", "decimals": 3}]},
+    {"cells": [{"text": "\\quad images won (\\%)"}, {"key": "winrate_bthin_stemfuse_vs_dino_head_b25", "decimals": 1}, {"key": "winrate_bthin_stemfuse_vs_dino_head_b100", "decimals": 1}, {"key": "winrate_bthin_stemfuse_vs_dino_head_b400", "decimals": 1}, {"key": "winrate_bthin_stemfuse_vs_dino_head_b3680", "decimals": 1}]}
+  ],
+  "best": {},
+  "decimals": 2,
+  "rule_after": [1, 6]
+}

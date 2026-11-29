@@ -1,0 +1,101 @@
+{
+  "framing": "capability-first",
+  "title": "A Few Hundred Noisy Pairs Can Replace Clean Targets When Training a Gaussian Denoiser",
+  "insight": "Under synthetic Gaussian noise at sigma 25, shooting 400 scenes twice trains a denoiser as well, within 0.2 dB PSNR, as having clean targets for those scenes or shooting 6,400 scenes twice.",
+  "abstract_sketch": "A denoiser can be trained without clean images from scenes shot twice, but anyone planning such a collection needs to know how small it can be and what other training targets give for their camera shots. We train one U-Net with one schedule on clean, averaged, second-noisy-shot and single-shot blind-spot targets under synthetic Gaussian noise, and we count each training set in camera shots. This count lets us weigh a second exposure of one scene against a first exposure of another. At sigma 25, noisy pairs from a few hundred scenes are equivalent within 0.2 dB PSNR to clean-target training on those scenes, to a far larger paired collection, and to each tested strategy with two or more shots per scene at the smallest shot budget. A quarter as many paired scenes lose a little quality, yet still clearly beat the single-shot blind-spot model even when it is given many times more shots.",
+  "figure1": "One column, two stacked panels. (a) What each training target asks you to collect: one row per target with a shot icon for every exposure per scene (single-shot blind spot 1, noisy pair 2, simulated 4-shot average 5, simulated 16-shot average 17), plus the clean target drawn as one input shot and a clean image tagged 'cost not counted'; all rows feed the same U-Net. (b) What the collection buys: PSNR at sigma 25 against camera shots in the training set (log axis), 3-seed means with seed-range bars, one color per target. Noisy pairs run from 200 to 13,600 shots, the two averaged targets sit at 1,700, 6,800 and 13,600 shots, and the blind spot runs from 100 to 13,600 shots. The 800-shot pair point (400 scenes) is drawn large inside a pale guide band of plus or minus 0.2 dB, and the points tested as equivalent to it carry a ring: pairs from 6,400 scenes and the three strategies at 1,700 shots. Past an axis break, a gray ringed marker labeled 'clean target, same 400 scenes' shows the remaining equivalence without placing the clean model on the shot axis. A bracket joins the 200-shot pair point to the 13,600-shot blind-spot point and prints the gap of about 2 dB. The caption says the noise is synthetic, that rings mark paired equivalence tests over 3 seeds (not mere position inside the band), and that pairs from 100 scenes score lower than pairs from 400, 1,600 or 6,400 scenes.",
+  "contributions": [
+    "We compare training targets under one U-Net and one schedule and count each training set in camera shots, covering clean, noisy-pair and blind-spot targets at sigma 15, 25 and 50 with 1,600 scenes, and adding scene counts, shot budgets and simulated averaged targets at sigma 25.",
+    "We show that a small paired collection can stand in for clean targets: at sigma 25, 400 paired scenes are equivalent within 0.2 dB PSNR to clean targets on the same scenes and to 6,400 paired scenes, while 100 paired scenes fall slightly short, and at sigma 15 and 50 equivalence to clean targets holds with 1,600 scenes.",
+    "We show that at each of three shot budgets at sigma 25, strategies with at least two shots per scene lie in one narrow quality band that we do not rank, while the tested single-shot blind-spot model trails each of them by about 2 dB."
+  ],
+  "storyline": "Clean training targets are expensive to capture, and a group that gives them up has to decide what to collect instead: more scenes, more shots per scene, or single shots for a blind-spot model. We count these choices in camera shots while holding the network and schedule fixed. A second independent shot with zero-mean noise is already a valid squared-error target (the Noise2Noise argument of Lehtinen et al.), so the practical matter is how many paired scenes a model of this size needs. At sigma 25, a few hundred suffice among the sizes we test: 400 paired scenes are equivalent within 0.2 dB to clean targets, to 6,400 paired scenes and to the multi-shot strategies at 1,700 shots, whereas 100 paired scenes are slightly worse. The single-shot blind-spot model does not close its gap of about 2 dB there with up to 13,600 scenes, so even those 100 paired scenes finish far ahead of it. In this synthetic setting, a Gaussian denoiser of this size can be planned around a small paired collection instead of clean references or a large single-shot set, and real camera noise is the next test.",
+  "sections": [
+    {
+      "title": "Introduction",
+      "claims": [
+        "contribution_shot_counted_comparison",
+        "n2n_400_scenes_matches_1700_shot_settings",
+        "n2n_equivalent_to_clean",
+        "second_shot_beats_more_scenes",
+        "contribution_shot_budget_guidance"
+      ]
+    },
+    {
+      "title": "Related work",
+      "claims": []
+    },
+    {
+      "title": "Setup: one network and one schedule, with training sets counted in camera shots",
+      "claims": [
+        "same_protocol_four_targets",
+        "limit_seeds_and_shot_accounting"
+      ]
+    },
+    {
+      "title": "A second noisy shot can stand in for the clean target",
+      "claims": [
+        "n2n_equivalent_to_clean",
+        "n2n_clean_gap_small_1600",
+        "pair_and_clean_beat_classical",
+        "qualitative_cases"
+      ]
+    },
+    {
+      "title": "At sigma 25, 400 paired scenes match larger collections, while 100 fall slightly short",
+      "claims": [
+        "n2n_400_scenes_matches_1700_shot_settings",
+        "n2n_no_gain_beyond_400_scenes",
+        "n2n_penalty_at_100_scenes",
+        "multi_shot_equivalent_at_1700",
+        "multi_shot_means_within_tie_band"
+      ]
+    },
+    {
+      "title": "At sigma 25, more single-shot scenes do not close the blind-spot model's gap",
+      "claims": [
+        "second_shot_beats_more_scenes",
+        "blind_flat_in_scenes",
+        "blind_trails_multi_shot_each_budget",
+        "blind_trails_every_setting",
+        "blind_gap_grows_as_noise_falls",
+        "blind_vs_classical_at_noise_extremes",
+        "blind_vs_nlm_sigma25_mixed"
+      ]
+    },
+    {
+      "title": "Limitations and conclusion",
+      "claims": [
+        "scope_synthetic_noise_and_settings",
+        "limit_one_model_one_variant",
+        "limit_seeds_and_shot_accounting",
+        "contribution_shot_budget_guidance"
+      ]
+    }
+  ],
+  "claims": [
+    "same_protocol_four_targets",
+    "contribution_shot_counted_comparison",
+    "contribution_shot_budget_guidance",
+    "n2n_equivalent_to_clean",
+    "n2n_clean_gap_small_1600",
+    "pair_and_clean_beat_classical",
+    "qualitative_cases",
+    "n2n_400_scenes_matches_1700_shot_settings",
+    "n2n_no_gain_beyond_400_scenes",
+    "n2n_penalty_at_100_scenes",
+    "multi_shot_equivalent_at_1700",
+    "multi_shot_means_within_tie_band",
+    "second_shot_beats_more_scenes",
+    "blind_flat_in_scenes",
+    "blind_trails_multi_shot_each_budget",
+    "blind_trails_every_setting",
+    "blind_gap_grows_as_noise_falls",
+    "blind_vs_classical_at_noise_extremes",
+    "blind_vs_nlm_sigma25_mixed",
+    "scope_synthetic_noise_and_settings",
+    "limit_one_model_one_variant",
+    "limit_seeds_and_shot_accounting"
+  ],
+  "risks": "(1) 'Noise2Noise already showed that pairs match clean targets.' The paper does not claim that as new. It adds the collection size: a shot-counted comparison under one protocol, with equivalence tests that relate a stated number of paired scenes to clean targets, a larger paired set and averaged targets. (2) 'The 400-scene result holds at one noise level.' Scene counts and shot budgets were varied at sigma 25 only, and the insight, Figure 1 and headings say so; sigma 15 and 50 support parity with clean targets at 1,600 scenes only. (3) 'Equivalence holds at 400 and 6,400 scenes but not at 1,600.' We report this next to the claim: at 1,600 scenes the mean difference favors the pairs and is not significant, but per-seed differences reach 0.26 dB, so equivalence is not established. At 100 scenes the pairs are lower, and we say so. (4) 'The plateau comes from a small model and short training.' This is possible: the claim is limited to this U-Net and training length, there is no convergence check, and we do not say that data never matters. (5) 'The blind-spot baseline is a single untuned variant.' All deficits are stated for this variant, not for single-shot methods in general, and we report that at sigma 25 PSNR and SSIM disagree against non-local means. (6) 'Three seeds and simulated data.' Tests are paired over 3 seeds without multiple-comparison correction, scene subsets differ across scene counts, averaged targets are simulated, cost ignores scene setup and alignment, and real camera noise is untested and named as the next step."
+}

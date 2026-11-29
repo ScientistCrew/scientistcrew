@@ -21,8 +21,11 @@ Write .scriptorium/ledger.json:
    "scope": "digits, wine, breast cancer; 40% symmetric noise; 5 seeds",
    "evidence": {"numbers": ["acc_dg40_filter_mean", "acc_dg40_ce_mean"], "tests": ["p_dg40_filter_vs_ce"],
                 "figures": [], "tables": []},
+   "holds": {"count": "n_datasets_filter_wins_40", "of": "n_datasets"},
    "strength": "strong",
    "why": "6 to 9 point gains with p < 0.001 on each dataset."}],
+ "limits": [{"term": "deep networks", "tested": "logistic regression and a small MLP",
+             "why": "the filter's out-of-fold predictions come from a linear model"}],
  "brief": [{"claim": "the filter is robust at any noise rate", "status": "narrowed",
             "ledger": ["filter_beats_ce_high_noise"], "why": "only 0 to 40% noise was run"}]}
 ```
@@ -39,6 +42,16 @@ Write .scriptorium/ledger.json:
   a surprising baseline. These often make the best claims.
 - Contribution claims ("we propose", "we show", "we release") need a `method` or result claim behind them; priority
   claims ("first") are left to the novelty examiner and marked weak here.
+- `limits`: the broader classes this study did NOT test but a writer could slide into: the model family above the
+  models run ("linear classifiers", "deep networks" when only logistic regression ran), the data type ("real camera
+  noise" for synthetic noise), the domain ("natural images", "medical images"), the scale ("large datasets"), the
+  task. Each is {"term": the short phrase a sentence would use, "tested": what was run instead, "why": one
+  sentence}. List at least 2, and turn every item under "Anything to avoid" in brief.md into one. Code rejects any
+  paper sentence that uses a limit term without a citation or a limiting word, so pick the phrases writers reach for.
+- A claim whose text says "every", "all", "each", "always" or "consistently" needs `holds`: {"count": a recipe giving
+  the number of settings where it holds, "of": a recipe giving the number of settings it covers}. Add both recipes
+  to paper/sources.py if they do not exist (e.g. with scriptorium_stats.wins over the per-setting means). A strong
+  universal claim must hold in every setting; if it holds in 19 of 20, write the claim as "in 19 of 20 settings".
 - Map every claim in brief.md under `brief`.
 - Ids are lowercase with underscores. Evidence keys must be recipes in numbers.md. Leave `figures` and `tables`
   empty; the outliner fills them.

@@ -1,0 +1,9 @@
+\section{Conclusion}\label{sec:conclusion}
+
+On pet segmentation with Oxford-IIIT Pet, a convolutional head on frozen DINOv2 is above a linear head on the same features on region IoU and both boundary scores at every label budget.
+After correction over budgets, region IoU and a boundary score order two methods oppositely only when one is the linear head and the other a fine-tuned model.
+Against the FPN, this happens once, on thin boundary IoU with 25\src{n_labels_b25} labels.
+The convolutional head's similar cases hold only in means.
+Still, the method that leads on mean region IoU also leads on mean boundary IoU at every budget.
+From 100\src{n_labels_second} labels up, StemFuse adds a small boundary gain over the convolutional head, a gain that does not survive correction.
+On this evidence from one binary dataset, comparisons of label-efficient segmenters should vary the head and report boundary IoU beside region IoU.\label{end:main}

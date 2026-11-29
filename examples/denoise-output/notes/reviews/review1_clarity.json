@@ -1,0 +1,92 @@
+{
+  "summary": "The paper compares clean, simulated averaged, Noise2Noise and masked-pixel blind-spot training targets with one U-Net under synthetic Gaussian noise, counting noisy training data in camera shots. It reports that Noise2Noise stays close to a clean-target reference at 1,600 scenes and that, at sigma = 25, Noise2Noise on 100 scenes beats this blind-spot variant on 13,600 scenes by 1.99 dB, while multi-shot strategies at equal shot budgets are left unranked.",
+  "strengths": [
+    "The question is concrete and practical (shoot a static scene twice or capture more scenes), and counting data in camera shots gives the reader an easy frame to remember.",
+    "Figure 1 puts the main contrast on page 1 (200 shots against 13,600 shots, +1.99 dB), and each method keeps the same color across figures.",
+    "Table 1 and the 'Three experiments' paragraph let a reader reconstruct each arm's input, target, loss pixels and shot cost, and which settings each experiment varies.",
+    "Claims are carefully scoped: non-significance is separated from equivalence, averaged targets are labeled as simulated, ties are not ranked, and the limitations are frank (one blind-spot variant, no convergence check, one noise level for the scene and budget tests).",
+    "Method names are used consistently, and the result tables mark metric direction with arrows."
+  ],
+  "weaknesses": [
+    {
+      "issue": "Settings and runs are often named indirectly, so the reader has to solve references before reading the claim: 'the remaining noise level', 'the count of Table 2', 'the larger of those runs', 'that 16-shot run on fewer scenes', 'In between', 'the two higher levels', 'a high-noise example', 'its larger runs', 'the whole pool' (used in the abstract and introduction before the pool is defined in Sec. 3) and 'far fewer scenes'. The headline number is attached to 'the larger of those runs', which points back to the previous paragraph.",
+      "where": "Abstract sentences 4 and 5; Sec. 1 paragraph 3; Sec. 4.1 'Parity depends on the scene count', 'The blind-spot PSNR deficit widens' and 'The blind spot beats both classical methods'; Sec. 4.2 'So Noise2Noise...' and 'Noise2Noise dips'; Sec. 4.3 last paragraph; Sec. 5 Conclusion",
+      "severity": "major",
+      "suggestion": "Name every setting by its value: 'sigma = 25', '1,600 scenes', '100 scenes', '13,600 scenes', 'between sigma = 25 and 50', 'the 100-scene 16-shot-average run (1,700 shots)'. In the headline sentence write 'Noise2Noise on 100 scenes (200 shots) leads the blind-spot model on 13,600 scenes by 1.99 dB (Table 4)'. If a per-paragraph limit on numbers binds, cut a hedging sentence or split the paragraph rather than replace a value with a pointer."
+    },
+    {
+      "issue": "The findings are hard to extract because they are worded as deductions or as statements about what is not claimed. The abstract gives no effect size and spends its fifth sentence on ranking and equivalence rules, with an 'equivalence margin' it never states. Contribution 3 ends on 'which our budgets do not rank'. The Sec. 4.3 heading is a statistical caveat, although the section's clearest result is the 2.14 to 2.33 dB lead over the blind spot at equal budgets. Sec. 4.2 presents the 100 versus 13,600 scene comparison as following 'from the flat curve and the deficit at each equal scene count' (Sec. 1 also says 'so'), although both runs were trained and compared directly.",
+      "where": "Abstract; Sec. 1 paragraph 3 and contribution list; Sec. 4.2 'So Noise2Noise on far fewer scenes beats the blind spot'; Sec. 4.3 heading",
+      "severity": "major",
+      "suggestion": "Lead each place with the measured result and its scope, then at most one caveat. Abstract: state that 100 scenes shot twice beat 13,600 single-shot scenes for this blind-spot model at sigma = 25, and reduce the multi-shot sentence to 'multi-shot strategies are within 0.2 dB of each other and we do not rank them'. Retitle Sec. 4.3 'At sigma = 25 and equal shot budgets, every multi-shot strategy leads our blind spot'. Replace 'This follows from...' with the two measured PSNR values (30.06 and 28.07 dB)."
+    },
+    {
+      "issue": "The text asks the reader to track four overlapping labels (different, equivalent, inconclusive, tie) plus bold type, while the tables do not show the outcomes. Method names are bolded by the 0.2 dB tie rule even where the bold pair is inconclusive (Table 2, sigma = 25) or significantly different (Table 3, 100 scenes), and Sec. 4.2 reports a pair that is both significantly different and equivalent. The central parity claim (equivalence at sigma = 15 and 50) cannot be read from any table. The one interval printed, in the Table 2 caption, is described only as 'at our test level', so the reader cannot tell its confidence level or how it relates to the two one-sided tests.",
+      "where": "Sec. 3 'Baselines and statistics'; captions and bold type of Tables 2, 3 and 4; Sec. 4.1 to 4.3",
+      "severity": "major",
+      "suggestion": "Add a row to Table 2 (and to Table 3) giving Noise2Noise minus clean target with its paired interval and a mark for 'equivalent'. State the level in the caption; to match two one-sided tests at 0.05, print 90% intervals from the same per-seed differences (the interval now quoted for sigma = 25 appears to be the 95% one). Drop bold method names, or bold values and say bold means only 'within 0.2 dB of the best'. Then remove the lists of test outcomes from the captions and most of them from the prose."
+    },
+    {
+      "issue": "The paragraph 'Parity depends on the scene count' cannot be followed on first read, especially the sentence on 'the restricted, fixed-input reference' that varies 'by just over the tie margin' with Table 2 using 'its lowest mean'. It also omits the 100-scene result, where Noise2Noise is significantly below the clean target and which appears only in Sec. 4.2. What the paragraph does report (equivalent at 400 and 6,400 scenes, inconclusive at 1,600) shows no dependence on scene count that a reader can see, so the heading is not supported where it stands.",
+      "where": "Sec. 4.1, second paragraph; Sec. 4.2 'Noise2Noise dips on 100 scenes'; Table 3",
+      "severity": "major",
+      "suggestion": "Merge the two paragraphs. Say that at sigma = 25 Noise2Noise minus clean target is -0.18, -0.03, +0.17 and +0.02 dB at 100, 400, 1,600 and 6,400 scenes (or put this row in Table 3 and cite it), that it is significantly below at 100 scenes, and that the 1,600-scene result is inconclusive, at the count where the clean-target mean is lowest (30.13 dB, against up to 30.35 dB at other counts). Head the paragraph with that finding, for example 'At sigma = 25, Noise2Noise falls below the clean target at 100 scenes'."
+    },
+    {
+      "issue": "A reader of the title, abstract and introduction will assume the blind-spot comparator is stronger than a training-free method. At sigma = 25 its mean PSNR (28.00 to 28.07 dB in Tables 3 and 4) is below non-local means (28.21 dB) at every scene count, with inconclusive PSNR and higher SSIM at 1,600 scenes. The text says this only at the end of a paragraph about break-even points, and the Figure 1 caption never mentions the non-local means line it draws.",
+      "where": "Figure 1(b) and caption; Sec. 1 paragraph 3; Sec. 4.2 'The lead is consistent, with no break-even point'",
+      "severity": "minor",
+      "suggestion": "Name the gray dashed line in the Figure 1 caption and add one sentence where the headline is first stated: this blind-spot variant stays below non-local means in mean PSNR at sigma = 25 (tested at 1,600 scenes only: inconclusive, SSIM higher)."
+    },
+    {
+      "issue": "Figure 1 misleads or underexplains in several places. The sideways offset on a log shot axis draws the 13,600-shot 16-shot-average marker at roughly 16,000 shots or more, beyond the largest budget. The bracket 'Multi-shot means span 0.11 dB' covers only the budget settings, although the 200-shot Noise2Noise point below it is also multi-shot. The arrow label compares '100 vs. 13,600 scenes' on an axis in shots. The circles are not explained. Panel (a) does not say what the input and target are for either method.",
+      "where": "Figure 1 and caption",
+      "severity": "minor",
+      "suggestion": "Reduce the offset and mark the three budgets with ticks or faint vertical lines; label the bracket 'multi-shot at 1,700 to 13,600 shots'; write '200 vs. 13,600 shots' or give both units; label the arrows in (a) 'target: second shot' and 'target: the masked pixels'; say that the circles mark the headline pair."
+    },
+    {
+      "issue": "Figure 2 is too small to show what the caption describes: it is included at 0.7 of the column, so 7.5 pt labels print at about 5 pt and each tile is about half an inch wide. The caption phrase '10th-percentile image (not the minimum) of Noise2Noise minus clean-target PSNR' is hard to parse and gives no reason for this choice. The figure shows sigma = 50, where the blind spot beats both classical methods, so it does not illustrate the sigma = 25 headline, and the text cites it only in a parenthesis.",
+      "where": "Figure 2 and caption; Sec. 4.1 last paragraph",
+      "severity": "minor",
+      "suggestion": "Set it at full column width (space can come from removing the repeated caveats listed below). Rewrite the caption: 'We show an image on which Noise2Noise does relatively poorly against the clean target (10th percentile of their PSNR difference); even here they are 0.09 dB apart.' Say in the text that the figure is a sigma = 50 illustration and does not bear on the sigma = 25 comparison."
+    },
+    {
+      "issue": "Tables 3 and 4 split one story and repeat values. The 200 and 800 shot rows of Table 4 repeat the 100 and 400 scene Noise2Noise values of Table 3, which the caption does not say. The flat blind-spot claim (100 to 13,600 scenes) needs both tables because Table 3 stops at 6,400. The Table 4 caption carries test outcomes and a cross-block comparison (16-shot average against Noise2Noise on 100 scenes) that the reader has to assemble from rows in different blocks.",
+      "where": "Tables 3 and 4; Sec. 4.2 'Our blind spot is flat'",
+      "severity": "minor",
+      "suggestion": "Say in the Table 4 caption that the first block repeats scene-count runs, point to Figure 1(b) for the flat curve up to 13,600 scenes, and move the same-scene comparisons into the text or a small difference row. Cut the Table 4 caption to what is shown and the bold rule."
+    },
+    {
+      "issue": "Terms are used before a new reader can know them. The introduction never says what a blind spot does (the mechanism first appears in Sec. 3). 'Blind spot' is used as a noun for a model ('our blind spot loses much more'). 'Fixed-input clean target' appears in the contributions before Sec. 3 explains it. 'Arm' and 'fresh noise' are not explained. In Table 1 the last column headed sigma means the levels each arm was run at, next to targets that also use sigma.",
+      "where": "Sec. 1 paragraph 2 and contributions; Sec. 3 'Training targets'; Table 1",
+      "severity": "minor",
+      "suggestion": "Add one clause in Sec. 1: 'a blind-spot model hides some input pixels and learns to predict their noisy values from the neighbors'. Write 'blind-spot model' for the model. Define the clean-target reference (one fixed noisy input per scene) at first use, and rename the Table 1 column 'Run at sigma'."
+    },
+    {
+      "issue": "Results are fragmented into short run-in blocks that depend on one another ('Nor do they give an allocation rule', 'On 400 scenes, they do not'), five of them in Sec. 4.3 for about a dozen sentences. The Sec. 4.1 heading covers only parity, although half of the subsection is about classical baselines and the blind-spot deficit; 'Both learned targets beat the classical baselines' reads as if the blind spot were not learned.",
+      "where": "Sec. 4.1 to 4.3",
+      "severity": "minor",
+      "suggestion": "Merge Sec. 4.3 into two paragraphs: (1) multi-shot against blind spot at equal budgets; (2) among multi-shot strategies, including the 100 and 400 scene same-scene tests. Extend the Sec. 4.1 heading to mention the blind-spot deficit, and write 'Noise2Noise and the clean target beat both classical baselines'."
+    },
+    {
+      "issue": "Repeated caveats and meta sentences use space and blur the message. 'The blind spot never reaches Noise2Noise at any tested count, so we measure no exchange rate' appears almost verbatim in Sec. 1 and Sec. 4.2. The under-training caveat is given in both Sec. 4.2 and Limitations. 'We claim neither confirmation nor contradiction' and 'so again we claim neither' do not tell the reader what was found. The Limitations list of untested items is a long chain that is hard to parse, and the sentence about recomputing results with the Scriptorium pipeline does not help a reader follow the study.",
+      "where": "Sec. 1 paragraph 3; Sec. 3 last sentence; Sec. 4.2; Sec. 5 Limitations",
+      "severity": "minor",
+      "suggestion": "State each caveat once, in Limitations, split into short sentences (noise and settings; blind-spot training; missing baselines; statistics; cost). Replace each 'we claim neither' sentence with one sentence on how the setups differ, delete the repeated exchange-rate sentence, and move the tooling sentence out of the main text."
+    },
+    {
+      "issue": "The title is a full result sentence with every qualifier attached (two scene counts, 'Basic Masked-Pixel Blind-Spot Model', noise type and sigma). It is hard to parse and to remember, and the idea of a second shot does not appear in it.",
+      "where": "Title",
+      "severity": "minor",
+      "suggestion": "Use a shorter title that keeps the essential scope, for example 'A Second Shot versus More Scenes for a Basic Blind-Spot Denoiser under Gaussian Noise', and leave the scene counts and sigma to the abstract's headline sentence."
+    }
+  ],
+  "questions": [
+    "Is the heading 'Parity depends on the scene count' meant to refer to the significant gap at 100 scenes, the inconclusive result at 1,600 scenes, or both?",
+    "Is the interval in the Table 2 caption (-0.08 to 0.43 dB) a 95% interval, and how should a reader relate it to the two one-sided tests at 0.05?",
+    "Both the 100-scene Noise2Noise run and the 13,600-scene blind-spot run were trained. Why is their comparison presented as following from the flat curve and the equal-scene deficits?"
+  ],
+  "scores": {"soundness": 3, "presentation": 2, "contribution": 2},
+  "overall": 5,
+  "confidence": 4
+}

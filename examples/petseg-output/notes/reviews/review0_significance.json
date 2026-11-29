@@ -1,0 +1,106 @@
+{
+  "summary": "The paper compares six segmenters (two U-Nets, an FPN, and three decoders on a frozen DINOv2 ViT-S/14) on binary Oxford-IIIT Pet at four label budgets with three seeds. It reports that some light heads on frozen features beat a fine-tuned FPN on region IoU but trail it on boundary IoU, and that StemFuse, a decoder with a shallow full-resolution stem, gains about a point or less of boundary IoU over a convolutional head at the larger budgets, with no per-budget gain surviving Holm correction. The reporting is candid, but the advance is small and narrow for CVPR.",
+  "strengths": [
+    "Claims are unusually candid. The null result at 25 labels, the failure of the StemFuse gains under Holm correction, the per-image win rates against the FPN and the limits of attribution are all stated.",
+    "The study design is clean and easy to understand: shared labeled subsets per seed, four budgets, three seeds, the full test split, region IoU beside boundary IoU at two band widths, and per-image paired analysis in addition to seed-level tests.",
+    "Qualitative cases are fixed by a percentile rule, include the cases where StemFuse loses, and show every main method on the same crop.",
+    "The parameter accounting separates trained from total parameters, so the frozen backbone is not hidden.",
+    "The data show a practically useful point: on identical frozen features, the choice of head (convolutional against linear) changes boundary IoU by several points at every budget."
+  ],
+  "weaknesses": [
+    {
+      "issue": "The central finding adds little to what is already known. That region IoU and a boundary measure can order models differently is the reason boundary measures exist, and the recommendation to report boundary IoU beside region IoU is the position of the work the paper cites (Sec. 5 says it agrees with that work). The new evidence is narrow. Against the FPN, the convolutional head reverses significantly only on the 5 px band, at 100 and 3,680 labels, by about 1.4 and 0.6 points with region leads of about 0.6 and 0.3 points. The only significant reversal on the 13 px band is for a linear probe at 25 labels. The FPN is the single reference for reversals, and the convolutional head shows none against the U-Net. A reader cannot tell how often the metrics disagree or how much it would change a model choice.",
+      "where": "Abstract; Sec. 1, first contribution; Sec. 4.2; Sec. 5 'What changes for comparisons'",
+      "severity": "major",
+      "suggestion": "State what is new beyond 'the metrics can differ'. From the existing runs, count over all method pairs, budgets and both bands how often the signs of the region IoU difference and of the boundary IoU difference disagree, how many of those cases are significant on both sides, and the typical margins. Report that count with the FPN cases as examples. Lead the practical takeaway with the decoder effect on identical features (convolutional against linear head, roughly 2.4 to 5.8 points of boundary IoU), which is far larger than the convolutional-head reversals."
+    },
+    {
+      "issue": "The headline reversal is held to a weaker statistical standard than the StemFuse gain. Holm correction is applied and reported for the StemFuse gains but not for the reversals. Applying the same correction over the four budgets to the recorded p-values, neither side of either convolutional-head reversal survives: thin boundary IoU against the FPN gives about 0.07 at 100 labels and 0.08 at 3,680, and region IoU about 0.09 and 0.07. For the linear head at 25 labels, region IoU (about 0.03) and the thin band (about 0.04) survive, but the 13 px band (about 0.09) does not. The abstract, first contribution, Figure 1a rings and conclusion present these reversals as the main result without saying this.",
+      "where": "Abstract; Sec. 1 contributions; Sec. 4.2; Figure 1a; Sec. 6",
+      "severity": "major",
+      "suggestion": "Use one correction rule for all families of tests. Add recipes for the adjusted p-values of the head-against-FPN comparisons, mark in Figure 1a which reversals survive, and rest the headline on the surviving case (linear head, 25 labels, thin band). Describe the convolutional-head reversals as suggestive."
+    },
+    {
+      "issue": "The title and framing attribute the boundary loss to frozen features, and StemFuse is motivated by the 14 px grid, but the paper's own results point elsewhere. The convolutional head predicts on the patch grid yet has higher boundary IoU than the U-Net (ResNet-34), which decodes to full resolution, at every budget. On the 13 px band it differs significantly from the FPN only where it is higher. StemFuse, also on frozen features, is above both fine-tuned models on all three scores with all labels. Stopping the StemFuse decoder at 1/4 is not significantly worse than full resolution (all variants keep the full-resolution stem block). The outcome depends on the head and the budget, and no direct evidence shows that resolution is the bottleneck.",
+      "where": "Title; Sec. 1 paragraph 'We therefore try another decoder'; Sec. 3 'A stem on the full-resolution image'; Sec. 4.3; Table 2; Table 4",
+      "severity": "major",
+      "suggestion": "Retitle and reframe around the head on frozen features (some light heads lose the contour, others do not). In Sec. 3 or 4.3, say directly that neither the U-Net comparison nor the resolution ablation supports the grid explanation, and present StemFuse as a test of whether a full-resolution path helps, with a small answer."
+    },
+    {
+      "issue": "StemFuse does not stand as a contribution. The paper claims no new kind of decoder, compares it with no other detail-recovery method (this is left open in Sec. 5), and its closest reference, the convolutional head, also differs in resolution, width and depth. The gain is at most about 1.1 points, does not survive correction, and is absent at 25 labels, the few-dozen-label regime the introduction motivates. Against the FPN at 100 labels, StemFuse wins on fewer than half of the images at both widths and has a lower mean thin boundary IoU. A practitioner gets no clear reason to use it.",
+      "where": "Sec. 1, second contribution; Sec. 2 'Recovering spatial detail'; Sec. 4.4; Sec. 5",
+      "severity": "major",
+      "suggestion": "Demote StemFuse from a standalone contribution to a probe within the label-budget study and fold its bullet into the study bullet. State in the introduction that it does not help at the label budget that motivates the work, and that no comparison with DPT-style decoders or feature upsamplers was run, so no relative merit is claimed."
+    },
+    {
+      "issue": "Placement against the closest prior work is incomplete. ViT-Adapter is described only as giving a ViT image-related inductive biases, set apart with 'instead'. Its method includes a convolutional spatial prior module that runs on the input image beside the ViT, which makes it a close relative of StemFuse. Work that improves boundaries by training a small fusion module on a frozen foundation model, such as HQ-SAM (Ke et al., 2023), is not discussed. The reader cannot see what StemFuse changes relative to these.",
+      "where": "Sec. 2 'Recovering spatial detail'",
+      "severity": "major",
+      "suggestion": "Verify and describe the convolutional branch of ViT-Adapter, add HQ-SAM or a comparable frozen-backbone boundary method after checking it, and end the paragraph with the concrete differences (for example, no interaction back into the ViT, fusion up to full resolution, training from few masks) and a statement that none of these is compared experimentally."
+    },
+    {
+      "issue": "The size of the StemFuse gain is never put in context, so a reader cannot judge what 'small' means in practice. In the same tables, the convolutional head gains about 2.9 points of boundary IoU from 100 to 400 labels and sits 2.4 to 5.8 points above the linear head, and the fine-tuned-backbone variant is about 1.7 points above frozen StemFuse at 100 labels. StemFuse adds 0.5 to 0.9 points over the convolutional head on the 13 px band at the three larger budgets.",
+      "where": "Sec. 4.4, Table 3",
+      "severity": "major",
+      "suggestion": "Add two sentences comparing the gain with the effect of more labels, of the head choice and of fine-tuning, with recipes for these differences, and say what that implies: where more images can be labeled, that likely matters more than this decoder change."
+    },
+    {
+      "issue": "External validity of the boundary conclusions is weaker than the scope paragraph suggests. The evidence is one binary pet dataset on which the frozen-feature methods already exceed 90 region IoU with 25 labels. The foreground also includes the trimap border band, so the ground-truth contour is the outer edge of an annotation uncertainty zone, and boundary scores (especially at 5 px) measure agreement with that edge. Figure 4 row two shows why this matters: the text says StemFuse 'stays close to the fur' while the head loops into the region the ground truth covers, yet the head has the higher whole-image score (53.5 against 52.1). A reader cannot tell which contour is meant to be better.",
+      "where": "Sec. 4.1 'Data'; Sec. 4.4 'Qualitative cases'; Figure 4; Sec. 5 'Scope'",
+      "severity": "major",
+      "suggestion": "Define the ground-truth contour explicitly in Sec. 4.1 and say in Sec. 5 that boundary rankings may depend on this choice. In the qualitative paragraph, report that the head scores higher in row two and explain how this ground truth treats a contour that stays near the visible fur. Keep the reporting recommendation tied to this setting."
+    },
+    {
+      "issue": "Sec. 4.3 and the full-width Figure 3 take much space for readings with no clear consequence. Boundary IoU being lower than region IoU is expected from a stricter measure (the text says the gap does not locate errors), and the finding that more points are gained on boundary IoU reverses for the frozen-feature methods when gains are measured against the remaining shortfall. The reader is left without a conclusion, and the Figure 3 caption states only the first of the two opposite readings.",
+      "where": "Sec. 4.3; Figure 3 caption and panel (b)",
+      "severity": "minor",
+      "suggestion": "Cut the section to the label curves and two sentences saying that the comparison of gains depends on the scale, drop panel (b) from the main text, and mention both readings wherever the gains are summarized. Use the space for the pairwise disagreement count and corrected p-values."
+    },
+    {
+      "issue": "Comparisons with the ImageNet models mix backbone pretraining, freezing, decoder design and output resolution, under one fixed schedule that gives about 960 draws per image at 25 labels and about 6.5 at 3,680. The output resolution of the FPN logits is not stated. This limits what a reversal against the FPN says about frozen features.",
+      "where": "Sec. 4.1 'Methods' and 'Training'; Sec. 4.2",
+      "severity": "minor",
+      "suggestion": "State the logit resolution of every method (check the FPN library default in the installed version), give the draws per image at the end budgets, and describe the reversals as differences between whole pipelines."
+    },
+    {
+      "issue": "The story is hard to find. Correction status is repeated in about ten places (abstract, introduction, contribution bullet, captions of Figures 1 and 2 and Table 3, Secs. 4.4, 5 and 6), the abstract is a chain of conditions, and phrases such as 'the second-smallest and the largest label budget' force the reader to translate back to numbers.",
+      "where": "Abstract; Sec. 1; Sec. 4",
+      "severity": "minor",
+      "suggestion": "Write '100 and 3,680 labels', state the correction rule once in Sec. 4.1 and its outcome once in the abstract and once in each results subsection, and end the abstract with one sentence a reader can act on."
+    },
+    {
+      "issue": "The two panels of Figure 1 tell different stories. Panel (a) is about reversals against the FPN, while panel (b) shows only the convolutional head against StemFuse, with no FPN. At print size the two predictions look nearly the same, the tint for wrong pixels mentioned in the caption is hard to see, and the text in panel (a) is very small.",
+      "where": "Figure 1",
+      "severity": "minor",
+      "suggestion": "Add the FPN prediction for the same case (it already appears in Figure 4), zoom into the segment where the contours differ, strengthen the tint or drop it, and enlarge the text in panel (a)."
+    },
+    {
+      "issue": "Figure 2 spends two of its three panels repeating the metric message of Figure 1 and the numbers of Table 3, while Table 2, the main evidence, is shrunk until it is barely legible.",
+      "where": "Figure 2; Table 2",
+      "severity": "minor",
+      "suggestion": "Keep only the architecture panel in Figure 2 and use the space to set Table 2 as three stacked metric blocks at a readable size."
+    },
+    {
+      "issue": "Two analyses dilute the message: the across-budget comparison pairs seeds trained on different images and gives mostly weak support, and the post hoc average over the three larger budgets leaves out the budget with the null result.",
+      "where": "Sec. 4.2 'Across label budgets'; Sec. 4.4 'Limits across seeds'",
+      "severity": "minor",
+      "suggestion": "Remove both, or move them out of the main text with an explicit exploratory label."
+    },
+    {
+      "issue": "The review header reads CVPR 2026 although the target is CVPR 2027, and the sentence about the writing pipeline sits inside the Data paragraph, where it interrupts the dataset description.",
+      "where": "main.tex (confYear); Sec. 4.1 'Data'",
+      "severity": "minor",
+      "suggestion": "Set the conference year to 2027 and move the pipeline statement to a footnote outside the Data paragraph."
+    }
+  ],
+  "questions": [
+    "Across all method pairs, budgets and both band widths, in what fraction of cases do region IoU and boundary IoU order the methods differently, and how many of these survive the correction used for StemFuse?",
+    "Which method would you recommend to a practitioner with 25 labels and with 100 labels, and would region IoU alone have led to a different choice?",
+    "How wide is the trimap border band after resizing to 448 x 448, compared with the 5 px and 13 px bands?",
+    "What boundary IoU does an oracle on the 32 x 32 grid reach after bilinear upsampling? This needs only the ground-truth masks and would show whether the grid can limit the observed scores at all.",
+    "At what resolution does the FPN baseline produce its logits?"
+  ],
+  "scores": {"soundness": 2, "presentation": 2, "contribution": 1},
+  "overall": 3,
+  "confidence": 4
+}

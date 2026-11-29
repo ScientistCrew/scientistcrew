@@ -1,0 +1,48 @@
+{
+ "verdict": "revise",
+ "issues": [
+  {
+   "issue": "The method names under (b) zigzag over two rows, and every second one hangs from a long grey leader line. The lines look like stray rules or downward extensions of the plot, the labels have to be traced back to their bar pairs, and this is the first thing that looks unfinished at page size. 'Convolutional head' is too wide for a vertical-bar slot, so nudging the offsets will not solve it.",
+   "fix": "Turn (b) into horizontal grouped bars and remove the annotate and leader-line code. Put the six names on the y axis in the planned order (U-Net (scratch) at the top, StemFuse at the bottom), level, on one or two lines. Put 'Gain, 25 to 3,680 labels (points)' on the x axis, starting at 0. Draw region IoU (hatched) as the upper bar and boundary IoU (solid) as the lower bar of each pair, with xerr, seed dots spread vertically and 'n.s.' to the right of the scratch pair. Put the grey style key at the lower right, where the bars are short. In the caption, change 'left bar' and 'right bar' to 'upper' and 'lower'. This departs from the vertical layout in the spec; if vertical bars must stay, set all six names on one line each at the same 35 degree angle, right-anchored to their ticks, with no leader lines.",
+   "severity": "major"
+  },
+  {
+   "issue": "The title '(a) Test scores' is centred over the whole axes, including the room for the band names, while the x label is centred under the data. The two sit visibly out of line with each other, and the title appears shifted to the right of its plot.",
+   "fix": "Give the (a) title the same x fraction already computed for the x label (pass x=... to axa.set_title), or left-align both panel titles with loc='left', as the Figure 1 panel titles appear to be.",
+   "severity": "minor"
+  },
+  {
+   "issue": "U-Net (scratch) has a wide solid rectangle in the top legend while the other five have line and marker handles. It reads as a different kind of entry, a solid fill also means boundary IoU in the (b) key, and nothing in the figure says why this method is absent from (a).",
+   "fix": "Label the entry 'U-Net (scratch), (b) only'. Alternatively, once (b) names every method on its axis, drop this entry from the top legend and keep the legend to the five lines of (a).",
+   "severity": "minor"
+  },
+  {
+   "issue": "In (b) the dark U-Net (scratch) pair is the tallest, comes first and shows no difference between the metrics. It draws the eye before the five pretrained pairs that carry the message.",
+   "fix": "Keep the order, but separate U-Net (scratch) from the pretrained methods with a wider gap and a thin grey divider, and add a small grey 'Pretrained' label beside the group of five.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The sideways offsets in (a) are large enough to be seen as different label budgets: StemFuse, drawn at the largest positive offset, appears to sit and end to the right of the 25 and 3,680 ticks. The top band still overlaps despite the offsets.",
+   "fix": "Put StemFuse at offset 0 so that our points sit exactly on the ticks, spread the other four around it, and reduce the largest offset from 0.09 to about 0.06 decades. Keep the caption sentence about the sideways shift. The merged region IoU lines are acceptable; do not break the axis to separate them.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The bottom band is labelled 'Boundary IoU, 5 px', but the notation notes name this metric 'thin boundary IoU', and the figure maker's caption uses that name.",
+   "fix": "Label the band 'Thin boundary IoU,\\n5 px' (check that it still fits to the right of the data), so that the figure and caption use one name.",
+   "severity": "minor"
+  },
+  {
+   "issue": "'n.s.' floats above the U-Net (scratch) pair without showing that it refers to the comparison between the two bars.",
+   "fix": "Draw a thin bracket spanning the two bars (along their ends if (b) becomes horizontal) and set 'n.s.' on it.",
+   "severity": "minor"
+  }
+ ],
+ "strengths": [
+  "The gap between region IoU and both boundary IoU bands reads at once in (a): one unbroken axis, empty space between the bands and direct band names instead of a second legend.",
+  "The second half of the message is clear in (b): for all five pretrained methods the solid bar stands well above the hatched one, on a zero baseline.",
+  "Seed variation is shown honestly, with sample sd bars in both panels, the three seed dots in (b) and the non-significant scratch comparison marked.",
+  "Method colours match the qualitative grid, and the shared markers match Figure 1.",
+  "The grey hatched and solid key separates the metric encoding from the method colours and sits in empty space.",
+  "The caption states that the comparison is in absolute points and that the share-of-shortfall view goes the other way for the frozen methods."
+ ]
+}

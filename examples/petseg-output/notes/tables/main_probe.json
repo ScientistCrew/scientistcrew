@@ -1,0 +1,8 @@
+{
+  "caption": "Unused scratch file from setting Table main; safe to delete.",
+  "label": "tab:unused_probe",
+  "columns": ["Unused", "scratch", "file"],
+  "rows": [
+    {"cells": [{"text": "Unused"}, {"text": "scratch"}, {"text": "file"}]}
+  ]
+}

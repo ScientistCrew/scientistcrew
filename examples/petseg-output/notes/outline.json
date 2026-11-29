@@ -1,0 +1,605 @@
+{
+  "title": "Frozen Features Can Win on Region IoU and Lose on Boundary IoU",
+  "storyline": "With 25 labeled pet images, all three frozen DINOv2 methods already exceed 90 region IoU and have a higher mean than both fine-tuned ImageNet models, which makes the choice of segmenter look settled. Boundary IoU can order the same models differently: the linear head trails the fine-tuned FPN at both band widths at every budget, including 25 labels where its region IoU is higher, and the convolutional head beats the FPN on region IoU but trails it on the thin band at 100 and 3,680 labels. Boundary IoU also stays far below region IoU for every pretrained model even with all 3,680 labels, with or without a patch grid, and from 25 to 3,680 labels the pretrained models gain more points of it than of region IoU at 13 px (as a share of the remaining shortfall, the frozen methods improve more on region IoU). Motivated by the 14 px patch grid, a design rationale that we do not test as a cause, StemFuse keeps the backbone frozen and adds a shallow full-resolution path fused coarse to fine with the patch features. Against the convolutional head it gives a small boundary gain on a modest majority of test images at 100, 400 and 3,680 labels (the 13 px gain at 100 is not significant over seeds), none at 25 and no significant region IoU difference, and at 3,680 labels it is above both fine-tuned models on all three scores. The practical change is to compare label-efficient segmenters on boundary IoU beside region IoU and to treat the decoder on frozen features as part of what determines the contour.",
+  "sections": [
+    {
+      "id": "abstract",
+      "file": "abstract",
+      "title": "Abstract",
+      "wave": 2,
+      "words": 190,
+      "goal": "The reader knows in one paragraph that region IoU and boundary IoU can rank label-efficient segmenters differently, what StemFuse is, how large and where its effect is, and on what evidence.",
+      "points": [
+        "Segmentation masks are costly; a small head on a frozen self-supervised backbone already reaches high region IoU on pet segmentation from 25 masks, above fine-tuned ImageNet models (grant what works first).",
+        "Contrast sentence with the central claim in italics: region IoU alone does not tell which label-efficient segmenter draws the better contour; against a fine-tuned FPN, light heads on frozen DINOv2 lead on region IoU and trail on boundary IoU (linear head at both band widths at the smallest budget, convolutional head on the thin band at two larger budgets).",
+        "We present StemFuse: a shallow convolutional stem on the full-resolution image, fused coarse to fine with the frozen patch features, training under 1M parameters (0.99M).",
+        "Evidence: six methods, four label budgets, three seeds, region IoU and boundary IoU at two band widths; over the same backbone with a convolutional head StemFuse gives a small boundary gain at the three larger budgets and none at the smallest, and with all training images it is above both fine-tuned ImageNet models on all three scores.",
+        "Close on scope and implication: one binary dataset, and comparisons of such models should report boundary IoU beside region IoU. No list of scores, no code link (anonymous review)."
+      ],
+      "claims": [
+        "light_heads_trail_on_boundaries",
+        "frozen_high_iou_few_labels_margin_narrows",
+        "method_stemfuse",
+        "stemfuse_boundary_gain_over_head",
+        "stemfuse_no_gain_at_25",
+        "stemfuse_full_set_above_imagenet",
+        "contribution_label_budget_study",
+        "scope_one_task_fixed_protocol"
+      ],
+      "numbers": ["n_labels_b25", "params_m_stemfuse"],
+      "figures": [],
+      "tables": [],
+      "cites": []
+    },
+    {
+      "id": "intro",
+      "file": "01_intro",
+      "title": "Introduction",
+      "wave": 2,
+      "words": 680,
+      "goal": "The reader believes that a high region IoU from few labels does not settle which segmenter draws the better contour, sees the reversal in Figure 1, and knows that StemFuse is a response with a small, scoped effect.",
+      "points": [
+        "Masks are expensive, so practitioners want segmenters that learn from a few dozen of them; frozen self-supervised backbones such as DINOv2 with a light trained head are a natural choice, and on Oxford-IIIT Pet all three frozen-feature methods pass 90 region IoU from 25 labeled images, above both fine-tuned ImageNet models (U-Net, FPN). Grant this before the gap.",
+        "The gap, with a pointer to Figure 1(a): region IoU does not settle the contour. Against the fine-tuned FPN, the linear head leads on region IoU at the smallest budget yet trails at both boundary band widths, and the convolutional head leads on region IoU yet trails on the thin band at two larger budgets. State the central claim once in italics: region IoU alone does not tell which label-efficient segmenter draws the better contour. Name its limits in one sentence: the reversals are against the FPN only, none appears at the 400-label budget, and the convolutional head against the FPN is unresolved on the 13 px band at the three larger budgets.",
+        "Boundary IoU also stays far below region IoU for every pretrained model, including the U-Net and FPN that have no patch grid, and keeps rising with labels; boundary IoU is the stricter score, so we do not claim the errors sit at boundaries. The decoder on the same frozen features already changes the contour: the convolutional head beats the linear head on all three scores.",
+        "What we do, with a pointer to Figure 2: motivated by the 14 px patch grid (a design rationale, not a tested cause), StemFuse keeps DINOv2 frozen and adds a shallow full-resolution stem whose features are fused coarse to fine with the patch features, at 0.99M trained parameters. It gives a small boundary gain over the convolutional head at the three larger budgets, none at the smallest, and with all labels it is above both fine-tuned models on region and boundary IoU; we credit StemFuse as a whole because its decoder also differs.",
+        "One lead-in line, then three contributions, each a bold lead-in and one sentence starting with 'We', without numerals: (1) Region and boundary IoU can disagree: we show that against a fine-tuned FPN, light heads on frozen DINOv2 lead on region IoU and trail on boundary IoU, at both band widths for the linear head at the smallest budget and on the thin band for the convolutional head at two larger budgets. (2) StemFuse: we present a shallow full-resolution stem fused coarse to fine with frozen patch features that trains under one million parameters and adds a small boundary gain over a convolutional head on the same backbone at the three larger budgets and none at the smallest. (3) A controlled label-budget study: we compare six methods at four label budgets over three seeds with region IoU and boundary IoU at two band widths, ablate StemFuse, and state which differences are unresolved and why the gain cannot be credited to the stem alone."
+      ],
+      "claims": [
+        "frozen_high_iou_few_labels_margin_narrows",
+        "frozen_decoders_ahead_of_imagenet",
+        "light_heads_trail_on_boundaries",
+        "boundary_iou_low_for_every_model",
+        "method_stemfuse",
+        "stemfuse_boundary_gain_over_head",
+        "stemfuse_no_gain_at_25",
+        "stemfuse_full_set_above_imagenet",
+        "contribution_label_budget_study"
+      ],
+      "numbers": ["n_labels_b25", "arch_patch_px", "params_m_stemfuse"],
+      "figures": ["teaser", "framework"],
+      "tables": [],
+      "cites": ["ssl_frozen", "seg_architectures", "boundary_eval", "label_efficient", "pet_dataset"]
+    },
+    {
+      "id": "related",
+      "file": "02_related",
+      "title": "Related Work",
+      "wave": 2,
+      "words": 380,
+      "goal": "The reader places the paper among frozen self-supervised features for dense prediction, ways to recover spatial detail, boundary evaluation and label-efficient segmentation, and sees in each paragraph how this work differs.",
+      "points": [
+        "Frozen self-supervised features for dense prediction: DINO and DINOv2 features with linear or light heads give strong segmentation with few labels; such work usually reports region scores. We compare these heads with fine-tuned ImageNet models on boundary IoU as well, across label budgets.",
+        "Segmentation architectures and recovering spatial detail: encoder-decoders with skip connections (U-Net on ResNet), feature pyramids (FPN) and hierarchical transformers (SegFormer, MiT) keep high-resolution paths; for plain ViTs, dense-prediction decoders, adapters and feature upsamplers restore resolution. StemFuse is a small instance of a full-resolution convolutional path beside a frozen ViT; we study when it helps boundaries under label budgets rather than claim a new kind of decoder.",
+        "Boundary evaluation and boundary-aware segmentation: region IoU is insensitive to contour errors on large objects, which motivated Boundary IoU and boundary F-measures, and boundary refinement methods target them. We use Boundary IoU at two band widths to show that the two metrics can order models differently.",
+        "Label-efficient segmentation: semi-supervised, few-shot and active-learning work reduces the number of masks needed. We do not add unlabeled data or new training objectives; we measure fixed models at fixed label budgets with shared subsets and report where their differences are and are not resolved."
+      ],
+      "claims": [],
+      "numbers": [],
+      "figures": [],
+      "tables": [],
+      "cites": ["ssl_frozen", "seg_architectures", "detail_recovery", "boundary_eval", "label_efficient"]
+    },
+    {
+      "id": "method",
+      "file": "03_method",
+      "title": "Method: A Full-Resolution Path Beside Frozen Patch Features",
+      "wave": 1,
+      "words": 500,
+      "goal": "The reader can reimplement the two frozen-feature heads and StemFuse, knows what is frozen and what is trained, and knows that the patch grid is the motivation for the stem, not a measured cause.",
+      "points": [
+        "Roadmap in two sentences with a pointer to Figure 2: all frozen-feature methods share the same DINOv2 features and differ only in the trained decoder; we define the features, the two reference heads, then StemFuse.",
+        "Frozen patch features: DINOv2 ViT-S/14 stays frozen; a 448 x 448 input gives a 32 x 32 grid of 14 px patches; the patch tokens of the last 4 blocks (384 channels each) are concatenated into a 1536-channel map. Define this map once as the notation for the rest of the section.",
+        "Two reference heads on the same features: the linear head (BatchNorm and a 1x1 convolution, 4,609 trained parameters) and the convolutional head (1x1 convolution to 256 channels, one block of two 3x3 conv-BN-ReLU layers, a 1x1 output), both predicting on the patch grid and upsampled bilinearly to the image. What is missing: every prediction is made at 1/14 of the image resolution; this motivates a full-resolution path, and we do not test it as the cause of low boundary scores.",
+        "StemFuse stem: three blocks of two 3x3 conv-BN-ReLU layers on the full-resolution image, at full, 1/2 and 1/4 resolution, with 32, 64 and 96 channels; all trained, from scratch.",
+        "Coarse-to-fine fusion, introduced in words before the recursion: the patch map is projected to 128 channels by a 1x1 convolution, upsampled bilinearly and concatenated with the 1/4 stem features, then a block gives 128 channels; the result is upsampled to 1/2 (64 channels) and to full resolution (32 channels) the same way, and a 1x1 convolution gives the mask logit. A single recursive equation states one fusion step.",
+        "Trained parameters: StemFuse trains 0.99M parameters, fewer than the convolutional head (1.57M) and far fewer than the fine-tuned U-Net and FPN (24.4M, 26.1M); counting the frozen 22.1M backbone the total is 23.0M, close to the baselines, so the saving concerns training only and we make no speed claim. StemFuse differs from the convolutional head in the whole decoder (output resolution, widths, depth), so later comparisons credit StemFuse as a whole."
+      ],
+      "claims": ["method_stemfuse", "fewer_trained_parameters"],
+      "numbers": [
+        "arch_patch_px", "arch_patch_grid", "cfg_image_size", "arch_vit_blocks", "arch_vit_dim", "arch_vit_concat_dim",
+        "arch_head_width", "params_count_dino_linear", "arch_conv_kernel", "arch_stem_c1", "arch_stem_c2", "arch_stem_c4",
+        "arch_proj_width", "arch_dec_c4", "arch_dec_c2", "arch_dec_c1", "params_m_stemfuse", "params_m_dino_head",
+        "params_m_unet_r34", "params_m_fpn_mitb2", "params_m_backbone", "params_m_total_stemfuse"
+      ],
+      "figures": ["framework"],
+      "tables": [],
+      "cites": ["ssl_frozen", "detail_recovery", "seg_architectures"]
+    },
+    {
+      "id": "setup",
+      "file": "04_setup",
+      "title": "Experimental Setup",
+      "wave": 1,
+      "words": 380,
+      "goal": "The reader knows the data, label budgets, methods, shared training protocol, metric definitions and statistical tests well enough to judge every comparison that follows.",
+      "points": [
+        "Data: Oxford-IIIT Pet, 3,680 trainval images and the full 3,669-image test split; foreground is the pet plus the trimap border band; images and masks resized to 448 x 448 (aspect not kept). Labeled subsets of 25, 100, 400 and 3,680 images are stratified by breed, drawn per seed and shared by all methods.",
+        "Methods: six main methods (U-Net from scratch; U-Net with ImageNet ResNet-34 and FPN with ImageNet MiT-B2, both fine-tuned; linear head, convolutional head and StemFuse on frozen DINOv2) at all four budgets, and four StemFuse ablations at 100 labels (last block only, decoder stopping at 1/2 or 1/4, fine-tuned backbone).",
+        "Training: every model trains for the same 3,000 iterations (batch 8, AdamW, cosine schedule with 100-iteration warm-up, BCE plus soft Dice), with random resized crops, flips and photometric jitter; learning rates per parameter group; no validation set, no model selection, the last iterate is evaluated. This fixed schedule is not checked for convergence.",
+        "Metrics: region IoU is foreground IoU per test image averaged over images; boundary IoU follows the definition of Cheng et al. with a 13 px band (about 2% of the resized image diagonal) and a thin 5 px band; our band does not count foreground edges on the image border, which we state as a difference from the reference implementation.",
+        "Statistics: paired t-tests over the three seeds (subsets shared by seed), uncorrected unless Holm correction over the four budgets is stated; per-image Wilcoxon signed-rank tests on seed-averaged scores (n = 3,669), which measure variation over test images, not training seeds. No timing is reported because GPUs were shared."
+      ],
+      "claims": ["contribution_label_budget_study", "scope_one_task_fixed_protocol"],
+      "numbers": [
+        "n_trainval", "n_test", "cfg_image_size", "n_labels_b25", "n_labels_b100", "n_labels_b400", "n_labels_b3680",
+        "n_seeds", "n_main_methods", "n_ablations", "ablation_budget", "n_runs", "cfg_iters", "cfg_batch", "cfg_warmup",
+        "cfg_lr_new", "cfg_lr_pretrained", "cfg_lr_dino_finetune", "cfg_weight_decay", "cfg_boundary_px",
+        "cfg_boundary_px_thin", "boundary_band_pct_diag"
+      ],
+      "figures": [],
+      "tables": [],
+      "cites": ["pet_dataset", "seg_architectures", "ssl_frozen", "boundary_eval"]
+    },
+    {
+      "id": "results",
+      "file": "05_results",
+      "title": "Frozen Features Can Lead on Region IoU and Trail on Boundary IoU",
+      "wave": 1,
+      "words": 400,
+      "goal": "The reader believes that frozen DINOv2 with a convolutional head or StemFuse is ahead of fine-tuned ImageNet models on region IoU from few labels, and that against the FPN boundary IoU can reverse that order for the light heads, with the unresolved cells stated.",
+      "points": [
+        "Region IoU from few labels (Table 1): all three frozen-feature methods exceed 90 region IoU at 25 labels; the convolutional head and StemFuse are above the U-Net at every budget and above the FPN at 25, 100 and 3,680 labels, with the margin over the FPN smaller at 3,680 than at 25 because the ImageNet models gain more region IoU; at 400 the lead over the FPN is unresolved.",
+        "Boundary IoU can reverse the order (Figure 1a, Table 1): the linear head is below the FPN on both boundary band widths at every budget, including 25 labels where it is above it on region IoU, and with all labels also below the U-Net on both; the convolutional head is above the FPN on region IoU but below it on thin boundary IoU at 100 and 3,680 labels.",
+        "Limits of the reversal in the same paragraph: it is against the FPN only (the convolutional head is above the U-Net on region and 13 px boundary IoU at every budget), it does not appear at 400 labels, and the convolutional head against the FPN on the 13 px band is significant only at 25 labels. The decoder matters on the same frozen features: the convolutional head is above the linear head on all three scores at every budget.",
+        "A tempting cross-budget comparison shows the same pattern and is weak: the convolutional head at 25 labels has a higher mean region IoU than the fine-tuned U-Net at 400 (not significant), but a lower thin boundary IoU (significant); seeds are paired by index although the labeled images differ.",
+        "Baselines and cost: the FPN is the stronger ImageNet baseline on region and boundary IoU at every budget; the U-Net from scratch is far below every other method; the frozen-feature methods train 4,609 to 1.57M parameters against 24.4M and 26.1M (trained only)."
+      ],
+      "claims": [
+        "frozen_high_iou_few_labels_margin_narrows",
+        "frozen_decoders_ahead_of_imagenet",
+        "light_heads_trail_on_boundaries",
+        "frozen_vs_fpn_unresolved",
+        "few_labels_vs_more_labels",
+        "baseline_order_scratch_far_behind",
+        "fewer_trained_parameters"
+      ],
+      "numbers": [
+        "iou_unet_scratch_b25", "iou_unet_scratch_b100", "iou_unet_scratch_b400", "iou_unet_scratch_b3680",
+        "iou_unet_r34_b25", "iou_unet_r34_b100", "iou_unet_r34_b400", "iou_unet_r34_b3680",
+        "iou_fpn_mitb2_b25", "iou_fpn_mitb2_b100", "iou_fpn_mitb2_b400", "iou_fpn_mitb2_b3680",
+        "iou_dino_linear_b25", "iou_dino_linear_b100", "iou_dino_linear_b400", "iou_dino_linear_b3680",
+        "iou_dino_head_b25", "iou_dino_head_b100", "iou_dino_head_b400", "iou_dino_head_b3680",
+        "iou_stemfuse_b25", "iou_stemfuse_b100", "iou_stemfuse_b400", "iou_stemfuse_b3680",
+        "biou_unet_scratch_b25", "biou_unet_scratch_b100", "biou_unet_scratch_b400", "biou_unet_scratch_b3680",
+        "biou_unet_r34_b25", "biou_unet_r34_b100", "biou_unet_r34_b400", "biou_unet_r34_b3680",
+        "biou_fpn_mitb2_b25", "biou_fpn_mitb2_b100", "biou_fpn_mitb2_b400", "biou_fpn_mitb2_b3680",
+        "biou_dino_linear_b25", "biou_dino_linear_b100", "biou_dino_linear_b400", "biou_dino_linear_b3680",
+        "biou_dino_head_b25", "biou_dino_head_b100", "biou_dino_head_b400", "biou_dino_head_b3680",
+        "biou_stemfuse_b25", "biou_stemfuse_b100", "biou_stemfuse_b400", "biou_stemfuse_b3680",
+        "bthin_unet_scratch_b25", "bthin_unet_scratch_b100", "bthin_unet_scratch_b400", "bthin_unet_scratch_b3680",
+        "bthin_unet_r34_b25", "bthin_unet_r34_b100", "bthin_unet_r34_b400", "bthin_unet_r34_b3680",
+        "bthin_fpn_mitb2_b25", "bthin_fpn_mitb2_b100", "bthin_fpn_mitb2_b400", "bthin_fpn_mitb2_b3680",
+        "bthin_dino_linear_b25", "bthin_dino_linear_b100", "bthin_dino_linear_b400", "bthin_dino_linear_b3680",
+        "bthin_dino_head_b25", "bthin_dino_head_b100", "bthin_dino_head_b400", "bthin_dino_head_b3680",
+        "bthin_stemfuse_b25", "bthin_stemfuse_b100", "bthin_stemfuse_b400", "bthin_stemfuse_b3680",
+        "iou_std_unet_scratch_b25", "iou_std_unet_scratch_b100", "iou_std_unet_scratch_b400", "iou_std_unet_scratch_b3680",
+        "iou_std_unet_r34_b25", "iou_std_unet_r34_b100", "iou_std_unet_r34_b400", "iou_std_unet_r34_b3680",
+        "iou_std_fpn_mitb2_b25", "iou_std_fpn_mitb2_b100", "iou_std_fpn_mitb2_b400", "iou_std_fpn_mitb2_b3680",
+        "iou_std_dino_linear_b25", "iou_std_dino_linear_b100", "iou_std_dino_linear_b400", "iou_std_dino_linear_b3680",
+        "iou_std_dino_head_b25", "iou_std_dino_head_b100", "iou_std_dino_head_b400", "iou_std_dino_head_b3680",
+        "iou_std_stemfuse_b25", "iou_std_stemfuse_b100", "iou_std_stemfuse_b400", "iou_std_stemfuse_b3680",
+        "biou_std_unet_scratch_b25", "biou_std_unet_scratch_b100", "biou_std_unet_scratch_b400", "biou_std_unet_scratch_b3680",
+        "biou_std_unet_r34_b25", "biou_std_unet_r34_b100", "biou_std_unet_r34_b400", "biou_std_unet_r34_b3680",
+        "biou_std_fpn_mitb2_b25", "biou_std_fpn_mitb2_b100", "biou_std_fpn_mitb2_b400", "biou_std_fpn_mitb2_b3680",
+        "biou_std_dino_linear_b25", "biou_std_dino_linear_b100", "biou_std_dino_linear_b400", "biou_std_dino_linear_b3680",
+        "biou_std_dino_head_b25", "biou_std_dino_head_b100", "biou_std_dino_head_b400", "biou_std_dino_head_b3680",
+        "biou_std_stemfuse_b25", "biou_std_stemfuse_b100", "biou_std_stemfuse_b400", "biou_std_stemfuse_b3680",
+        "bthin_std_unet_scratch_b25", "bthin_std_unet_scratch_b100", "bthin_std_unet_scratch_b400", "bthin_std_unet_scratch_b3680",
+        "bthin_std_unet_r34_b25", "bthin_std_unet_r34_b100", "bthin_std_unet_r34_b400", "bthin_std_unet_r34_b3680",
+        "bthin_std_fpn_mitb2_b25", "bthin_std_fpn_mitb2_b100", "bthin_std_fpn_mitb2_b400", "bthin_std_fpn_mitb2_b3680",
+        "bthin_std_dino_linear_b25", "bthin_std_dino_linear_b100", "bthin_std_dino_linear_b400", "bthin_std_dino_linear_b3680",
+        "bthin_std_dino_head_b25", "bthin_std_dino_head_b100", "bthin_std_dino_head_b400", "bthin_std_dino_head_b3680",
+        "bthin_std_stemfuse_b25", "bthin_std_stemfuse_b100", "bthin_std_stemfuse_b400", "bthin_std_stemfuse_b3680",
+        "params_m_unet_scratch", "params_m_unet_r34", "params_m_fpn_mitb2", "params_count_dino_linear",
+        "params_m_dino_head", "params_m_stemfuse",
+        "diff_iou_dino_head_vs_fpn_mitb2_b25", "diff_iou_dino_head_vs_fpn_mitb2_b3680",
+        "p_iou_dino_head_vs_fpn_mitb2_b400",
+        "diff_bthin_dino_head_vs_fpn_mitb2_b100", "diff_bthin_dino_head_vs_fpn_mitb2_b3680",
+        "p_bthin_dino_head_vs_fpn_mitb2_b100", "p_bthin_dino_head_vs_fpn_mitb2_b3680",
+        "diff_biou_dino_linear_vs_fpn_mitb2_b25", "p_biou_dino_linear_vs_fpn_mitb2_b25",
+        "p_bthin_dino_linear_vs_fpn_mitb2_b25", "p_iou_dino_linear_vs_fpn_mitb2_b25",
+        "p_biou_dino_head_vs_fpn_mitb2_b25",
+        "diff_iou_dino_head_b25_vs_unet_r34_b400", "p_iou_dino_head_b25_vs_unet_r34_b400",
+        "diff_bthin_dino_head_b25_vs_unet_r34_b400", "p_bthin_dino_head_b25_vs_unet_r34_b400",
+        "diff_iou_weakest_other_vs_unet_scratch_b3680", "diff_biou_weakest_other_vs_unet_scratch_b3680"
+      ],
+      "figures": ["teaser"],
+      "tables": ["main"],
+      "cites": ["seg_architectures", "ssl_frozen"]
+    },
+    {
+      "id": "results_boundary",
+      "file": "06_results_boundary",
+      "title": "Boundary IoU Stays Far Below Region IoU and Gains More Points from Added Labels",
+      "wave": 1,
+      "words": 330,
+      "goal": "The reader believes that low boundary IoU is shared by every model, not specific to frozen patch features, and that more labels add more points of boundary IoU than of region IoU, read in absolute points.",
+      "points": [
+        "Boundary IoU is low for every model (Figure 3): even with all 3,680 labels the pretrained models reach 55.0 to 61.3 boundary IoU against 92.0 to 93.5 region IoU; the U-Net and FPN, which have no patch grid, are as low as the convolutional head, so low boundary IoU is not specific to frozen patch features. Boundary IoU is the stricter score, so this gap alone does not show where the errors are.",
+        "Boundary IoU keeps rising with labels: for all six methods it is higher at 3,680 than at 25 labels at both band widths, and on the 13 px band every step between adjacent budgets is significant except the FPN from 100 to 400 labels.",
+        "In points, boundary IoU gains more than region IoU from 25 to 3,680 labels for the three frozen methods and the FPN at both band widths and for the ImageNet U-Net at 13 px (convolutional head 7.4 versus 2.2 points); the scratch U-Net shows no significant difference at 13 px. The opposite reading in the same paragraph: as a share of the shortfall from 100, the frozen methods remove more on region IoU (convolutional head 24.8% versus 15.8%), so 'region IoU saturates' is a statement about absolute points only."
+      ],
+      "claims": [
+        "boundary_iou_low_for_every_model",
+        "boundary_iou_rises_with_labels",
+        "boundary_gains_more_points_than_region"
+      ],
+      "numbers": [
+        "biou_dino_linear_b3680", "biou_stemfuse_b3680", "iou_unet_r34_b3680", "iou_stemfuse_b3680",
+        "biou_unet_r34_b3680", "biou_fpn_mitb2_b3680", "biou_dino_head_b3680",
+        "p_biou_fpn_mitb2_b400_vs_fpn_mitb2_b100",
+        "gain_biou_dino_head_b25_to_b3680", "gain_iou_dino_head_b25_to_b3680", "p_gain_biou_vs_iou_dino_head",
+        "p_gain_biou_vs_iou_unet_scratch",
+        "shortfall_removed_iou_dino_head_b25_to_b3680", "shortfall_removed_biou_dino_head_b25_to_b3680",
+        "p_shortfall_iou_vs_biou_dino_head",
+        "gain_iou_unet_scratch_b25_to_b3680", "gain_iou_unet_r34_b25_to_b3680", "gain_iou_fpn_mitb2_b25_to_b3680",
+        "gain_iou_dino_linear_b25_to_b3680", "gain_iou_stemfuse_b25_to_b3680",
+        "gain_biou_unet_scratch_b25_to_b3680", "gain_biou_unet_r34_b25_to_b3680", "gain_biou_fpn_mitb2_b25_to_b3680",
+        "gain_biou_dino_linear_b25_to_b3680", "gain_biou_stemfuse_b25_to_b3680"
+      ],
+      "figures": ["curves"],
+      "tables": [],
+      "cites": ["boundary_eval"]
+    },
+    {
+      "id": "results_stemfuse",
+      "file": "07_results_stemfuse",
+      "title": "StemFuse Adds a Small Boundary Gain at 100 Labels and Above, None at 25",
+      "wave": 1,
+      "words": 480,
+      "goal": "The reader believes that StemFuse gives a small, repeatable boundary gain over the convolutional head at the three larger budgets and none at 25, knows exactly how strong the seed-level and per-image evidence is, and sees that at the full set it is above both fine-tuned models.",
+      "points": [
+        "The gain over the same backbone with a convolutional head (Table 3): StemFuse raises 13 px boundary IoU at 400 and 3,680 labels and thin boundary IoU at 100, 400 and 3,680, by about a point or less with all three seeds positive, while region IoU does not differ significantly at any budget; it does so with fewer trained parameters than the head.",
+        "Per test image the gain is a modest majority: StemFuse has the higher boundary IoU on about 58% to 62% of the 3,669 test images at the three larger budgets (Wilcoxon on seed-averaged scores, also within each seed at 13 px), and the per-image differences spread widely around a small median; these tests concern test images, not training seeds.",
+        "Seed-level limits, stated flatly: the 13 px gain at 100 labels is not significant; no single budget stays below 0.05 after Holm correction; the gain does not differ significantly between budgets, so neither an onset nor a trend in size is established; a post hoc average over the three larger budgets is positive at both band widths.",
+        "At 25 labels StemFuse gives no gain, said plainly: its boundary IoU difference is slightly negative, the seeds disagree in sign, it wins on fewer than half of the test images, and its boundary IoU varies more across seeds than the head's.",
+        "Against the fine-tuned models: with all 3,680 labels StemFuse is above both on region, 13 px and thin boundary IoU at 0.99M trained parameters, though per image its 13 px margin over the FPN is narrow; at 25 and 100 labels the FPN has the higher mean thin boundary IoU, and at 100 StemFuse wins on fewer than half of the images at both band widths. Because StemFuse and the head differ in the whole decoder, the gain belongs to StemFuse as a whole.",
+        "Qualitative cases (Figure 4), one observation per row: the five cases fixed by the percentile rule at 100 labels, seed 0, show StemFuse behind the highest-IoU baseline (the convolutional head) in two of five and ahead in three, and best of the six methods only in the median case; they illustrate contour differences and are not evidence of a method difference."
+      ],
+      "claims": [
+        "stemfuse_boundary_gain_over_head",
+        "stemfuse_gain_per_image",
+        "stemfuse_gain_seed_limits",
+        "stemfuse_no_gain_at_25",
+        "stemfuse_full_set_above_imagenet",
+        "frozen_vs_fpn_unresolved",
+        "qualitative_cases_mixed",
+        "stem_gain_not_isolated",
+        "fewer_trained_parameters"
+      ],
+      "numbers": [
+        "diff_iou_stemfuse_vs_dino_head_b25", "diff_iou_stemfuse_vs_dino_head_b100", "diff_iou_stemfuse_vs_dino_head_b400", "diff_iou_stemfuse_vs_dino_head_b3680",
+        "p_iou_stemfuse_vs_dino_head_b25", "p_iou_stemfuse_vs_dino_head_b100", "p_iou_stemfuse_vs_dino_head_b400", "p_iou_stemfuse_vs_dino_head_b3680",
+        "diff_biou_stemfuse_vs_dino_head_b25", "diff_biou_stemfuse_vs_dino_head_b100", "diff_biou_stemfuse_vs_dino_head_b400", "diff_biou_stemfuse_vs_dino_head_b3680",
+        "p_biou_stemfuse_vs_dino_head_b25", "p_biou_stemfuse_vs_dino_head_b100", "p_biou_stemfuse_vs_dino_head_b400", "p_biou_stemfuse_vs_dino_head_b3680",
+        "seedmin_biou_stemfuse_vs_dino_head_b25", "seedmin_biou_stemfuse_vs_dino_head_b100", "seedmin_biou_stemfuse_vs_dino_head_b400", "seedmin_biou_stemfuse_vs_dino_head_b3680",
+        "seedmax_biou_stemfuse_vs_dino_head_b25", "seedmax_biou_stemfuse_vs_dino_head_b100", "seedmax_biou_stemfuse_vs_dino_head_b400", "seedmax_biou_stemfuse_vs_dino_head_b3680",
+        "diff_bthin_stemfuse_vs_dino_head_b25", "diff_bthin_stemfuse_vs_dino_head_b100", "diff_bthin_stemfuse_vs_dino_head_b400", "diff_bthin_stemfuse_vs_dino_head_b3680",
+        "p_bthin_stemfuse_vs_dino_head_b25", "p_bthin_stemfuse_vs_dino_head_b100", "p_bthin_stemfuse_vs_dino_head_b400", "p_bthin_stemfuse_vs_dino_head_b3680",
+        "winrate_biou_stemfuse_vs_dino_head_b25", "winrate_biou_stemfuse_vs_dino_head_b100", "winrate_biou_stemfuse_vs_dino_head_b400", "winrate_biou_stemfuse_vs_dino_head_b3680",
+        "winrate_bthin_stemfuse_vs_dino_head_b25", "winrate_bthin_stemfuse_vs_dino_head_b100", "winrate_bthin_stemfuse_vs_dino_head_b400", "winrate_bthin_stemfuse_vs_dino_head_b3680",
+        "n_test", "pidiff_p10_biou_stemfuse_vs_dino_head_b100", "pidiff_p90_biou_stemfuse_vs_dino_head_b100",
+        "pidiff_median_biou_stemfuse_vs_dino_head_b100",
+        "p_pi_biou_stemfuse_vs_dino_head_b100", "p_pi_biou_stemfuse_vs_dino_head_b25",
+        "p_holm_biou_stemfuse_vs_dino_head_b400", "p_holm_bthin_stemfuse_vs_dino_head_b3680",
+        "p_stemgain_biou_b100_vs_b25", "p_stemgain_biou_b3680_vs_b100",
+        "diff_biou_stemfuse_vs_dino_head_avg_b100_to_b3680", "p_biou_stemfuse_vs_dino_head_avg_b100_to_b3680",
+        "diff_bthin_stemfuse_vs_dino_head_avg_b100_to_b3680", "p_bthin_stemfuse_vs_dino_head_avg_b100_to_b3680",
+        "biou_std_stemfuse_b25", "biou_std_dino_head_b25",
+        "params_m_stemfuse", "params_m_dino_head",
+        "diff_iou_stemfuse_vs_fpn_mitb2_b3680", "diff_biou_stemfuse_vs_fpn_mitb2_b3680", "diff_bthin_stemfuse_vs_fpn_mitb2_b3680",
+        "p_iou_stemfuse_vs_fpn_mitb2_b3680", "p_biou_stemfuse_vs_fpn_mitb2_b3680", "p_bthin_stemfuse_vs_fpn_mitb2_b3680",
+        "winrate_biou_stemfuse_vs_fpn_mitb2_b3680",
+        "diff_bthin_stemfuse_vs_fpn_mitb2_b25", "diff_bthin_stemfuse_vs_fpn_mitb2_b100",
+        "winrate_biou_stemfuse_vs_fpn_mitb2_b100", "winrate_bthin_stemfuse_vs_fpn_mitb2_b100",
+        "qual_budget", "qual_seed", "qual_n_cases",
+        "qual_biou_diff_p10", "qual_biou_diff_p30", "qual_biou_diff_p50", "qual_biou_diff_p70", "qual_biou_diff_p90"
+      ],
+      "figures": ["qual"],
+      "tables": ["gain"],
+      "cites": []
+    },
+    {
+      "id": "results_ablation",
+      "file": "08_results_ablation",
+      "title": "At 100 Labels Four Feature Blocks Beat One on Boundaries, and Fine-Tuning Has the Highest Mean at Far More Trained Parameters",
+      "wave": 1,
+      "words": 270,
+      "goal": "The reader knows what each StemFuse ablation at 100 labels changes, which differences are resolved, and the trade-off of fine-tuning.",
+      "points": [
+        "Variants defined in one sentence each, then Table 2: last block only, decoder stopping at 1/2 or 1/4 resolution (the full-resolution first stem block runs in all three), and fine-tuning the backbone with StemFuse.",
+        "Four blocks over one: StemFuse on the last four blocks is above the last-block variant on both boundary metrics (all seeds positive) with no significant region difference, and the last-block variant is no higher on 13 px boundary IoU than the four-block convolutional head, so the StemFuse gain depends on the multi-block features.",
+        "Decoder resolution: decoding to full resolution has slightly higher mean boundary IoU than stopping at 1/2 or 1/4, not significant over seeds and with the smallest seed gaps near 0.05 points, below StemFuse's seed spread; Table 2 lists the parameters each variant actually uses.",
+        "Fine-tuning: fine-tuning the backbone with StemFuse has the highest mean on all three scores of all ten configurations at 23.0M trained parameters; its gain over frozen StemFuse narrowly misses significance, while it is significantly above the convolutional head and FPN; no fine-tuned run without the stem exists, so the effects of fine-tuning and of the stem cannot be separated."
+      ],
+      "claims": [
+        "ablation_four_blocks",
+        "ablation_decoder_resolution",
+        "ablation_finetuned_backbone",
+        "stem_gain_not_isolated"
+      ],
+      "numbers": [
+        "iou_fpn_mitb2_b100", "biou_fpn_mitb2_b100", "bthin_fpn_mitb2_b100", "iou_std_fpn_mitb2_b100", "biou_std_fpn_mitb2_b100", "bthin_std_fpn_mitb2_b100",
+        "iou_dino_head_b100", "biou_dino_head_b100", "bthin_dino_head_b100", "iou_std_dino_head_b100", "biou_std_dino_head_b100", "bthin_std_dino_head_b100",
+        "iou_stemfuse_b100", "biou_stemfuse_b100", "bthin_stemfuse_b100", "iou_std_stemfuse_b100", "biou_std_stemfuse_b100", "bthin_std_stemfuse_b100",
+        "iou_stemfuse_last1_b100", "biou_stemfuse_last1_b100", "bthin_stemfuse_last1_b100", "iou_std_stemfuse_last1_b100", "biou_std_stemfuse_last1_b100", "bthin_std_stemfuse_last1_b100",
+        "iou_stemfuse_l2_b100", "biou_stemfuse_l2_b100", "bthin_stemfuse_l2_b100", "iou_std_stemfuse_l2_b100", "biou_std_stemfuse_l2_b100", "bthin_std_stemfuse_l2_b100",
+        "iou_stemfuse_l4_b100", "biou_stemfuse_l4_b100", "bthin_stemfuse_l4_b100", "iou_std_stemfuse_l4_b100", "biou_std_stemfuse_l4_b100", "bthin_std_stemfuse_l4_b100",
+        "iou_stemfuse_ft_b100", "biou_stemfuse_ft_b100", "bthin_stemfuse_ft_b100", "iou_std_stemfuse_ft_b100", "biou_std_stemfuse_ft_b100", "bthin_std_stemfuse_ft_b100",
+        "params_m_fpn_mitb2", "params_m_dino_head", "params_m_stemfuse", "params_m_stemfuse_last1",
+        "params_m_used_stemfuse_l2", "params_m_used_stemfuse_l4", "params_m_stemfuse_ft",
+        "diff_biou_stemfuse_vs_stemfuse_last1_b100", "p_biou_stemfuse_vs_stemfuse_last1_b100",
+        "diff_bthin_stemfuse_vs_stemfuse_last1_b100", "p_bthin_stemfuse_vs_stemfuse_last1_b100",
+        "p_iou_stemfuse_vs_stemfuse_last1_b100", "diff_biou_stemfuse_last1_vs_dino_head_b100",
+        "diff_biou_stemfuse_vs_stemfuse_l2_b100", "diff_biou_stemfuse_vs_stemfuse_l4_b100",
+        "p_biou_stemfuse_vs_stemfuse_l2_b100", "p_biou_stemfuse_vs_stemfuse_l4_b100",
+        "seedmin_biou_stemfuse_vs_stemfuse_l4_b100",
+        "diff_biou_stemfuse_ft_vs_stemfuse_b100", "p_biou_stemfuse_ft_vs_stemfuse_b100",
+        "p_biou_stemfuse_ft_vs_dino_head_b100", "p_biou_stemfuse_ft_vs_fpn_mitb2_b100"
+      ],
+      "figures": [],
+      "tables": ["ablation"],
+      "cites": []
+    },
+    {
+      "id": "discussion",
+      "file": "09_discussion",
+      "title": "Discussion and Limitations",
+      "wave": 1,
+      "words": 280,
+      "goal": "The reader knows what the findings change for how label-efficient segmenters are compared, and each limitation together with the study that would settle it.",
+      "points": [
+        "What changes: label-efficient segmenters on frozen features should be compared on boundary IoU beside region IoU, and the decoder on frozen features is part of what determines the contour (linear head versus convolutional head versus StemFuse on identical features).",
+        "Attribution: the gain cannot be credited to the stem alone, since StemFuse and the convolutional head differ in the whole decoder and no run fine-tunes DINOv2 without the stem; next steps are a StemFuse decoder without stem features and a fine-tuned backbone with the plain head.",
+        "Statistical reach: three seeds, uncorrected per-budget tests (none survives Holm for the StemFuse gain), and comparisons with the FPN that stay unresolved at several budgets; more seeds would settle them.",
+        "Scope, each with its next step: one binary dataset whose foreground includes the trimap border band, one backbone size and input resolution, ablations at one budget, and a fixed 3,000-iteration schedule with no validation or convergence check; our boundary band does not count image-border edges. A broader study needs more datasets and classes, other backbone sizes and resolutions, and checked schedules; no speed or latency claim is made."
+      ],
+      "claims": [
+        "stem_gain_not_isolated",
+        "stemfuse_gain_seed_limits",
+        "frozen_vs_fpn_unresolved",
+        "scope_one_task_fixed_protocol"
+      ],
+      "numbers": ["cfg_iters"],
+      "figures": [],
+      "tables": [],
+      "cites": ["detail_recovery", "boundary_eval"]
+    },
+    {
+      "id": "conclusion",
+      "file": "10_conclusion",
+      "title": "Conclusion",
+      "wave": 2,
+      "words": 110,
+      "goal": "The reader leaves with the problem, the observation, StemFuse and its scoped effect, restated without new claims or numbers.",
+      "points": [
+        "One paragraph: on Oxford-IIIT Pet, frozen DINOv2 with a light head can lead fine-tuned ImageNet models on region IoU and trail them on boundary IoU; StemFuse, a shallow full-resolution stem fused with frozen patch features, adds a small boundary gain over a convolutional head at the larger label budgets and none at the smallest; comparisons of label-efficient segmenters should report boundary IoU beside region IoU."
+      ],
+      "claims": [
+        "light_heads_trail_on_boundaries",
+        "stemfuse_boundary_gain_over_head",
+        "stemfuse_no_gain_at_25"
+      ],
+      "numbers": [],
+      "figures": [],
+      "tables": [],
+      "cites": []
+    }
+  ],
+  "tables": [
+    {
+      "id": "main",
+      "section": "results",
+      "claim": "frozen_decoders_ahead_of_imagenet",
+      "content": "Full-width table (table*). Rows: the six main methods in fixed order (U-Net scratch, U-Net ResNet-34 ImageNet, FPN MiT-B2 ImageNet, DINOv2 + linear, DINOv2 + conv head, StemFuse last), with a rule between the ImageNet group and the frozen-feature group. Columns: trained parameters, then three column groups (region IoU, 13 px boundary IoU, 5 px boundary IoU), each with the four label budgets 25, 100, 400, 3,680. Cells: mean over 3 seeds with the seed sd as a small subscript or after a plus-minus, one decimal for means and one for sd; best mean per column in bold (ties all bold); header arrows show higher is better. Trained parameters in millions with two decimals, the linear head printed as a count (4,609) with a footnote. Caption states n = 3 seeds, sd over seeds, n = 3,669 test images, and that significance is given in the text and Figure 1.",
+      "numbers": [
+        "iou_unet_scratch_b25", "iou_unet_scratch_b100", "iou_unet_scratch_b400", "iou_unet_scratch_b3680",
+        "iou_unet_r34_b25", "iou_unet_r34_b100", "iou_unet_r34_b400", "iou_unet_r34_b3680",
+        "iou_fpn_mitb2_b25", "iou_fpn_mitb2_b100", "iou_fpn_mitb2_b400", "iou_fpn_mitb2_b3680",
+        "iou_dino_linear_b25", "iou_dino_linear_b100", "iou_dino_linear_b400", "iou_dino_linear_b3680",
+        "iou_dino_head_b25", "iou_dino_head_b100", "iou_dino_head_b400", "iou_dino_head_b3680",
+        "iou_stemfuse_b25", "iou_stemfuse_b100", "iou_stemfuse_b400", "iou_stemfuse_b3680",
+        "biou_unet_scratch_b25", "biou_unet_scratch_b100", "biou_unet_scratch_b400", "biou_unet_scratch_b3680",
+        "biou_unet_r34_b25", "biou_unet_r34_b100", "biou_unet_r34_b400", "biou_unet_r34_b3680",
+        "biou_fpn_mitb2_b25", "biou_fpn_mitb2_b100", "biou_fpn_mitb2_b400", "biou_fpn_mitb2_b3680",
+        "biou_dino_linear_b25", "biou_dino_linear_b100", "biou_dino_linear_b400", "biou_dino_linear_b3680",
+        "biou_dino_head_b25", "biou_dino_head_b100", "biou_dino_head_b400", "biou_dino_head_b3680",
+        "biou_stemfuse_b25", "biou_stemfuse_b100", "biou_stemfuse_b400", "biou_stemfuse_b3680",
+        "bthin_unet_scratch_b25", "bthin_unet_scratch_b100", "bthin_unet_scratch_b400", "bthin_unet_scratch_b3680",
+        "bthin_unet_r34_b25", "bthin_unet_r34_b100", "bthin_unet_r34_b400", "bthin_unet_r34_b3680",
+        "bthin_fpn_mitb2_b25", "bthin_fpn_mitb2_b100", "bthin_fpn_mitb2_b400", "bthin_fpn_mitb2_b3680",
+        "bthin_dino_linear_b25", "bthin_dino_linear_b100", "bthin_dino_linear_b400", "bthin_dino_linear_b3680",
+        "bthin_dino_head_b25", "bthin_dino_head_b100", "bthin_dino_head_b400", "bthin_dino_head_b3680",
+        "bthin_stemfuse_b25", "bthin_stemfuse_b100", "bthin_stemfuse_b400", "bthin_stemfuse_b3680",
+        "iou_std_unet_scratch_b25", "iou_std_unet_scratch_b100", "iou_std_unet_scratch_b400", "iou_std_unet_scratch_b3680",
+        "iou_std_unet_r34_b25", "iou_std_unet_r34_b100", "iou_std_unet_r34_b400", "iou_std_unet_r34_b3680",
+        "iou_std_fpn_mitb2_b25", "iou_std_fpn_mitb2_b100", "iou_std_fpn_mitb2_b400", "iou_std_fpn_mitb2_b3680",
+        "iou_std_dino_linear_b25", "iou_std_dino_linear_b100", "iou_std_dino_linear_b400", "iou_std_dino_linear_b3680",
+        "iou_std_dino_head_b25", "iou_std_dino_head_b100", "iou_std_dino_head_b400", "iou_std_dino_head_b3680",
+        "iou_std_stemfuse_b25", "iou_std_stemfuse_b100", "iou_std_stemfuse_b400", "iou_std_stemfuse_b3680",
+        "biou_std_unet_scratch_b25", "biou_std_unet_scratch_b100", "biou_std_unet_scratch_b400", "biou_std_unet_scratch_b3680",
+        "biou_std_unet_r34_b25", "biou_std_unet_r34_b100", "biou_std_unet_r34_b400", "biou_std_unet_r34_b3680",
+        "biou_std_fpn_mitb2_b25", "biou_std_fpn_mitb2_b100", "biou_std_fpn_mitb2_b400", "biou_std_fpn_mitb2_b3680",
+        "biou_std_dino_linear_b25", "biou_std_dino_linear_b100", "biou_std_dino_linear_b400", "biou_std_dino_linear_b3680",
+        "biou_std_dino_head_b25", "biou_std_dino_head_b100", "biou_std_dino_head_b400", "biou_std_dino_head_b3680",
+        "biou_std_stemfuse_b25", "biou_std_stemfuse_b100", "biou_std_stemfuse_b400", "biou_std_stemfuse_b3680",
+        "bthin_std_unet_scratch_b25", "bthin_std_unet_scratch_b100", "bthin_std_unet_scratch_b400", "bthin_std_unet_scratch_b3680",
+        "bthin_std_unet_r34_b25", "bthin_std_unet_r34_b100", "bthin_std_unet_r34_b400", "bthin_std_unet_r34_b3680",
+        "bthin_std_fpn_mitb2_b25", "bthin_std_fpn_mitb2_b100", "bthin_std_fpn_mitb2_b400", "bthin_std_fpn_mitb2_b3680",
+        "bthin_std_dino_linear_b25", "bthin_std_dino_linear_b100", "bthin_std_dino_linear_b400", "bthin_std_dino_linear_b3680",
+        "bthin_std_dino_head_b25", "bthin_std_dino_head_b100", "bthin_std_dino_head_b400", "bthin_std_dino_head_b3680",
+        "bthin_std_stemfuse_b25", "bthin_std_stemfuse_b100", "bthin_std_stemfuse_b400", "bthin_std_stemfuse_b3680",
+        "params_m_unet_scratch", "params_m_unet_r34", "params_m_fpn_mitb2", "params_count_dino_linear",
+        "params_m_dino_head", "params_m_stemfuse"
+      ]
+    },
+    {
+      "id": "gain",
+      "section": "results_stemfuse",
+      "claim": "stemfuse_boundary_gain_over_head",
+      "content": "Column-width table of StemFuse minus DINOv2 + conv head, one row per label budget (25, 100, 400, 3,680). Columns: difference in region IoU, in 13 px boundary IoU and in 5 px boundary IoU (points, mean over 3 seed-paired runs, two decimals, each with its paired t-test p in a second line or small font), the seed range (min to max) of the 13 px difference, and the per-image win rate (% of the 3,669 test images, seed-averaged scores) on 13 px and 5 px boundary IoU. Bold marks p < 0.05 (uncorrected); the caption says no budget survives Holm correction over the four budgets, that the 25-label row shows no gain, and what the win rate counts.",
+      "numbers": [
+        "diff_iou_stemfuse_vs_dino_head_b25", "diff_iou_stemfuse_vs_dino_head_b100", "diff_iou_stemfuse_vs_dino_head_b400", "diff_iou_stemfuse_vs_dino_head_b3680",
+        "p_iou_stemfuse_vs_dino_head_b25", "p_iou_stemfuse_vs_dino_head_b100", "p_iou_stemfuse_vs_dino_head_b400", "p_iou_stemfuse_vs_dino_head_b3680",
+        "diff_biou_stemfuse_vs_dino_head_b25", "diff_biou_stemfuse_vs_dino_head_b100", "diff_biou_stemfuse_vs_dino_head_b400", "diff_biou_stemfuse_vs_dino_head_b3680",
+        "p_biou_stemfuse_vs_dino_head_b25", "p_biou_stemfuse_vs_dino_head_b100", "p_biou_stemfuse_vs_dino_head_b400", "p_biou_stemfuse_vs_dino_head_b3680",
+        "seedmin_biou_stemfuse_vs_dino_head_b25", "seedmin_biou_stemfuse_vs_dino_head_b100", "seedmin_biou_stemfuse_vs_dino_head_b400", "seedmin_biou_stemfuse_vs_dino_head_b3680",
+        "seedmax_biou_stemfuse_vs_dino_head_b25", "seedmax_biou_stemfuse_vs_dino_head_b100", "seedmax_biou_stemfuse_vs_dino_head_b400", "seedmax_biou_stemfuse_vs_dino_head_b3680",
+        "diff_bthin_stemfuse_vs_dino_head_b25", "diff_bthin_stemfuse_vs_dino_head_b100", "diff_bthin_stemfuse_vs_dino_head_b400", "diff_bthin_stemfuse_vs_dino_head_b3680",
+        "p_bthin_stemfuse_vs_dino_head_b25", "p_bthin_stemfuse_vs_dino_head_b100", "p_bthin_stemfuse_vs_dino_head_b400", "p_bthin_stemfuse_vs_dino_head_b3680",
+        "winrate_biou_stemfuse_vs_dino_head_b25", "winrate_biou_stemfuse_vs_dino_head_b100", "winrate_biou_stemfuse_vs_dino_head_b400", "winrate_biou_stemfuse_vs_dino_head_b3680",
+        "winrate_bthin_stemfuse_vs_dino_head_b25", "winrate_bthin_stemfuse_vs_dino_head_b100", "winrate_bthin_stemfuse_vs_dino_head_b400", "winrate_bthin_stemfuse_vs_dino_head_b3680"
+      ]
+    },
+    {
+      "id": "ablation",
+      "section": "results_ablation",
+      "claim": "ablation_four_blocks",
+      "content": "Column-width table at 100 labels. Rows: FPN (MiT-B2, ImageNet) and DINOv2 + conv head as references, then StemFuse variants: last block only, decoder to 1/4, decoder to 1/2, fine-tuned backbone, and full StemFuse last. Columns: trained parameters (M, two decimals; for the 1/4 and 1/2 variants the parameters actually used, with a footnote that the recorded counts include unused blocks), region IoU, 13 px boundary IoU, 5 px boundary IoU, each mean with seed sd (one decimal), n = 3 seeds. Best mean per column in bold; caption says which differences to full StemFuse are significant (last block on both boundary metrics) and which are not (resolution variants, fine-tuning at p = 0.054).",
+      "numbers": [
+        "iou_fpn_mitb2_b100", "biou_fpn_mitb2_b100", "bthin_fpn_mitb2_b100", "iou_std_fpn_mitb2_b100", "biou_std_fpn_mitb2_b100", "bthin_std_fpn_mitb2_b100",
+        "iou_dino_head_b100", "biou_dino_head_b100", "bthin_dino_head_b100", "iou_std_dino_head_b100", "biou_std_dino_head_b100", "bthin_std_dino_head_b100",
+        "iou_stemfuse_b100", "biou_stemfuse_b100", "bthin_stemfuse_b100", "iou_std_stemfuse_b100", "biou_std_stemfuse_b100", "bthin_std_stemfuse_b100",
+        "iou_stemfuse_last1_b100", "biou_stemfuse_last1_b100", "bthin_stemfuse_last1_b100", "iou_std_stemfuse_last1_b100", "biou_std_stemfuse_last1_b100", "bthin_std_stemfuse_last1_b100",
+        "iou_stemfuse_l2_b100", "biou_stemfuse_l2_b100", "bthin_stemfuse_l2_b100", "iou_std_stemfuse_l2_b100", "biou_std_stemfuse_l2_b100", "bthin_std_stemfuse_l2_b100",
+        "iou_stemfuse_l4_b100", "biou_stemfuse_l4_b100", "bthin_stemfuse_l4_b100", "iou_std_stemfuse_l4_b100", "biou_std_stemfuse_l4_b100", "bthin_std_stemfuse_l4_b100",
+        "iou_stemfuse_ft_b100", "biou_stemfuse_ft_b100", "bthin_stemfuse_ft_b100", "iou_std_stemfuse_ft_b100", "biou_std_stemfuse_ft_b100", "bthin_std_stemfuse_ft_b100",
+        "params_m_fpn_mitb2", "params_m_dino_head", "params_m_stemfuse", "params_m_stemfuse_last1",
+        "params_m_used_stemfuse_l2", "params_m_used_stemfuse_l4", "params_m_stemfuse_ft",
+        "p_biou_stemfuse_ft_vs_stemfuse_b100"
+      ]
+    }
+  ],
+  "figures": [
+    {
+      "id": "teaser",
+      "kind": "plot",
+      "teaser": true,
+      "section": "intro",
+      "width": "full",
+      "claim": "light_heads_trail_on_boundaries",
+      "message": "Against a fine-tuned FPN, light heads on frozen DINOv2 features can sit to the right on region IoU and below on boundary IoU, and StemFuse lifts the convolutional head upward at the larger budgets but not at 25 labels.",
+      "data": [
+        "results/runs.jsonl",
+        "results/qual/cases.json",
+        "results/qual/Bengal_67_image.png",
+        "results/qual/Bengal_67_gt.png",
+        "results/qual/Bengal_67_fpn_mitb2.png",
+        "results/qual/Bengal_67_dino_head.png",
+        "results/qual/Bengal_67_stemfuse.png"
+      ],
+      "spec": "Two panels side by side. (a) About two thirds of the width: four small square planes in a row, one per label budget (25, 100, 400, 3,680), shared axes. Horizontal axis: region IoU minus that of the fine-tuned FPN (points); vertical axis: thin 5 px boundary IoU minus that of the FPN (points); thin reference-gray crosshair at zero marks the FPN. The quadrant 'higher region IoU, lower boundary IoU' (lower right) is lightly shaded in reference gray with a two-word label. For each budget plot the linear head, the convolutional head and StemFuse as three small faint dots (seed-paired differences, seeds 0 to 2) and one larger mean marker: StemFuse in our colour, the convolutional head in the partner colour, the linear head in one other-baseline colour; distinct marker shapes as well. A short arrow goes from the convolutional-head mean to the StemFuse mean. Ring (open circle in the same colour) the three means that are significant in both metrics with p < 0.05 from paired t-tests over 3 seeds: the linear head at 25 and the convolutional head at 100 and 3,680. Budget as a small label in each plane corner; legend below the planes, off the data. (b) About one third: zoomed boundary crops from the median (50th percentile) fixed-rule case Bengal_67 (100 labels, seed 0): a 1 x 5 strip of image, ground truth, FPN, convolutional head, StemFuse, all cropped to the same box on a stretch of contour, each prediction's contour in its method colour over the ground-truth contour in reference gray; the full image with the crop box drawn in reference gray is the first tile.",
+      "caption": "Region IoU and boundary IoU can order label-efficient segmenters differently. (a) Each plane is one label budget; points show the difference to the fine-tuned FPN (MiT-B2) in region IoU (horizontal) and thin 5 px boundary IoU (vertical), in points, for three seed-paired runs (small dots) and their mean (large marker); the FPN sits at the crosshair. Shaded: higher region IoU but lower boundary IoU than the FPN. Ringed means differ from the FPN on both axes with p < 0.05 (paired t-test, 3 seeds, uncorrected); at 25 labels the linear head also trails on the 13 px band, while the convolutional head against the FPN is unresolved on the 13 px band at 100, 400 and 3,680 labels. Arrows go from the convolutional head to StemFuse on the same frozen backbone. (b) Boundary crops from the median case of the fixed percentile rule (100 labels, seed 0); it illustrates one image, and StemFuse is behind the convolutional head in two of the five fixed-rule cases (Figure 4)."
+    },
+    {
+      "id": "framework",
+      "kind": "diagram",
+      "role": "framework",
+      "teaser": false,
+      "section": "method",
+      "width": "column",
+      "claim": "method_stemfuse",
+      "message": "StemFuse keeps DINOv2 frozen and adds a shallow trained stem on the full-resolution image whose features are fused coarse to fine with the 32 x 32 patch features, giving a full-resolution mask from under 1M trained parameters.",
+      "data": [],
+      "spec": "Left to right (or top to bottom to fit one column). Input: a 448 x 448 image tile. Upper path: frozen DINOv2 ViT-S/14 as a box filled in reference gray with a 'frozen' tag, output 'last 4 blocks, 32 x 32 x 1536', then a small trained 1x1 projection to 128 channels. Lower path: the trained stem in our colour, three stacked boxes of decreasing size labelled 1, 1/2, 1/4 with 32, 64, 96 channels. Middle: three fusion nodes at 1/4, 1/2 and 1 resolution (upsample + concatenate + conv block, 128, 64, 32 channels) in our colour, each receiving the upsampled coarser output and the stem feature at its scale via short arrows. Output: a 1x1 convolution to a full-resolution mask. A small legend distinguishes frozen (reference gray) from trained (our colour), and a tag reads '0.99M trained'. For contrast, a thin dashed side branch in the partner colour shows the convolutional head predicting on the 32 x 32 grid and upsampling once. Panel text: a few words per box, no sentences.",
+      "caption": "StemFuse. The frozen DINOv2 ViT-S/14 turns a 448 x 448 image into a 32 x 32 grid of patch features from its last four blocks; a shallow trained stem computes features of the same image at full, 1/2 and 1/4 resolution. The projected patch features are upsampled and fused with the stem features from 1/4 to full resolution, and a 1x1 convolution predicts the mask. Gray parts are frozen and coloured parts are trained (0.99M parameters); the dashed branch is the convolutional head, which predicts on the patch grid. The 14 px patch grid motivates the stem; we do not test it as the cause of low boundary scores."
+    },
+    {
+      "id": "curves",
+      "kind": "plot",
+      "teaser": false,
+      "section": "results_boundary",
+      "width": "full",
+      "claim": "boundary_iou_rises_with_labels",
+      "message": "Boundary IoU stays far below region IoU for every pretrained model and keeps rising with labels, while the frozen methods' region IoU moves little in points.",
+      "data": ["results/runs.jsonl"],
+      "spec": "Four panels in a row. (a) region IoU, (b) 13 px boundary IoU, (c) 5 px boundary IoU, each against labeled images on a log horizontal axis with ticks 25, 100, 400, 3,680; vertical axis in % with its own range per panel. Five pretrained methods as lines with markers and error bars (sd over 3 seeds): StemFuse in our colour, the convolutional head in the partner colour, FPN, U-Net (ResNet-34) and the linear head each in one other-baseline colour used the same way in every figure; the scratch U-Net is omitted from (a) to (c) to keep the scale readable and stated in the caption. (d) Grouped bars of the gain from 25 to 3,680 labels in points for all six methods, region IoU versus 13 px boundary IoU per method (boundary bar solid, region bar hatched or lighter in the same method colour, scratch U-Net in reference gray). Legend once, above the panels.",
+      "caption": "Boundary IoU stays far below region IoU and rises with labels. (a to c) Test scores against the number of labeled images for the five pretrained methods (mean and sd over 3 seeds, 3,669 test images); the scratch U-Net is far lower and appears in Table 1. (d) Gain from 25 to 3,680 labels in points; every pretrained method gains significantly more points of 13 px boundary IoU than of region IoU, while the scratch U-Net shows no significant difference. As a share of the shortfall from 100, the frozen methods improve more on region IoU, so the comparison in (d) is one of absolute points."
+    },
+    {
+      "id": "qual",
+      "kind": "plot",
+      "teaser": false,
+      "section": "results_stemfuse",
+      "width": "full",
+      "claim": "qualitative_cases_mixed",
+      "message": "Across the five fixed-rule cases StemFuse's contour is sometimes better and sometimes worse than the convolutional head's; it is not visibly the best method.",
+      "data": ["results/qual/cases.json", "results/qual/"],
+      "spec": "Grid of five rows (cases at the 10th, 30th, 50th, 70th and 90th percentile, in that order: miniature_pinscher_73, British_Shorthair_273, Bengal_67, miniature_pinscher_19, chihuahua_39) by eight columns: full image with the crop box in reference gray, then the same zoomed crop for ground truth, U-Net (scratch), U-Net (ResNet-34), FPN (MiT-B2), DINOv2 + linear, DINOv2 + conv head, StemFuse. Each prediction is shown as its contour in the method colour (StemFuse our colour, conv head partner colour, others their baseline colours, scratch reference gray) over the ground-truth contour in reference gray on the image crop. Row label at left: percentile and StemFuse minus conv-head boundary IoU in points. A small per-tile boundary IoU number in the tile corner. Column headers short method names.",
+      "caption": "The five qualitative cases chosen by a fixed rule (100 labels, seed 0): the 10th, 30th, 50th, 70th and 90th percentile of the per-image 13 px boundary IoU difference between StemFuse and the highest-IoU baseline, the convolutional head. Each row zooms every method on the same region; contours are overlaid on the ground-truth contour (gray), and corner numbers give the per-image boundary IoU. StemFuse is behind the convolutional head in the first two rows and ahead in the last three, and it has the highest boundary IoU of the six methods only in the median case. The cases illustrate contour differences and are not evidence of a method difference."
+    }
+  ],
+  "related": [
+    {
+      "id": "ssl_frozen",
+      "topic": "Frozen self-supervised ViT features for dense prediction",
+      "why": "The frozen DINOv2 backbone with linear and convolutional heads is the setting we study; prior work reports strong segmentation from frozen features, usually on region scores.",
+      "queries": [
+        "DINOv2 learning robust visual features without supervision",
+        "frozen self-supervised vision transformer features linear probe semantic segmentation",
+        "emerging properties in self-supervised vision transformers DINO"
+      ],
+      "must_cite": ["DINOv2 (Oquab et al., 2023)"]
+    },
+    {
+      "id": "seg_architectures",
+      "topic": "Encoder-decoder segmentation architectures and ImageNet encoders",
+      "why": "Our fine-tuned baselines are a U-Net on ResNet-34 and an FPN on the SegFormer MiT-B2 encoder; their skip and pyramid paths keep high-resolution detail.",
+      "queries": [
+        "U-Net convolutional networks for biomedical image segmentation",
+        "feature pyramid networks for object detection",
+        "SegFormer simple efficient design semantic segmentation transformers"
+      ],
+      "must_cite": [
+        "U-Net (Ronneberger et al., 2015)",
+        "FPN (Lin et al., 2017)",
+        "SegFormer (Xie et al., 2021)",
+        "ResNet (He et al., 2016)"
+      ]
+    },
+    {
+      "id": "detail_recovery",
+      "topic": "Recovering spatial detail from coarse ViT features",
+      "why": "StemFuse adds a full-resolution convolutional path beside frozen patch features; related are dense-prediction transformer decoders, ViT adapters with convolutional branches and feature upsamplers.",
+      "queries": [
+        "vision transformers for dense prediction DPT",
+        "ViT-Adapter dense predictions convolutional spatial prior",
+        "FeatUp model-agnostic feature upsampling"
+      ],
+      "must_cite": []
+    },
+    {
+      "id": "boundary_eval",
+      "topic": "Boundary evaluation and boundary-aware segmentation",
+      "why": "We score with Boundary IoU at two band widths and show that it can order models differently from region IoU; boundary refinement work targets the same contour errors.",
+      "queries": [
+        "Boundary IoU improving object-centric image segmentation evaluation",
+        "PointRend image segmentation as rendering",
+        "SegFix model-agnostic boundary refinement segmentation"
+      ],
+      "must_cite": ["Boundary IoU (Cheng et al., 2021)"]
+    },
+    {
+      "id": "label_efficient",
+      "topic": "Label-efficient and few-shot semantic segmentation",
+      "why": "We vary the number of labeled masks; semi-supervised and few-shot segmentation reduce labels by other means, which we do not use.",
+      "queries": [
+        "semi-supervised semantic segmentation few labeled images",
+        "label-efficient segmentation self-supervised pretraining fine-tuning budget",
+        "few-shot semantic segmentation frozen foundation model features"
+      ],
+      "must_cite": []
+    },
+    {
+      "id": "pet_dataset",
+      "topic": "Oxford-IIIT Pet dataset",
+      "why": "The only dataset in the study; its trimaps define the foreground and border band.",
+      "queries": [
+        "cats and dogs Oxford-IIIT Pet dataset Parkhi",
+        "Oxford-IIIT Pet trimap segmentation benchmark"
+      ],
+      "must_cite": ["Oxford-IIIT Pet (Parkhi et al., 2012)"]
+    }
+  ]
+}

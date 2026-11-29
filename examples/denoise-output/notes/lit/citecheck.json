@@ -1,0 +1,166 @@
+{"findings": [
+  {"file": "01_intro.tex", "key": "zhang2017beyond",
+   "quote": "Learned denoisers are commonly trained on pairs of noisy and clean images~\\citep{zhang2017beyond}.",
+   "verdict": "unverifiable", "evidence": "",
+   "fix": "The DnCNN abstract and card speak of discriminative model learning but never state that training uses noisy-clean pairs, or that this is common. Move that claim to the Noise2Void abstract, which says the field is dominated by discriminative methods trained on such pairs: 'Discriminative denoisers such as DnCNN~\\citep{zhang2017beyond} are commonly trained on pairs of noisy and clean images~\\citep{krull2019noise2void}.'"},
+
+  {"file": "01_intro.tex", "key": "abdelhamed2018highquality",
+   "quote": "A clean image is expensive: real-noise datasets build one through dedicated capture and processing~\\citep{abdelhamed2018highquality,plotz2017benchmarking,anaya2018renoir}",
+   "verdict": "supported",
+   "evidence": "Abstract: 'We propose a systematic procedure for estimating ground truth for noisy images' and, using it, captured SIDD with five smartphone cameras and 'generated their ground truth images'."},
+
+  {"file": "01_intro.tex", "key": "plotz2017benchmarking",
+   "quote": "A clean image is expensive: real-noise datasets build one through dedicated capture and processing~\\citep{abdelhamed2018highquality,plotz2017benchmarking,anaya2018renoir}",
+   "verdict": "supported",
+   "evidence": "Abstract: captures image pairs at different ISO values with the low-ISO image as reference; 'To derive the ground truth, careful post-processing is needed' (alignment, intensity transform, low-frequency bias removal)."},
+
+  {"file": "01_intro.tex", "key": "anaya2018renoir",
+   "quote": "A clean image is expensive: real-noise datasets build one through dedicated capture and processing~\\citep{abdelhamed2018highquality,plotz2017benchmarking,anaya2018renoir}",
+   "verdict": "supported",
+   "evidence": "Abstract: a dataset of low-light noisy color images 'together with spatially and intensity-aligned low noise images of the same scenes'. The reference is low-noise rather than noise-free (the abstract says it keeps small amounts of noise)."},
+
+  {"file": "01_intro.tex", "key": "zhang2019poissongaussian",
+   "quote": "for example by averaging images in microscopy~\\citep{zhang2019poissongaussian}.",
+   "verdict": "supported",
+   "evidence": "Abstract (fluorescence microscopy dataset): 'We use image averaging to effectively obtain ground truth images'."},
+
+  {"file": "01_intro.tex", "key": "lehtinen2018noise2noise",
+   "quote": "Noise2Noise needs two, because a second shot replaces the clean target~\\citep{lehtinen2018noise2noise}.",
+   "verdict": "unverifiable", "evidence": "",
+   "fix": "The abstract and card say restoration is learned from corrupted examples without clean data, but not that it needs two shots of a scene. The Noise2Void abstract states that Noise2Noise uses independent pairs of noisy images: 'Noise2Noise needs two: it learns from corrupted examples alone~\\citep{lehtinen2018noise2noise}, using independent pairs of noisy images in place of clean targets~\\citep{krull2019noise2void}.'"},
+
+  {"file": "01_intro.tex", "key": "krull2019noise2void",
+   "quote": "Blind-spot methods such as Noise2Void and Noise2Self learn from a single shot~\\citep{krull2019noise2void,batson2019noise2self}.",
+   "verdict": "supported",
+   "evidence": "Title 'Learning Denoising From Single Noisy Images'; abstract: N2V 'does not require noisy image pairs, nor clean target images'."},
+
+  {"file": "01_intro.tex", "key": "batson2019noise2self",
+   "quote": "Blind-spot methods such as Noise2Void and Noise2Self learn from a single shot~\\citep{krull2019noise2void,batson2019noise2self}.",
+   "verdict": "supported",
+   "evidence": "Abstract: no clean training data; the only noise assumption is independence across dimensions of the measurement (no repeated shot assumed), and J-invariant denoisers can be assessed 'from noisy data alone'."},
+
+  {"file": "02_related.tex", "key": "zhang2017beyond",
+   "quote": "Supervised denoisers such as DnCNN~\\citep{zhang2017beyond} learn from noisy and clean pairs",
+   "verdict": "unverifiable", "evidence": "",
+   "fix": "The DnCNN abstract and card call it a discriminative denoising CNN with residual learning but do not mention noisy-clean training pairs. Rewrite the opening as: 'Discriminative denoisers such as DnCNN~\\citep{zhang2017beyond} are learned models, commonly trained on noisy and clean pairs~\\citep{krull2019noise2void}, whereas ...' and keep the rest of the sentence."},
+
+  {"file": "02_related.tex", "key": "buadesnonlocal",
+   "quote": "whereas non-local means~\\citep{buadesnonlocal}, wavelet shrinkage with BayesShrink~\\citep{chang2000adaptive}, and BM3D~\\citep{dabov2007image} need no training data",
+   "verdict": "supported",
+   "evidence": "Abstract: NL-means is 'based on a nonlocal averaging of all pixels in the image', a method that works on the input image with no training step."},
+
+  {"file": "02_related.tex", "key": "chang2000adaptive",
+   "quote": "whereas non-local means~\\citep{buadesnonlocal}, wavelet shrinkage with BayesShrink~\\citep{chang2000adaptive}, and BM3D~\\citep{dabov2007image} need no training data",
+   "verdict": "supported",
+   "evidence": "Abstract: BayesShrink is a closed-form, data-driven wavelet soft threshold whose parameters are estimated per subband; no training step is involved."},
+
+  {"file": "02_related.tex", "key": "dabov2007image",
+   "quote": "whereas non-local means~\\citep{buadesnonlocal}, wavelet shrinkage with BayesShrink~\\citep{chang2000adaptive}, and BM3D~\\citep{dabov2007image} need no training data",
+   "verdict": "supported",
+   "evidence": "Abstract: groups similar blocks of the image into 3-D arrays, applies transform, shrinkage and aggregation; no training step is involved."},
+
+  {"file": "02_related.tex", "key": "laine2019highquality",
+   "quote": "Methods that followed Noise2Noise, Noise2Void, and Noise2Self narrow the gap to supervised training with better blind-spot networks~\\citep{laine2019highquality}",
+   "verdict": "supported",
+   "evidence": "Abstract: builds on a recent blind-spot technique, significantly improves image quality and training efficiency, and is 'on par with state-of-the-art neural network denoisers' for i.i.d. additive Gaussian noise."},
+
+  {"file": "02_related.tex", "key": "pang2021recorruptedtorecorrupted",
+   "quote": "recorrupted pairs~\\citep{pang2021recorruptedtorecorrupted}",
+   "verdict": "supported",
+   "evidence": "Abstract: Recorrupted-to-Recorrupted builds noisy/noisy pairs, outperforms existing unsupervised deep denoisers and 'is competitive to representative supervised deep denoisers'."},
+
+  {"file": "02_related.tex", "key": "moran2020noisier2noise",
+   "quote": "or noise models~\\citep{moran2020noisier2noise,krull2020probabilistic}",
+   "verdict": "supported",
+   "evidence": "Abstract: requires single noisy realizations and 'a statistical model of the noise distribution', with results 'competitive with other learned methods which require richer training data'."},
+
+  {"file": "02_related.tex", "key": "krull2020probabilistic",
+   "quote": "or noise models~\\citep{moran2020noisier2noise,krull2020probabilistic}",
+   "verdict": "supported",
+   "evidence": "Abstract: combines predicted intensity distributions with 'a suitable description of the noise' and achieves results competitive with supervised state-of-the-art methods (on microscopy datasets)."},
+
+  {"file": "02_related.tex", "key": "huang2021neighbor2neighbor",
+   "quote": "others sub-sample pairs from one image~\\citep{huang2021neighbor2neighbor}.",
+   "verdict": "supported",
+   "evidence": "Abstract: 'input and target used to train a network are images sub-sampled from the same noisy image'."},
+
+  {"file": "02_related.tex", "key": "klug2022scaling",
+   "quote": "In image reconstruction, including denoising, gains from more training images slow considerably at moderate set sizes~\\citep{klug2022scaling}.",
+   "verdict": "supported",
+   "evidence": "Abstract: for image denoising, accelerated MRI and super-resolution, the power-law scaling with training set size 'slows significantly already at moderate training set sizes' (network size scaled simultaneously)."},
+
+  {"file": "02_related.tex", "key": "klug2023analyzing",
+   "quote": "Self-supervised methods with unbiased estimates of supervised-loss gradients, such as Noise2Noise, can match supervised training but need more examples~\\citep{klug2023analyzing}.",
+   "verdict": "supported",
+   "evidence": "Abstract: for this class, including noise2noise methods, the self-supervised model is analytically 'as good as' the supervised one, 'but self-supervised training requires more examples'."},
+
+  {"file": "03_setup.tex", "key": "lin2014microsoft",
+   "quote": "The training pool holds 13,600\\src{n_train_pool} COCO train2017 images~\\citep{lin2014microsoft}",
+   "verdict": "supported",
+   "evidence": "Names the dataset only; card title 'Microsoft COCO: Common Objects in Context' (no abstract fetched). The split names and image counts describe this paper's own setup."},
+
+  {"file": "03_setup.tex", "key": "lehtinen2018noise2noise",
+   "quote": "Noise2Noise~\\citep{lehtinen2018noise2noise} targets a second shot and swaps it with the input at random.",
+   "verdict": "unverifiable", "evidence": "",
+   "fix": "The abstract and card mention neither a second shot nor random swapping of input and target; the swap is recorded in setup.md as this repository's training code. Separate the citation from the implementation: 'Our Noise2Noise arm, after~\\citet{lehtinen2018noise2noise}, trains without clean targets: it targets a second shot and swaps it with the input at random.'"},
+
+  {"file": "03_setup.tex", "key": "krull2019noise2void",
+   "quote": "The blind spot, one basic single-shot variant after Noise2Void and Noise2Self~\\citep{krull2019noise2void,batson2019noise2self}",
+   "verdict": "supported",
+   "evidence": "Names the source of the idea; abstract: N2V trains without noisy pairs or clean targets. The masking settings that follow describe this paper's own variant."},
+
+  {"file": "03_setup.tex", "key": "batson2019noise2self",
+   "quote": "The blind spot, one basic single-shot variant after Noise2Void and Noise2Self~\\citep{krull2019noise2void,batson2019noise2self}",
+   "verdict": "supported",
+   "evidence": "Names the source of the idea; abstract: J-invariant self-supervision from noisy data alone. The masking settings that follow describe this paper's own variant."},
+
+  {"file": "03_setup.tex", "key": "ronneberger2015unet",
+   "quote": "All arms use one residual U-Net~\\citep{ronneberger2015unet}",
+   "verdict": "supported",
+   "evidence": "Names the architecture only; card title 'U-Net: Convolutional Networks for Biomedical Image Segmentation' (no abstract fetched). Residual output and size are this paper's own choices."},
+
+  {"file": "03_setup.tex", "key": "kingma2014adam",
+   "quote": "with a squared-error loss and Adam~\\citep{kingma2014adam}",
+   "verdict": "supported",
+   "evidence": "Abstract: 'We introduce Adam, an algorithm for first-order gradient-based optimization'."},
+
+  {"file": "03_setup.tex", "key": "buadesnonlocal",
+   "quote": "Non-local means~\\citep{buadesnonlocal} and wavelet shrinkage with BayesShrink~\\citep{chang2000adaptive} get the true $\\sigma$, untuned",
+   "verdict": "supported",
+   "evidence": "Names the baseline; abstract proposes 'the nonlocal means (NL-means)' algorithm. The settings are this paper's own."},
+
+  {"file": "03_setup.tex", "key": "chang2000adaptive",
+   "quote": "Non-local means~\\citep{buadesnonlocal} and wavelet shrinkage with BayesShrink~\\citep{chang2000adaptive} get the true $\\sigma$, untuned",
+   "verdict": "supported",
+   "evidence": "Names the baseline; abstract: BayesShrink is a data-driven threshold 'for image denoising via wavelet soft-thresholding'. The settings are this paper's own."},
+
+  {"file": "03_setup.tex", "key": "wang2004image",
+   "quote": "We report mean test PSNR and structural similarity (SSIM)~\\citep{wang2004image}",
+   "verdict": "supported",
+   "evidence": "Abstract: 'we develop a Structural Similarity Index' for image quality assessment."},
+
+  {"file": "03_setup.tex", "key": "scriptorium2026",
+   "quote": "We recompute the reported numbers from repository files and check the references with the Scriptorium pipeline~\\citep{scriptorium2026}.",
+   "verdict": "supported",
+   "evidence": "Names the tool only; no card or abstract, and the refs.bib software entry is titled 'Scriptorium: A Team of Agents That Writes a Paper From Your Repository, With Every Number and Citation Checked'."},
+
+  {"file": "05_conclusion.tex", "key": "abdelhamed2018highquality",
+   "quote": "Noise is synthetic Gaussian only; real camera noise~\\citep{abdelhamed2018highquality,plotz2017benchmarking} is the next test.",
+   "verdict": "supported",
+   "evidence": "Abstract: SIDD is a dataset of real noisy smartphone camera images with generated ground truth."},
+
+  {"file": "05_conclusion.tex", "key": "plotz2017benchmarking",
+   "quote": "Noise is synthetic Gaussian only; real camera noise~\\citep{abdelhamed2018highquality,plotz2017benchmarking} is the next test.",
+   "verdict": "supported",
+   "evidence": "Abstract: a benchmark of denoising 'on real photographs' from consumer cameras (Darmstadt Noise Dataset)."},
+
+  {"file": "05_conclusion.tex", "key": "laine2019highquality",
+   "quote": "other variants, recorruption methods~\\citep{laine2019highquality,pang2021recorruptedtorecorrupted}, DnCNN, BM3D, and tuned classical baselines are untested.",
+   "verdict": "unsupported", "evidence": "",
+   "fix": "Laine et al. improve blind-spot networks; their abstract describes no recorruption method. Write: 'other blind-spot variants~\\citep{laine2019highquality}, recorruption methods~\\citep{pang2021recorruptedtorecorrupted}, DnCNN, BM3D, and tuned classical baselines are untested.'"},
+
+  {"file": "05_conclusion.tex", "key": "pang2021recorruptedtorecorrupted",
+   "quote": "other variants, recorruption methods~\\citep{laine2019highquality,pang2021recorruptedtorecorrupted}, DnCNN, BM3D, and tuned classical baselines are untested.",
+   "verdict": "supported",
+   "evidence": "Title and abstract: 'Recorrupted-to-Recorrupted (R2R)', a recorruption-based data augmentation for training without truth images."}
+]}

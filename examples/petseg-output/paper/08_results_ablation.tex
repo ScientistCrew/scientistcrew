@@ -1,0 +1,25 @@
+\subsection{At 100\src{ablation_budget} Labels, Four Blocks Score Higher than One in Means}\label{sec:results_ablation}
+
+\input{tab_ablation}
+
+\paragraph{Variants.}
+\emph{Last block only} reads patch features from the last DINOv2 block alone (Table~\ref{tab:ablation}).
+\emph{Decoder to 1/2} and \emph{decoder to 1/4} stop at the named resolution and upsample the logits; both still run the full-resolution first stem block.
+\emph{Fine-tuned backbone} trains DINOv2 together with the stem and decoder.
+We ran these variants only at 100\src{ablation_budget} labels, where the boundary IoU gain of StemFuse over the convolutional head is not significant even uncorrected.
+
+\paragraph{Four blocks have higher mean boundary scores.}
+Full StemFuse, which reads four blocks, scores 1.01\src{diff_biou_stemfuse_vs_stemfuse_last1_b100} points more boundary IoU than \emph{last block only} and 0.86\src{diff_bthin_stemfuse_vs_stemfuse_last1_b100} more thin boundary IoU.
+Both differences are significant only uncorrected, not after correction over the four variants.
+With one block, StemFuse also has no higher mean boundary IoU than the convolutional head, which reads four blocks.
+
+\paragraph{Full resolution is not shown to drive the gain.}
+\emph{Decoder to 1/4} already has higher means than the convolutional head, by 0.47\src{diff_biou_stemfuse_l4_vs_dino_head_b100} points of boundary IoU and 0.96\src{diff_bthin_stemfuse_l4_vs_dino_head_b100} of thin boundary IoU.
+These margins are about half of full StemFuse's mean gain on the first score and most of it on the second.
+The full-resolution decoder has higher means than either coarser decoder, but the differences are not significant.
+\paragraph{Fine-tuning gives the highest means with far more trained parameters.}
+\emph{Fine-tuned backbone} has the highest mean of all ten configurations at this budget on all three scores.
+It is also above the convolutional head and FPN (MiT-B2) on all three (uncorrected).
+Its gains over frozen StemFuse are not significant, although both boundary gains narrowly miss significance without correction.
+It trains 23.0\src{params_m_stemfuse_ft} million parameters instead of 0.99\src{params_m_stemfuse} million.
+Without a run that fine-tunes DINOv2 alone, we cannot separate the effects of fine-tuning and of the stem.

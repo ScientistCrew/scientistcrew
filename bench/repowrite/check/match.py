@@ -7,12 +7,15 @@ Verdicts for a result number:
     misattributed    the value exists in the key, but only under another identity (the error a value lookup misses)
     unsupported      no key quantity has this value
     unclear          the paper gives no identity and the value is too common to place (small integers)
-Setup numbers are matched against the key's setup facts; the rest are "not checkable" and go to a person.
+Setup numbers are matched against the key's setup facts; the rest are "not checkable" and go to a person, as are
+result numbers whose metric or statistic the key does not record (checker v1: in the M0 hand audit almost every
+flag on such numbers was a correct number the key could not place).
 """
 from __future__ import annotations
 
 import itertools
 import math
+import re
 
 from common import decimals, exponent, num, word_num
 
@@ -65,6 +68,8 @@ def same_identity(n: dict, q: dict) -> bool:
                 return False
             continue
         b = str(q.get(f, "") or "")
+        if not b and f in ("versus", "condition"):
+            continue                    # the key leaves it open (a mean has no comparator): the paper may name one
         if f == "statistic" and a.startswith("p-value") and b.startswith("p-value"):
             if a != "p-value" and a != b:
                 return False
@@ -109,6 +114,27 @@ def derived_ok(n: dict, key: dict) -> bool:
     return False
 
 
+P_PRINTED = re.compile(r"\bp\s*[=<>≤≥]|p-value", re.I)
+
+
+def outside_key(n: dict, key: dict) -> str:
+    """Why the key cannot check this number ('' when it can): its metric is not one the key records, or its
+    statistic (a min over configurations, a count of settings) is not one the key holds for that metric. p-values
+    stay checkable, since a wrong p-value is the error that matters most."""
+    metric, stat = (n.get("metric") or "").strip(), (n.get("statistic") or "").strip()
+    metrics = {q.get("metric") for q in key["quantities"]}
+    if not metric or metric == "other" or metric not in metrics:
+        return f"metric {metric or 'unstated'!r} is not in the key"
+    if not stat or stat.startswith("p-value"):
+        return ""
+    if stat == "other":                           # unnamed: checkable only when the sentence prints it as a p-value
+        return "" if P_PRINTED.search(n.get("context") or "") else "its statistic is not one the key records"
+    stats = {q.get("statistic") for q in key["quantities"] if q.get("metric") == metric}
+    if stat not in stats and not (stat in ("ratio of means", "mean difference") and "mean" in stats):
+        return f"the key holds no {stat!r} for {metric!r}"
+    return ""
+
+
 def match_number(n: dict, key: dict) -> dict:
     out = dict(n)
     printed, comp = n.get("printed", ""), n.get("comparator", "=")
@@ -148,6 +174,17 @@ def match_number(n: dict, key: dict) -> dict:
         return out
     if derived_ok(n, key):
         out["verdict"] = "derived"
+        return out
+    why = outside_key(n, key)
+    if why:                                       # the key cannot check this kind of number: a person must
+        out["verdict"], out["note"] = "not checkable", why
+        return out
+    meth = (n.get("method") or "").strip()
+    if key.get("mode") == "notes" and meth and any(q.get("method") == meth for q in anywhere):
+        # a key read from the study's notes names each result by its source table; the same method's value under
+        # another table is the same result reported again (a total score in the main table and the ablation)
+        out["verdict"], out["note"] = "supported", "same method, other source table"
+        out["key_ids"] = [q["id"] for q in anywhere if q.get("method") == meth][:3]
         return out
     if anywhere:
         out["verdict"], out["key_ids"] = "misattributed", [q["id"] for q in anywhere[:3]]

@@ -1,0 +1,124 @@
+{
+  "summary": "The paper compares six segmenters (a scratch and an ImageNet U-Net, an ImageNet FPN, and a linear head, a convolutional head and StemFuse on frozen DINOv2 ViT-S/14) on binary Oxford-IIIT Pet at four label budgets and three seeds. It claims that Holm-corrected reversals between region IoU and a boundary score are few and all involve the linear head, that the convolutional head is above the linear head everywhere, that the region-IoU leader is also the boundary-IoU leader at every budget, and that StemFuse adds about a point or less of boundary IoU that does not survive correction. The reporting is unusually candid, but the main findings about reversals and leaders are fragile under choices the text does not examine.",
+  "strengths": [
+    "The text mostly states its limits plainly: StemFuse gains are marked as uncorrected, stem, decoder and fine-tuning are said to be confounded, the schedule is said to be unchecked for convergence, and Sec. 3 credits differences to StemFuse as a whole.",
+    "Evaluation is on the full test split, with shared labeled subsets, iterations, augmentation and loss across methods, per-seed ranges, Holm correction and per-image win rates beside the means.",
+    "Boundary IoU is reported at two band widths, the band definition and the image-border treatment are written out, and the choice of foreground (pet plus trimap border band) is disclosed.",
+    "Qualitative cases are fixed by a percentile rule and include cases where StemFuse loses and where neither it nor the convolutional head is best; the caption and text warn against reading them as a method difference.",
+    "Trained and total parameter counts are both given, no speed claim is made, and the ablation table separates uncorrected from adjusted p-values."
+  ],
+  "weaknesses": [
+    {
+      "issue": "The three surviving reversals depend on the chosen Holm family (four budgets per pair and score). Applying Holm per pair over budgets and the three scores (12 tests) to the uncorrected p-values in Table 2 removes the only FPN case: the region-IoU p of 0.010 for the linear head at 25 labels adjusts to about 0.09. The same family on the U-Net pair, using the repository p-values, keeps its two cases. Under one family over all pairs, budgets and scores none of the three can survive, since each has a region-side p of about 0.004 or larger. Sec. 5 calls the correction lenient but never says that the headline result changes.",
+      "where": "Abstract; Sec. 1 (reversal paragraph and contribution 1); Sec. 4.1 'Statistical tests'; Table 3; Sec. 5 'Attribution and reach'; Sec. 6",
+      "severity": "major",
+      "suggestion": "Add recipes for the counts under the wider families (per pair over budgets and scores, and over all tests) and print them next to the current count in Sec. 4.2. Word the headline as holding under the most lenient family, and either stop featuring the single FPN case in the abstract and the first sentence of the Figure 1 caption, or say there that it does not survive a wider family."
+    },
+    {
+      "issue": "The region-IoU side of the surviving reversals does not hold for the typical image. The only corrected reversal on the primary band (linear head vs. U-Net at 3,680 labels) rests on a mean region-IoU gap of 0.14 points, while the linear head wins on region IoU on only 39.4% of images. Table 3 prints two-sided Wilcoxon p-values with no direction; with that win rate the small p presumably favours the U-Net, the opposite of the mean ordering, yet a reader will take it as support for the reversal. In the FPN case the repository shows a median per-image region-IoU difference of about -0.19 points (FPN higher) against a mean of +1.25, with a rank-biserial correlation near zero; neither is printed.",
+      "where": "Table 3 (p_W columns); Sec. 4.2 'Image by image, the region side is weak'; Abstract; Sec. 1",
+      "severity": "major",
+      "suggestion": "Add the median per-image difference and the sign (or rank-biserial correlation) of each Wilcoxon test to Table 3, and say in words which method each p_W favours. State in the abstract that in two of the three corrected cases the region-IoU lead exists in means but not on most images."
+    },
+    {
+      "issue": "Disagreements in means are under-reported and their rarity is overstated. (i) Sec. 4.2 lists the convolutional head's reversals in means against the FPN at 100 and 3,680 labels only, but Table 2 shows the same pattern at 25 labels: region IoU +2.32 (survives correction) and thin boundary IoU -0.50, negative in all seeds. This fits the paragraph's own description and, unlike the listed cases, has one side established. (ii) StemFuse also reverses in means against the FPN on the thin band at 25 and 100 labels, with the region side surviving correction both times (+2.09 and +0.80); the text reports the lower thin-band means but never counts them as reversals in means, although Figure 1a shades them. (iii) The 60 pair-budget cells include 20 with U-Net (scratch), which is below every other main method in means and so cannot reverse. The 5 and 11 mean disagreements therefore come from 40 cells (more than a quarter on the thin band). A cell that fails the double test with three seeds is unresolved, not concordant, and these counts appear only in the Table 3 caption.",
+      "where": "Sec. 4.2 'The convolutional head reverses only in means'; Table 2; Table 3 caption; contribution 1; Abstract; Sec. 5 'What changes for comparisons' ('how rarely')",
+      "severity": "major",
+      "suggestion": "List all frozen-vs-FPN reversals in means, including the 25-label convolutional-head case and the two StemFuse cases, and add them as rows below the rule in Table 3 (adjust its caption, which now limits those rows to uncorrected-only cases). Move the mean-disagreement counts into the Sec. 4.2 text with the 40-cell denominator among pretrained methods, and replace 'how rarely the disagreement survives' with a statement of what three seeds can resolve."
+    },
+    {
+      "issue": "The claim that the region-IoU leader is also the boundary-IoU leader at every budget is an untested comparison of means, and at 100 labels it holds only because StemFuse is included. Without StemFuse, the convolutional head leads region IoU (92.0 vs. 91.5 linear head and 91.4 FPN) while the FPN leads boundary IoU (55.6 vs. 55.1). The agreement there thus rests on a method whose boundary IoU gain over the head is not significant even uncorrected. At the other budgets the top two methods on region IoU are StemFuse and the convolutional head, which are not significantly different on it (Table 4). On the thin band the leaders already differ at two of four budgets.",
+      "where": "Abstract; Sec. 1 ('Still, at every budget...'); Sec. 4.2 'The best method does not change on the primary score'; Sec. 5; Sec. 6; Tables 1 and 4",
+      "severity": "major",
+      "suggestion": "Drop the claim from the abstract and conclusion, or state it with both qualifications: where it holds, the top two are often near ties on region IoU, and among the five methods other than StemFuse the leaders differ at 100 labels (Table 1 already shows this)."
+    },
+    {
+      "issue": "One schedule, with no tuning reported, affects both ends of the headline comparisons. The linear probe (4,609 trained parameters) uses the same 0.001 learning rate and 3,000 iterations as other new weights, with no convergence check; every corrected reversal and the large 'head' effect go through this one model, so under-optimization cannot be separated from limited capacity. The fine-tuned U-Net and FPN get about 6.5 passes at 3,680 labels against about 960 at 25, which may disadvantage them against light heads exactly where the paper reports StemFuse above both on all three scores and the region-IoU margins narrowing. The phrase 'no ... recorded hyperparameter search' also leaves open whether any tuning happened.",
+      "where": "Sec. 4.1 'Training', 'Passes over the data', 'Learning rates'; Sec. 1 (last sentence before contributions); Sec. 4.4 'Against the fine-tuned models'; Sec. 5",
+      "severity": "major",
+      "suggestion": "Say in Setup and Limitations that the linear probe's learning rate was not tuned (if that is so) and limit the reversal findings to this probe under this schedule. State the possible direction of the short-schedule bias for fine-tuned models, take 'above both fine-tuned models' out of the introduction or attach the 6.5 passes to it, and say plainly what is known about tuning."
+    },
+    {
+      "issue": "'The choice of head moved the contour more than adding the stem' is not a like-for-like comparison. Going from the linear to the convolutional head raises trained parameters from about 4.6 thousand to 1.57 million and adds nonlinearity and spatial context; going from the convolutional head to StemFuse swaps one decoder for another with fewer parameters. StemFuse is itself a head choice, and Sec. 3 says differences cannot be credited to the stem alone, which contradicts 'adding the stem'. The ordering of effect sizes (head, labels, fine-tuning, stem) compares means of unlike interventions without a test; the repository's test of the fine-tuning gain against the stem gain is not significant (p about 0.30). A larger head beating a linear probe is also expected, so it carries little weight as a takeaway.",
+      "where": "Title; Abstract (last sentence); Sec. 4.4 'Other choices move boundary IoU more'; Sec. 5 first paragraph; Figure 2 panel 2",
+      "severity": "major",
+      "suggestion": "Rewrite as a descriptive statement: in means, the linear and convolutional heads differ by more than the convolutional head and StemFuse, with the parameter counts beside it. Remove 'adding the stem', say that the larger sizes in Sec. 4.4 are not tested against the stem gain, and do not build the conclusion or recommendation on this comparison."
+    },
+    {
+      "issue": "StemFuse wording runs ahead of the tests. The abstract says that from 100 labels up it adds boundary IoU, and the introduction, Sec. 4.4 heading and conclusion place a boundary gain from there, but on the primary score the 100-label gain is not significant even uncorrected (p = 0.082, Table 4); only the thin band is. 'With the fewest labels it gains nothing' reads as an established null, yet the repository's 95% interval there is about -2.1 to +1.8 points, which includes every mean gain seen at larger budgets, and the paper says the gains at 25 and 100 labels do not differ significantly. All ablations then run at 100 labels, dissecting an effect not established on the primary score there, and no ablation difference survives correction, while the Sec. 4.5 heading leads with a difference between means.",
+      "where": "Abstract; Sec. 1; Sec. 4.4 heading and first paragraph; Sec. 4.5 heading and text; Table 4; Table 5; Sec. 6",
+      "severity": "major",
+      "suggestion": "Say 'higher means at 100, 400 and 3,680 labels; uncorrected significance on boundary IoU only at 400 and 3,680'. Replace 'gains nothing' with 'no measurable gain' and give the interval (recipes cilo_ and cihi_biou_stemfuse_vs_dino_head_b25 exist). Retitle Sec. 4.5 to say that no ablation difference is resolved after correction."
+    },
+    {
+      "issue": "Several central claims have no test results in the paper. The twelve convolutional-vs-linear head tests, the most prominent positive claim, are summarized only by a range of boundary IoU differences. No adjusted p-values are shown for the convolutional head or StemFuse against the U-Net, for FPN above U-Net, or for methods above U-Net (scratch). Sec. 4.4 cites Table 2 for 'StemFuse is above U-Net (ResNet-34) and FPN', but Table 2 contains only FPN comparisons.",
+      "where": "Sec. 4.2 'Region IoU favors frozen features', 'The other reversals are against the U-Net', 'The head moves all three scores'; Sec. 4.4 'Against the fine-tuned models'; Table 2",
+      "severity": "major",
+      "suggestion": "Add a compact table of differences and adjusted p-values for convolutional minus linear head and frozen methods minus U-Net, or at least print the largest adjusted p behind each blanket claim (recipes such as p_holm_max_dino_head_vs_dino_linear and p_holm_max_stemfuse_vs_unet_r34 exist). Fix the Table 2 reference. Space can come from shortening Sec. 4.3 and dropping the uncorrected p-values from Table 2."
+    },
+    {
+      "issue": "The recommendations do not follow strongly from the evidence, which limits the contribution. On the primary score the paper finds one corrected reversal (a 0.14-point region gap) and an unchanged leader, yet advises reporting boundary IoU because orderings can differ; it advises varying the head on the basis of a linear probe against a much larger head. The StemFuse gain is unresolved, there is one binary dataset and one backbone, and no other detail-recovery decoder is compared. Meanwhile a clear practical result, the frozen-feature region-IoU lead over both fine-tuned models at 25 labels that shrinks with more labels, gets little space in the results and is absent from the abstract.",
+      "where": "Abstract; Sec. 1 contributions; Sec. 4.2 first paragraph; Sec. 5 'What changes for comparisons'; Sec. 6",
+      "severity": "major",
+      "suggestion": "Lead with the best-supported, decision-relevant result (the few-label region-IoU lead, with the mixed boundary picture against the FPN beside it), present the boundary analysis as how seldom boundary IoU changed a resolved conclusion on this task, with the caveats above, and limit the recommendation to what a reader would do differently given these data."
+    },
+    {
+      "issue": "The story is hard to follow. The abstract spends its space on scoring and correction procedure, contains sentences that are hard to parse ('We correct comparisons between methods across seeds for testing four budgets'), and never says how frozen-feature and fine-tuned models compare with few labels. Sec. 4.1 redefines 'above', 'below', 'leads' and 'trails' to mean Holm-significant, which a reader of the abstract and introduction cannot know; later text also uses 'significant' for uncorrected and per-image tests and 'above ... (uncorrected)', so the convention is hard to hold on to.",
+      "where": "Abstract; Sec. 1; Sec. 4.1 'Statistical tests'; Sec. 4.4 and 4.5",
+      "severity": "major",
+      "suggestion": "Rewrite the abstract as question, setup, then two or three findings in plain words, with correction mentioned once. Write 'significantly higher after correction' where that is meant (or mark it with one symbol), and label uncorrected and per-image results the same way every time."
+    },
+    {
+      "issue": "Boundary scores measure the outer edge of the trimap's border band on a squashed image, so they partly reflect annotation convention, especially at 5 px. The caveat sits in Setup and Limitations only. Also, to my knowledge the reference Boundary IoU code pads masks with zeros so that edges cut by the image border count; the text only says its definition 'may differ'.",
+      "where": "Abstract; Sec. 4.1 'Data' and 'Metrics'; Sec. 5 'Scope'; Sec. 6",
+      "severity": "minor",
+      "suggestion": "Name the annotation-band contour in the abstract or conclusion. Check the reference code and, if it pads, state that the border treatment differs rather than 'may differ'."
+    },
+    {
+      "issue": "Sec. 4.3 draws little from its numbers. Boundary IoU is stricter than region IoU for almost any imperfect mask, so the U-Net and FPN scoring 'far lower' on it says nothing about the patch grid; the FPN also predicts below full resolution as far as I know, so it is not a full-resolution control. The points-versus-shortfall comparison gives opposite readings and leads to no conclusion used later.",
+      "where": "Sec. 4.3 and its heading; Figure 3 caption",
+      "severity": "minor",
+      "suggestion": "Cut to two or three sentences that report the rise with labels and that the grid was not tested, drop the 'without a patch grid' inference from the heading, and use the space for the missing tests."
+    },
+    {
+      "issue": "Reporting of the tests is hard to read and to weigh. With three seeds (two degrees of freedom) no intervals are shown. At 3,680 labels the seeds share all data, so the spread reflects only initialization, batches and augmentation, and pairing different architectures by seed has little meaning; the small spread helps gaps of a few tenths become significant. p-values print as 0.000, and Table 2 packs a range and two p-values beside every difference.",
+      "where": "Sec. 4.1 'Statistical tests'; Tables 2 to 5",
+      "severity": "minor",
+      "suggestion": "Print '<0.001', give 95% intervals for the key differences, add one sentence on what the 3,680-label tests do and do not cover, and simplify Table 2 to difference, seed range, adjusted p and a significance mark."
+    },
+    {
+      "issue": "Figure 2 panel 2 is easy to misread: 'Boundary IoU (13 px) change, 25 to 3,680 labels' suggests a gain from more labels, but the numbers are the range over budgets of differences between methods. 'Reversals: linear head only' omits that they are against fine-tuned models. The panel also repeats results inside a method figure.",
+      "where": "Figure 2, panel 2",
+      "severity": "minor",
+      "suggestion": "Delete the panel, or retitle it 'Difference between methods, range over the four budgets' and write 'only linear head vs. fine-tuned models'."
+    },
+    {
+      "issue": "Figure 1a carries shading, two ring styles, gain arrows, seed dots and 'n.s.' labels; markers overlap near the FPN star (notably at 100 and 3,680 labels) and the arrows beside the markers are hard to tie to a pair of methods. In panel (b) the predictions look nearly identical, and the caption must be decoded before the message is visible. Figure 3 uses a different vertical range per panel, its markers hide one another and its error bars are barely visible.",
+      "where": "Figure 1 and caption; Figure 3",
+      "severity": "minor",
+      "suggestion": "Remove the gain arrows and uncorrected rings from Figure 1a (Tables 3 and 4 hold the tests), label the corrected case directly, and say in the caption that the contours in (b) differ only slightly. In Figure 3 give the panels the same point span, or keep the note that ranges differ and state that slopes are not comparable."
+    },
+    {
+      "issue": "The ablations do not remove full-resolution input: 'decoder to 1/4' still computes the full-resolution first stem block, so the motivating full-resolution path is never switched off. 'Last block only' also changes the projection input width and the parameter count.",
+      "where": "Sec. 4.5; Table 5",
+      "severity": "minor",
+      "suggestion": "State in Sec. 4.5 that no variant tests whether full-resolution pixels are needed, and that the one-block variant differs in capacity as well as in the features read."
+    },
+    {
+      "issue": "Some setup details are missing or misplaced. With 25 images split over breeds, some breeds get no labeled image if there are more than 25 breeds (the dataset is usually described as having 37), which is not said. The 'Checks' paragraph about the writing pipeline is not part of the experimental setup. The DINOv2 weight version and the library versions are not given.",
+      "where": "Sec. 4.1 'Label budgets', 'Whole training recipes', 'Checks'",
+      "severity": "minor",
+      "suggestion": "Say that the smallest subset cannot cover every breed, citing the dataset paper for the breed count, move the pipeline statement to a reproducibility note or footnote, and add one sentence listing what is not recorded."
+    }
+  ],
+  "questions": [
+    "Which method does each Wilcoxon p-value in Table 3 favour, in particular for linear head vs. U-Net region IoU at 3,680 labels?",
+    "Was the Holm family (four budgets per pair and score) fixed before the results were seen, and how many reversals remain per pair over budgets and scores, and over all tests?",
+    "Was any learning rate or iteration count, especially for the linear probe, chosen or changed after looking at test scores?",
+    "How wide is the trimap border band after resizing to 448 x 448, compared with the 5 px and 13 px bands?",
+    "Is the output resolution of the library FPN known from its default settings, even though the version was not recorded?"
+  ],
+  "scores": {"soundness": 2, "presentation": 2, "contribution": 1},
+  "overall": 3,
+  "confidence": 4
+}

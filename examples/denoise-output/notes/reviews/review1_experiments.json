@@ -1,0 +1,100 @@
+{
+  "summary": "The paper trains one small U-Net for a fixed 6,000 iterations on clean, simulated 4-shot and 16-shot average, Noise2Noise and basic masked-pixel blind-spot targets under synthetic Gaussian noise, and counts training data in camera shots. It reports that Noise2Noise stays close to a fixed-input clean target at 1,600 scenes. At sigma = 25, the blind spot is flat from 100 to 13,600 scenes and about 2 dB behind, so Noise2Noise on 100 scenes beats it on the whole pool, while the strategies with two or more shots lie within 0.11 dB of each other across three shot budgets.",
+  "strengths": [
+    "Counting training cost in camera shots is a clear and practical framing, and Table 1 shows compactly how the arms differ in input, target, loss pixels and shots per scene.",
+    "One network and schedule, three seeds, PSNR with standard deviations, SSIM, a noisy-input reference and two classical baselines make the main comparisons easy to inspect.",
+    "The headline gap of 1.99 dB is large compared with seed variation and holds in every seed, in SSIM and on all 200 test images.",
+    "The paper is unusually candid about its limits: possible under-training, a single blind-spot variant, simulated averages, an uncounted clean image, fixed-input supervision, few seeds and no multiple-comparison correction.",
+    "The flat blind-spot curve is checked across a 136-fold range of scene counts by pooling the scene-count and budget runs, and Figure 1 conveys the headline at a glance."
+  ],
+  "weaknesses": [
+    {
+      "issue": "The central comparison is confounded with training budget. The blind-spot loss covers 2% of pixels, so at equal iterations and batch size it gets loss on about one fiftieth as many pixels as the other arms, and no convergence check exists. At sigma = 15 it is 1.68 dB below untuned non-local means and more than 3 dB below Noise2Noise, which suggests an under-trained or weak variant. A flat scene curve is also what an optimisation-limited model would show. The headline (title, Figure 1, 'more scenes do not close the deficit') may therefore mostly measure this variant at 6,000 iterations. The text admits this in Secs. 3, 4.2 and 5, but the title omits the training length and the framing still reads as a data-collection recommendation.",
+      "where": "Title, abstract, Figure 1, Sec. 3 'Training targets', Sec. 4.2",
+      "severity": "major",
+      "suggestion": "State in Sec. 3 the approximate ratio of supervised pixels per step (about 1 to 50). Put 'at 6,000 iterations' (equal training length) in the title or the first sentence of the Figure 1 caption, and next to the headline in the abstract. In Sec. 4.2, repeat the under-training caveat in the headline paragraph itself ('So Noise2Noise on far fewer scenes beats the blind spot') and tie it to the pixel ratio and the sigma = 15 result. Word the conclusion as a result about this configuration rather than about what to capture."
+    },
+    {
+      "issue": "The shot-budget experiment cannot answer the allocation question the introduction raises. All nine multi-shot means (30.21 to 30.33 dB) sit on a plateau, so Sec. 4.3 and much of Table 4 are a null result told through several verdict paragraphs. The informative comparisons are buried: Noise2Noise on 400 scenes (800 shots, 30.31 dB) is equivalent to the 16-shot average on 100 scenes (1,700 shots, 30.27 dB); and starting from 100 pairs, 300 more scenes (600 more shots) gave about 0.25 dB while deeper averaging on the same scenes (1,500 more shots) gave about 0.20 dB. The averaged-target arms also use only one input shot per scene, so the other captures are never reused as inputs or extra pairs. Allocations are therefore not compared with each method using all its captures.",
+      "where": "Sec. 4.3, Table 4, Sec. 1 (second paragraph)",
+      "severity": "major",
+      "suggestion": "Open Sec. 4.3 with the cost comparison above: from few pairs, adding pairs reached a similar PSNR with fewer shots than deeper averaging. Mark the 0.25 versus 0.20 dB contrast as descriptive and untested. Say in one sentence that the 1,700 to 13,600 budgets lie above saturation and so do not separate allocations, and cut the remaining paragraphs to two or three sentences. Add to Limitations that no arm trains on all pairs among K+1 captured shots."
+    },
+    {
+      "issue": "The statistics are over-read. With three seeds, tests pair by seed even when scene subsets differ, where the pairing has little meaning. For example, 'the smaller one is even significantly higher' (400 vs. 6,400 scenes) compares 30.31 +/- 0.05 with 30.25 +/- 0.04; an unpaired Welch test from these values gives t of about 1.6 to 1.7, which is not significant at 0.05. Many tests are uncorrected. The 0.2 dB margin is justified by the observed seed spread. Four overlapping labels (different, equivalent, inconclusive, tie) let a 0.18 dB drop count as significant while similar gaps elsewhere are marked as ties. Table 2 also quotes a 95% interval 'at our test level' beside an 'inconclusive' verdict, although its equivalence part (two one-sided tests at 0.05) corresponds to a 90% interval.",
+      "where": "Sec. 3 'Baselines and statistics', Table 2 caption, Table 3, Sec. 4.2 'From 400 to 6,400 scenes'",
+      "severity": "major",
+      "suggestion": "Delete 'even significantly higher', or report the unpaired result for every comparison across different scene subsets and label paired results there as descriptive. For the few comparisons that carry a claim, report mean differences with intervals (the 90% interval for equivalence claims) instead of verdict words in prose. Keep either 'tie' or 'equivalent', not both. State whether the margin was fixed before seeing results. The saved per-image scores would also allow a bootstrap over test images and seeds."
+    },
+    {
+      "issue": "The results are hard to follow. The abstract gives no effect size but carries several test caveats. Run-in heads such as 'Nor do they give an allocation rule where shots are scarce' and 'On 400 scenes, they do not' are fragments that depend on the previous paragraph. The Sec. 4.3 heading ('tied multi-shot means are unranked (all equivalent only at 1,700 shots)') does not lead with what was found. Two paragraphs end by saying that nothing is claimed relative to prior work ('so again we claim neither'), which costs space in a 4-page paper.",
+      "where": "Abstract, Secs. 4.2 and 4.3",
+      "severity": "major",
+      "suggestion": "Give the roughly 2 dB gap in the abstract and move the equivalence caveats to Sec. 4. Make every heading a standalone finding, for example 'At sigma = 25, every multi-shot strategy leads the blind spot at every budget'. Move test verdicts into captions. Delete the two 'claim neither' passages and use the space for the missing setup facts listed below."
+    },
+    {
+      "issue": "Bold does not render in the compiled PDF. Tables 2 to 4 and their captions rely on bold to mark ties, but no bold is visible, and the run-in heads and contribution lead-ins print in regular weight, so the results paragraphs run together. The build log reports that the bold Times shape (TU/ptm/b/n) is undefined and substituted.",
+      "where": "Whole PDF; Tables 2 to 4, Sec. 1 contributions, all run-in heads",
+      "severity": "minor",
+      "suggestion": "Fix the font setup for this engine (compile with pdfLaTeX, or load a Times-compatible OpenType family with a bold face under XeTeX) and check the rendered pages. In the tables, bold the values rather than the method names."
+    },
+    {
+      "issue": "The heading 'Parity depends on the scene count' is not shown by its paragraph, which reports equivalence at 400 and 6,400 scenes, an inconclusive result at 1,600, and variation of the reference. An inconclusive result is not evidence of dependence. The one clear departure (100 scenes, Noise2Noise below the clean target) appears only later in Sec. 4.2.",
+      "where": "Sec. 4.1, second paragraph",
+      "severity": "minor",
+      "suggestion": "Either report the 100-scene deficit (about 0.18 dB) in this paragraph, or retitle it 'At sigma = 25 and 1,600 scenes, equivalence is not established' and relate this to the variation of the reference."
+    },
+    {
+      "issue": "The clean-target reference is restricted relative to usual supervision: it sees one fixed noisy input per scene, while Noise2Noise swaps two shots and so sees two inputs per scene. The paper says the reference is fixed-input in Sec. 3, but the abstract and the Sec. 4.1 heading say 'clean-target reference' or 'clean target', which a reader may take as standard supervised training.",
+      "where": "Abstract, Sec. 4.1 heading, Table 2",
+      "severity": "minor",
+      "suggestion": "Write 'fixed-input clean target' in the abstract, the Sec. 4.1 heading and the Table 2 caption, and note that Noise2Noise receives twice as many distinct noisy inputs."
+    },
+    {
+      "issue": "Setup facts needed to judge the scene-count result are missing or not drawn out. At 6,000 iterations of batch 16 there are 96,000 crop draws in total: about 960 per scene at 100 scenes but only about 7 at 13,600, so added scenes bring diversity but no extra training samples. The shared crop position and flip per batch is stated but unusual, and may matter at 100 scenes. Non-local means patch size and search distance and the wavelet colour space and thresholding are not reported.",
+      "where": "Sec. 3 'Shared network and schedule' and 'Baselines and statistics'",
+      "severity": "minor",
+      "suggestion": "Add one sentence on total and per-scene crop draws and say that the curves are measured at a fixed number of training samples. Note the shared crop as a possible factor in the 100-scene dip. Add the classical parameters from the code in one sentence."
+    },
+    {
+      "issue": "The classical comparison is limited: non-local means runs at one fixed strength (0.8 sigma), BM3D is absent, and PSNR uses 8-bit outputs for classical methods but floating-point outputs for learned ones. The statement that the blind spot beats both classical methods only at sigma = 50 turns partly on a 0.15 dB, inconclusive difference at sigma = 25.",
+      "where": "Sec. 3, Sec. 4.1 'The blind spot beats both classical methods only at sigma = 50', Table 2",
+      "severity": "minor",
+      "suggestion": "Reduce that paragraph to one sentence that names the untuned setting. Say that 8-bit rounding changes PSNR at these levels only on the order of 0.01 dB (a uniform rounding-error estimate, backed by a recipe if a number is printed), so the reader can dismiss the mismatch."
+    },
+    {
+      "issue": "Tables 3 and 4 and Figure 1b repeat many of the same runs (the 100- and 400-scene Noise2Noise results appear in both tables), yet checking that the 100- and 13,600-scene blind-spot runs are equivalent makes the reader join two tables.",
+      "where": "Table 3, Table 4, Figure 1b, Sec. 4.2",
+      "severity": "minor",
+      "suggestion": "Add a 13,600 column to Table 3 (blind spot only), or replace Table 3 with the scene-count plot already rendered in paper/figures/scenes.png, which is not included in the paper and shows the flat curve and the deficit directly. In either case, print each run in one table only."
+    },
+    {
+      "issue": "Figure 1b moves the averaged-target points sideways on a quantitative log axis (factors of 0.84 and 1.19), so the 16-shot run at 13,600 shots appears near 16,000. Most error bars announced in the caption are too small to see.",
+      "where": "Figure 1b",
+      "severity": "minor",
+      "suggestion": "Plot every point at its true budget and separate the strategies by nested open markers, or draw one multi-shot range bar per budget. State that most standard deviations are smaller than the markers."
+    },
+    {
+      "issue": "Figure 2 shows a mostly flat crop at sigma = 50 from a case chosen by the Noise2Noise minus clean-target difference (0.09 dB). Flat content hides the texture loss that would make the blind-spot deficit visible, and the tiles are small, so differences among the learned outputs are hard to see.",
+      "where": "Figure 2, Sec. 4.1",
+      "severity": "minor",
+      "suggestion": "Show the saved 50th-percentile case, a textured food image (blind spot about 25.2 dB vs. 26.5 dB for Noise2Noise), with fewer and larger tiles, and state the selection rule as before."
+    },
+    {
+      "issue": "Small items: the sentence about recomputing results and checking references with a writing pipeline sits inside the statistics paragraph and says nothing about the experiment; several references lack venues (Noise2Noise, Noise2Self, Laine et al., Adam, the scaling-laws paper); and the test set is 200 resized COCO crops, so values cannot be compared with standard denoising benchmarks, which Limitations does not say.",
+      "where": "Sec. 3 last sentence, References, Sec. 5 'Limitations'",
+      "severity": "minor",
+      "suggestion": "Remove the pipeline sentence from Sec. 3 (or move it to an acknowledgement if the anonymity policy allows), complete the venues, and add one clause on the non-standard test set to Limitations."
+    }
+  ],
+  "questions": [
+    "Was the blind-spot training loss still falling at 6,000 iterations? The training script prints it every 1,000 iterations; were those logs kept?",
+    "Was the 0.2 dB equivalence margin fixed before the seed standard deviations and mean differences were seen?",
+    "Was the non-local means strength of 0.8 sigma chosen on data separate from the 200 test images?",
+    "Do you expect the 100-scene Noise2Noise dip to depend on sharing one crop position and flip across each batch?",
+    "Is there any evidence about scene-count behaviour at sigma = 15 or 50, where the blind-spot deficit differs markedly from that at sigma = 25?"
+  ],
+  "scores": {"soundness": 2, "presentation": 2, "contribution": 2},
+  "overall": 5,
+  "confidence": 4
+}

@@ -67,20 +67,40 @@ def main(argv=None) -> int:
         lines.append(f"| {r['system']} | {r['task']} | {r['rep']} | {r['source']} | {e.get('number', '')} | "
                      f"{e.get('text_table', '')} | {e.get('reference', '')} | {e.get('citation', '–')} | "
                      f"{e.get('claim', '–')} | {r['total']} | {r['result_numbers']} | {r['output_tokens'] or ''} |")
-    repo_tasks = [r for r in table if r["system"] == "single" and not r["task"].startswith(("cvpr", "iclr"))]
-    pwb = [r for r in table if r["system"] == "single" and r["task"].startswith(("cvpr", "iclr"))]
+    # The thresholds count hand-confirmed errors only: checker-only rows never decide anything.
+    people = [r for r in table if r["source"] == "people"]
+    is_pwb = lambda r: r["task"].startswith(("cvpr", "iclr"))
+    repo_all = {r["task"] for r in table if r["system"] == "single" and not is_pwb(r)}
+    pwb_all = [r for r in table if r["system"] == "single" and is_pwb(r)]
     per_task = defaultdict(list)
-    for r in repo_tasks:
-        per_task[r["task"]].append(r["total"])
+    for r in people:
+        if r["system"] == "single" and not is_pwb(r):
+            per_task[r["task"]].append(r["total"])
     high = sum(1 for v in per_task.values() if sum(v) / len(v) >= 3)
+    pwb = [r for r in people if r["system"] == "single" and is_pwb(r)]
     pwb_hit = sum(1 for r in pwb if r["total"] >= 1)
-    lines += ["", "## Decision table (plan v5, thresholds fixed in advance)", "",
+
+    def mean(rows, key=None):
+        vals = [r["errors"].get(key, 0) if key else r["total"] for r in rows]
+        return f"{sum(vals) / len(vals):.1f}" if vals else "–"
+
+    pairs = sorted({r["task"] for r in people if r["system"] == "scriptorium"}
+                   & {r["task"] for r in people if r["system"] == "single"})
+    lines += ["", "## Decision table (plan v5, thresholds fixed in advance; hand-labeled papers only)", "",
               f"- Repository tasks where the single agent averages at least 3 errors per paper: **{high} of "
-              f"{len(per_task)}** (needs 2 of 3).",
-              f"- PaperWritingBench papers with at least 1 error: **{pwb_hit} of {len(pwb)}** (needs 4 of 5).",
-              "- Scriptorium against the single agent on the same tasks, and checker precision and recall against the "
-              "hand labels: filled in once the sheets are labeled.", "",
-              "Provisional until every row's source is `people`."]
+              f"{len(per_task)} labeled** ({len(repo_all)} tasks in all; needs 2 of 3).",
+              f"- PaperWritingBench papers with at least 1 error: **{pwb_hit} of {len(pwb)} labeled** "
+              f"({len(pwb_all)} in all; needs 4 of 5).", ""]
+    if pairs:
+        lines += ["Errors per paper on the tasks both systems have labeled papers for (" + ", ".join(pairs) + "):", "",
+                  "| System | Papers | Numbers | Citations | Claims | All types |", "|---|---|---|---|---|---|"]
+        for sysname in ("single", "scriptorium"):
+            rows = [r for r in people if r["system"] == sysname and r["task"] in pairs]
+            lines.append(f"| {sysname} | {len(rows)} | {mean(rows, 'number')} | {mean(rows, 'citation')} | "
+                         f"{mean(rows, 'claim')} | {mean(rows)} |")
+        lines.append("")
+    lines += [f"{len(people)} of {len(table)} papers are hand-labeled; the rest are `checker` rows and stay "
+              "provisional."]
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text("\n".join(lines) + "\n")
     print("\n".join(lines[-7:]))

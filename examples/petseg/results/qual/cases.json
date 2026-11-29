@@ -1,0 +1,168 @@
+{
+ "budget": 100,
+ "seed": 0,
+ "baseline": "dino_head",
+ "rule": "Pick the qualitative test cases by a rule fixed before looking at any image, and export them as PNGs.\n\nRule: at the qualitative budget (seed 0), take the per-image boundary IoU of StemFuse minus that of the strongest\nbaseline (the non-StemFuse main method with the highest mean IoU at that budget). Export the test images at the\n10th, 30th, 50th, 70th and 90th percentile of that difference. The 10th percentile case is one where StemFuse\ndoes worse.\n\nWrites results/qual/<test id>_{image,gt,<method>}.png and results/qual/cases.json.",
+ "cases": [
+  {
+   "id": "miniature_pinscher_73",
+   "test_index": 2151,
+   "percentile": 10,
+   "biou_diff": -0.053980886936187744,
+   "scores": {
+    "unet_scratch": {
+     "iou": 0.4955313205718994,
+     "biou": 0.20487761497497559
+    },
+    "unet_r34": {
+     "iou": 0.7794438600540161,
+     "biou": 0.4085579812526703
+    },
+    "fpn_mitb2": {
+     "iou": 0.8596741557121277,
+     "biou": 0.52412348985672
+    },
+    "dino_linear": {
+     "iou": 0.8899620771408081,
+     "biou": 0.4703836441040039
+    },
+    "dino_head": {
+     "iou": 0.9344891905784607,
+     "biou": 0.6128010153770447
+    },
+    "stemfuse": {
+     "iou": 0.9225316047668457,
+     "biou": 0.5588201284408569
+    }
+   }
+  },
+  {
+   "id": "British_Shorthair_273",
+   "test_index": 907,
+   "percentile": 30,
+   "biou_diff": -0.014341592788696289,
+   "scores": {
+    "unet_scratch": {
+     "iou": 0.9278029799461365,
+     "biou": 0.49138274788856506
+    },
+    "unet_r34": {
+     "iou": 0.9482805132865906,
+     "biou": 0.5690465569496155
+    },
+    "fpn_mitb2": {
+     "iou": 0.9465330839157104,
+     "biou": 0.5433899164199829
+    },
+    "dino_linear": {
+     "iou": 0.9343663454055786,
+     "biou": 0.4948869049549103
+    },
+    "dino_head": {
+     "iou": 0.9462280869483948,
+     "biou": 0.5350595712661743
+    },
+    "stemfuse": {
+     "iou": 0.940097987651825,
+     "biou": 0.520717978477478
+    }
+   }
+  },
+  {
+   "id": "Bengal_67",
+   "test_index": 561,
+   "percentile": 50,
+   "biou_diff": 0.010691821575164795,
+   "scores": {
+    "unet_scratch": {
+     "iou": 0.55267733335495,
+     "biou": 0.22909745573997498
+    },
+    "unet_r34": {
+     "iou": 0.9446462988853455,
+     "biou": 0.6844205260276794
+    },
+    "fpn_mitb2": {
+     "iou": 0.9383824467658997,
+     "biou": 0.6580095291137695
+    },
+    "dino_linear": {
+     "iou": 0.9414021372795105,
+     "biou": 0.6743340492248535
+    },
+    "dino_head": {
+     "iou": 0.9488569498062134,
+     "biou": 0.7065722942352295
+    },
+    "stemfuse": {
+     "iou": 0.9511650204658508,
+     "biou": 0.7172641158103943
+    }
+   }
+  },
+  {
+   "id": "miniature_pinscher_19",
+   "test_index": 2090,
+   "percentile": 70,
+   "biou_diff": 0.03715920448303223,
+   "scores": {
+    "unet_scratch": {
+     "iou": 0.8167815804481506,
+     "biou": 0.41804760694503784
+    },
+    "unet_r34": {
+     "iou": 0.8336829543113708,
+     "biou": 0.4640441834926605
+    },
+    "fpn_mitb2": {
+     "iou": 0.9638909101486206,
+     "biou": 0.6352110505104065
+    },
+    "dino_linear": {
+     "iou": 0.9568244814872742,
+     "biou": 0.4873450994491577
+    },
+    "dino_head": {
+     "iou": 0.960154116153717,
+     "biou": 0.5903353691101074
+    },
+    "stemfuse": {
+     "iou": 0.9633101224899292,
+     "biou": 0.6274945735931396
+    }
+   }
+  },
+  {
+   "id": "chihuahua_39",
+   "test_index": 1017,
+   "percentile": 90,
+   "biou_diff": 0.07674485445022583,
+   "scores": {
+    "unet_scratch": {
+     "iou": 0.8640910387039185,
+     "biou": 0.4408157765865326
+    },
+    "unet_r34": {
+     "iou": 0.9542520046234131,
+     "biou": 0.6188867688179016
+    },
+    "fpn_mitb2": {
+     "iou": 0.9239950180053711,
+     "biou": 0.495573490858078
+    },
+    "dino_linear": {
+     "iou": 0.926346480846405,
+     "biou": 0.466687947511673
+    },
+    "dino_head": {
+     "iou": 0.9381707906723022,
+     "biou": 0.49531930685043335
+    },
+    "stemfuse": {
+     "iou": 0.946007490158081,
+     "biou": 0.5720641613006592
+    }
+   }
+  }
+ ]
+}

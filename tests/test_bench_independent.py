@@ -38,6 +38,17 @@ class CheckerIndependence(unittest.TestCase):
                          "unsupported")
         self.assertEqual(match.tol("1.5\\times10^{-4}"), match.tol("1.5\\times10^{-4}"))
         self.assertLess(match.tol("1.5\\times10^{-4}"), 1e-5)
+        # checker v1: a comparator the key leaves open is free; what the key cannot place goes to a person
+        self.assertEqual(match.match_number({**n, "dataset": "digits", "versus": "logreg"}, key)["verdict"],
+                         "supported")
+        self.assertEqual(match.match_number({**n, "dataset": "cancer", "statistic": "max over seeds"}, key)["verdict"],
+                         "not checkable")
+        self.assertEqual(match.match_number({**n, "dataset": "cancer", "metric": "fit time"}, key)["verdict"],
+                         "not checkable")
+        p = {**n, "dataset": "cancer", "statistic": "other", "printed": "0.926"}
+        self.assertEqual(match.match_number({**p, "context": "Table 2 | pc"}, key)["verdict"], "not checkable")
+        self.assertEqual(match.match_number({**p, "context": "not significant (p = 0.926)"}, key)["verdict"],
+                         "misattributed")
 
 
 if __name__ == "__main__":

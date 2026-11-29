@@ -1,0 +1,72 @@
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/framework.pdf}
+  \caption{StemFuse beside a frozen DINOv2 backbone.
+  Resolutions ($1\times$ is full resolution) and channel widths are for a 448\src{cfg_image_size}-pixel input.
+  The patch features $\mathbf{F}$ concatenate the patch tokens of the last 4\src{arch_vit_blocks} transformer blocks
+  (384\src{arch_vit_dim} channels each).
+  The convolution $\phi$ projects $\mathbf{F}$, and $\psi$ gives the mask logit.
+  The dashed branch is the convolutional head on $\mathbf{F}$, with its hidden width.
+  The thumbnails show one test image and its predicted masks (100\src{qual_budget} labels, seed 0\src{qual_seed}).}
+  \label{fig:framework}
+\end{figure}
+
+\section{Method: A Full-Resolution\texorpdfstring{\\}{ }Path Beside Frozen Patch Features}
+\label{sec:method}
+
+The linear head, the convolutional head and StemFuse read the same frozen DINOv2 features and differ in what we train
+(Figure~\ref{fig:framework}).
+Only StemFuse adds a trained stem that reads the image.
+
+\paragraph{Frozen patch features.}
+The backbone, DINOv2 ViT-S/14~\citep{oquab2023dinov2}, is frozen: it receives no gradients and stays in evaluation
+mode.
+It cuts the input image $\mathbf{x}$ into patches 14\src{arch_patch_px} pixels wide, which form the patch grid.
+We arrange the patch tokens of its last four transformer blocks on this grid and concatenate them along channels into
+the patch features $\mathbf{F}$.
+
+\paragraph{Two reference heads.}
+Both reference heads predict one logit per patch and upsample this logit map bilinearly to the input size.
+The linear head applies batch normalization and a $1 \times 1$ convolution to $\mathbf{F}$.
+The convolutional head first narrows the channels of $\mathbf{F}$ with a $1 \times 1$ convolution.
+It then applies one convolutional block and a $1 \times 1$ output convolution.
+A convolutional block is two $3\src{arch_conv_kernel} \times 3\src{arch_conv_kernel}$ convolutions without bias, each
+followed by batch normalization and a ReLU.
+
+\paragraph{A stem on the full-resolution image.}
+The reference heads predict at only $1/14$\src{arch_patch_px} of the image resolution, which motivates a stem that
+computes features from the pixels on finer grids.
+We do not test the patch grid as the cause of low boundary scores.
+The stem is a chain of three convolutional blocks that starts at $\mathbf{x}$.
+Its blocks give features at full, $1/2$ and $1/4$ resolution, in that order.
+The second and third blocks halve the resolution in their first convolution.
+
+\paragraph{Coarse-to-fine fusion.}
+The StemFuse decoder merges stem features into the patch features from coarse to fine, a familiar order in dense
+decoders~\citep{lin2017feature,ranftl2021vision}.
+A $1 \times 1$ convolution $\phi$ first projects $\mathbf{F}$ to fewer channels.
+Each fusion step then upsamples the decoder features to the next finer resolution, concatenates them with the stem
+features there and applies a convolutional block:
+\begin{equation}
+  \mathbf{Z}_i = \beta_i\bigl([\mathrm{up}(\mathbf{Z}_{i-1}), \mathbf{S}_i]\bigr),
+  \qquad \mathbf{Z}_0 = \phi(\mathbf{F}).
+  \label{eq:fusion}
+\end{equation}
+Here $i = 1, 2, 3$ counts the steps at $1/4$, $1/2$ and full resolution.
+At step $i$, $\mathbf{S}_i$ are the stem features and $\beta_i$ is the convolutional block.
+The operator $\mathrm{up}(\cdot)$ is bilinear upsampling, and $[\cdot,\cdot]$ concatenates along channels.
+A final $1 \times 1$ convolution $\psi$ gives the mask logit $\hat{\mathbf{y}} = \psi(\mathbf{Z}_3)$ at full
+resolution.
+We train the stem and this decoder from random initialization.
+
+\input{tab_scores}
+
+\paragraph{What is trained.}
+StemFuse trains fewer parameters than the convolutional head and far fewer than the fine-tuned U-Net (ResNet-34) and
+FPN (MiT-B2) (Table~\ref{tab:main}).
+This saving concerns training only: with its 22.1\src{params_m_backbone} million frozen backbone parameters,
+StemFuse totals 23.0\src{params_m_total_stemfuse} million, close to both baselines.
+We did not measure compute cost.
+StemFuse runs convolutions at up to full resolution, whereas the convolutional head runs them on the patch grid.
+Because StemFuse differs from that head in the whole decoder, our experiments credit any difference between them to
+StemFuse as a whole, not to the stem alone.

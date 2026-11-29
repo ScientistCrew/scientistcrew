@@ -1,0 +1,68 @@
+{
+ "verdict": "revise",
+ "issues": [
+  {
+   "issue": "The 'Patch-grid mask' icon misrepresents the baseline. The convolutional head outputs a smooth 448 px mask (its logits are upsampled bilinearly in experiments/train.py, and results/qual/Bengal_67_dino_head.png looks almost like the StemFuse mask). The figure shows a 9 x 9 staircase next to a crisp 'Full-resolution mask', so at a glance StemFuse turns a blocky mask into a sharp one. That is a dramatic gain the data do not show. Calling the icon schematic in the caption does not undo this.",
+   "fix": "Remove blocky(). Show the real Bengal_67_dino_head.png as a thumbnail at the end of the dashed branch, with a thin partner-colour frame, ideally at the same size as the StemFuse mask, and label it 'Upsampled mask'. If there is no room, end the branch at the head box. In the caption, drop 'the blocky icon is schematic' and say that both thumbnails are predicted masks of the same image at the same budget and seed (check the provenance in cases.json).",
+   "severity": "major"
+  },
+  {
+   "issue": "The chip fill (empty, half, full) counts significant tests but reads as gain size growing with labels. The half-filled 100-label chip marked 'Thin band only' has the largest 13 px mean gain of all four budgets (+0.9, against +0.7 at 400 and +0.5 at 3,680; p = 0.08), and its 5 px gain (+1.1) matches 400 and exceeds 3,680 (+0.9). The trend tests in stats.md do not support a gain that changes between these budgets.",
+   "fix": "Replace the fill-level chips with a 2 x 4 grid: columns 25, 100, 400 and 3,680 labels, rows '5 px band' and '13 px band'. Each cell prints the signed gain in points from diff_bthin_stemfuse_vs_dino_head_b* and diff_biou_stemfuse_vs_dino_head_b* (one decimal, matching the teaser). A cell is solid accent with white text when p < 0.05, and otherwise white with a gray outline and ink text (the 25-label column and 13 px at 100). Use no half fill, and drop the verdict words and the check and dash icons.",
+   "severity": "major"
+  },
+  {
+   "issue": "A reader of the figure alone cannot tell that the gain is small, which is part of the planned message and the central claim: large solid chips with check marks suggest a decisive win. 'Thin band only' and 'Both bands' are also undecodable, because no band, width or boundary IoU is defined in band 3, and the p < 0.05 criterion behind the check marks is not shown.",
+   "fix": "Head the grid 'Boundary IoU gain over convolutional head (points)', name the rows by band width as above, and add one short note under the grid: 'Filled: p < 0.05, uncorrected'. The printed values (about one point or less) then show that the gain is small. Take the vertical room from the lower part of band 2 or from the band connectors.",
+   "severity": "major"
+  },
+  {
+   "issue": "The red dashed branch sits inside the band titled 'StemFuse' and is never marked there as the comparison. The convolutional head is also trained, but its style is in neither key entry ('Frozen', 'Trained'), so it can be read as a second output of StemFuse.",
+   "fix": "Label the head box 'Baseline:' over 'convolutional head' (or add a third key entry, 'Baseline', with a dashed partner-colour swatch) and change the 'Trained' entry to 'Trained (StemFuse)'.",
+   "severity": "minor"
+  },
+  {
+   "issue": "Our method does not stand out enough. Stem boxes, fusion nodes and the projection have a pale fill almost equal to the panel background, while the baseline's white box and saturated red icon draw the eye first.",
+   "fix": "Give the trained StemFuse modules a clearly stronger accent fill (solid accent with white text, or a darker tint, with the key swatch to match). Keep the baseline branch lighter: thin dashed outline and no saturated solid shapes.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The right column of band 2 is crowded: mask, label, two-entry key and '0.99M trained' are stacked there, and '0.99M trained' ends about 1 pt from the panel edge. Meanwhile the area below the DINOv2 box, left of the convolutional head, is empty.",
+   "fix": "Move the key and '0.99M trained' into the empty lower-left area (about x 0.12 to 0.90 in, y 1.50 to 1.92 in). Keep at least 0.08 in between any text and the panel edge, including 'Full-resolution mask'.",
+   "severity": "minor"
+  },
+  {
+   "issue": "'448 px' floats to the right of the downward arrow, level with the '1/2' stem box, so it is unclear whether it labels the photo, the arrow or the stem.",
+   "fix": "Center '448 px' directly under the photo and start the arrow to the DINOv2 box below the text.",
+   "severity": "minor"
+  },
+  {
+   "issue": "In band 1 the subject of the comparison is a small gray tag in the far corner. 'Up arrow, not-equal, down arrow' reads like an equation, or like trends over labels (boundary IoU in fact rises with labels), and it loses that the reversal occurs only for some heads and budgets.",
+   "fix": "Center the tag above the icon row in ink as 'Light heads vs FPN, some budgets'. Write 'higher' under 'Region IoU' and 'lower' under 'Boundary IoU' next to the arrows, and replace the not-equal sign with 'but'.",
+   "severity": "minor"
+  },
+  {
+   "issue": "'Above U-Net, FPN' omits that these are the fine-tuned ImageNet models and that the result covers all three scores. 'U-Net' could mean U-Net (scratch), the tag sits under a 'gain vs convolutional head' header so it reads as the same boundary gain, and it spills into the 400-label column.",
+   "fix": "Replace the bracket tag with a separate full-width line under the grid, right-aligned: '3,680: all scores above fine-tuned U-Net, FPN'. The caption names U-Net (ResNet-34) and FPN (MiT-B2).",
+   "severity": "minor"
+  },
+  {
+   "issue": "The two black circular connectors are the darkest, heaviest shapes in the figure and compete with the content; they also overlap the panel edges.",
+   "fix": "Use smaller, mid-gray connector arrows (about half the current size) or another lighter flow style, and give the saved height to band 3.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The ready caption is very long (over 200 words) under a 4.9 in figure, so together they fill most of a column, and sentence (3) lists every significant budget in prose.",
+   "fix": "Once the grid shows values and significance, shorten sentence (3) to what a filled cell means (paired t-tests over three seeds, uncorrected; no single budget stays below 0.05 after Holm correction), the null at 25 labels and the all-scores result at 3,680. Move the patch-grid motivation to the method text and keep the short note that the gain belongs to StemFuse as a whole.",
+   "severity": "minor"
+  }
+ ],
+ "strengths": [
+  "Three numbered bands follow the three contributions in order and read top to bottom",
+  "The U layout with rows as resolutions makes the two paths and their coarse-to-fine fusion readable without equations",
+  "Gray with a padlock against accent outlines separates frozen from trained parts",
+  "Real image and mask thumbnails and the filled against outline silhouettes make input, output and the two metrics concrete",
+  "The null result at 25 labels is shown, and verdicts are derived from recipes with assertions",
+  "StemFuse and convolutional head colours match the teaser and curve figures; labels are short and in sentence case"
+ ]
+}

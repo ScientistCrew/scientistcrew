@@ -1,0 +1,24 @@
+{
+  "caption": "PSNR (dB) and SSIM by training shots at $\\sigma = 25$\\src{sigma_mid}: 3\\src{n_seeds}-seed means (PSNR $\\pm$ sd); averaged targets are simulated. Underlined: PSNR within the tie margin of the block's best. Multi-shot pairs within a budget are equivalent, except Noise2Noise vs.\\ 16\\src{avg_k_large}-shot at 6,800\\src{budget_mid} and 4\\src{avg_k_small}-shot vs.\\ both others at 13,600\\src{budget_high} (all inconclusive).",
+  "label": "tab:budget",
+  "columns": ["Shots", "Method", "Scenes", "PSNR (dB)$\\uparrow$", "SSIM$\\uparrow$"],
+  "rows": [
+    {"cells": [{"key": "shots_n2n_n100", "decimals": 0}, {"text": "Noise2Noise"}, {"key": "scenes_min", "decimals": 0}, {"key": "psnr_n2n_s25_n100", "sd": "psnrstd_n2n_s25_n100", "decimals": 2}, {"key": "ssim_n2n_s25_n100", "decimals": 3}]},
+    {"cells": [{"key": "shots_n2n_n400", "decimals": 0}, {"text": "Noise2Noise"}, {"key": "scenes_second", "decimals": 0}, {"key": "psnr_n2n_s25_n400", "sd": "psnrstd_n2n_s25_n400", "decimals": 2}, {"key": "ssim_n2n_s25_n400", "decimals": 3}]},
+    {"cells": [{"text": "\\multirow{4}{*}{1,700\\src{budget_low}}"}, {"text": "\\underline{Noise2Noise}"}, {"key": "scenes_n2n_b1700", "decimals": 0}, {"key": "psnr_n2n_b1700", "sd": "psnrstd_n2n_b1700", "decimals": 2}, {"key": "ssim_n2n_b1700", "decimals": 3}]},
+    {"cells": [{"text": "{}"}, {"text": "\\underline{4\\src{avg_k_small}-shot avg.}"}, {"key": "scenes_avg4_b1700", "decimals": 0}, {"key": "psnr_n2c_avg4_b1700", "sd": "psnrstd_n2c_avg4_b1700", "decimals": 2}, {"key": "ssim_n2c_avg4_b1700", "decimals": 3}]},
+    {"cells": [{"text": "{}"}, {"text": "\\underline{16\\src{avg_k_large}-shot avg.}"}, {"key": "scenes_avg16_b1700", "decimals": 0}, {"key": "psnr_n2c_avg16_b1700", "sd": "psnrstd_n2c_avg16_b1700", "decimals": 2}, {"key": "ssim_n2c_avg16_b1700", "decimals": 3}]},
+    {"cells": [{"text": "{}"}, {"text": "Blind spot"}, {"key": "scenes_n2s_b1700", "decimals": 0}, {"key": "psnr_n2s_b1700", "sd": "psnrstd_n2s_b1700", "decimals": 2}, {"key": "ssim_n2s_b1700", "decimals": 3}]},
+    {"cells": [{"text": "\\multirow{4}{*}{6,800\\src{budget_mid}}"}, {"text": "\\underline{Noise2Noise}"}, {"key": "scenes_n2n_b6800", "decimals": 0}, {"key": "psnr_n2n_b6800", "sd": "psnrstd_n2n_b6800", "decimals": 2}, {"key": "ssim_n2n_b6800", "decimals": 3}]},
+    {"cells": [{"text": "{}"}, {"text": "\\underline{4\\src{avg_k_small}-shot avg.}"}, {"key": "scenes_avg4_b6800", "decimals": 0}, {"key": "psnr_n2c_avg4_b6800", "sd": "psnrstd_n2c_avg4_b6800", "decimals": 2}, {"key": "ssim_n2c_avg4_b6800", "decimals": 3}]},
+    {"cells": [{"text": "{}"}, {"text": "\\underline{16\\src{avg_k_large}-shot avg.}"}, {"key": "scenes_avg16_b6800", "decimals": 0}, {"key": "psnr_n2c_avg16_b6800", "sd": "psnrstd_n2c_avg16_b6800", "decimals": 2}, {"key": "ssim_n2c_avg16_b6800", "decimals": 3}]},
+    {"cells": [{"text": "{}"}, {"text": "Blind spot"}, {"key": "scenes_n2s_b6800", "decimals": 0}, {"key": "psnr_n2s_b6800", "sd": "psnrstd_n2s_b6800", "decimals": 2}, {"key": "ssim_n2s_b6800", "decimals": 3}]},
+    {"cells": [{"text": "\\multirow{4}{*}{13,600\\src{budget_high}}"}, {"text": "\\underline{Noise2Noise}"}, {"key": "scenes_n2n_b13600", "decimals": 0}, {"key": "psnr_n2n_b13600", "sd": "psnrstd_n2n_b13600", "decimals": 2}, {"key": "ssim_n2n_b13600", "decimals": 3}]},
+    {"cells": [{"text": "{}"}, {"text": "\\underline{4\\src{avg_k_small}-shot avg.}"}, {"key": "scenes_avg4_b13600", "decimals": 0}, {"key": "psnr_n2c_avg4_b13600", "sd": "psnrstd_n2c_avg4_b13600", "decimals": 2}, {"key": "ssim_n2c_avg4_b13600", "decimals": 3}]},
+    {"cells": [{"text": "{}"}, {"text": "\\underline{16\\src{avg_k_large}-shot avg.}"}, {"key": "scenes_avg16_b13600", "decimals": 0}, {"key": "psnr_n2c_avg16_b13600", "sd": "psnrstd_n2c_avg16_b13600", "decimals": 2}, {"key": "ssim_n2c_avg16_b13600", "decimals": 3}]},
+    {"cells": [{"text": "{}"}, {"text": "Blind spot"}, {"key": "scenes_n2s_b13600", "decimals": 0}, {"key": "psnr_n2s_b13600", "sd": "psnrstd_n2s_b13600", "decimals": 2}, {"key": "ssim_n2s_b13600", "decimals": 3}]}
+  ],
+  "best": {},
+  "decimals": 2,
+  "rule_after": [1, 5, 9]
+}

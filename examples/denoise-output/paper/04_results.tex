@@ -1,0 +1,85 @@
+\section{Results}\label{sec:results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/qual.pdf}
+  \caption{Denoising one test image at noise level \mbox{$\sigma = 50$\src{sigma_high}}.
+  The top-left clean view boxes the region that the other tiles enlarge.
+  Frames mark learned models (1,600\src{scenes_e1} scenes, seed 0\src{qual_seed}); tile labels give whole-image PSNR.
+  On this mostly flat crop, the blind spot looks grainier than Noise2Noise and the clean target, non-local means blurs, and wavelet shrinkage is blocky.
+  This illustrative image is a hard but not the worst case for Noise2Noise, at the 10\src{qual_pct_low}th percentile of per-image Noise2Noise minus clean-target PSNR (bracket: 0.09\src{qual_absdiff_p10} dB gap).}
+  \label{fig:qual}
+\end{figure}
+
+\subsection{On 1,600\src{scenes_e1} scenes, Noise2Noise differs little from the clean target}
+\label{sec:results_noise}
+
+\paragraph{Parity holds formally at two of three noise levels.}
+No mean difference between Noise2Noise and the clean target is significant, and they are equivalent at $\sigma = 15$\src{sigma_low} and 50\src{sigma_high} (Table~\ref{tab:noise}), in line with reported parity~\citep{lehtinen2018noise2noise}.
+
+\paragraph{Parity depends on the scene count.}
+At the remaining noise level, the two are equivalent on 400\src{scenes_second} and 6,400\src{scenes_max} scenes but inconclusive at the scene count in Table~\ref{tab:noise}.
+There, the paired-$t$ interval of Noise2Noise minus clean-target PSNR (at our test level) spans zero: $-0.08$\src{cilo_s25_n2n_n2c} to 0.43\src{cihi_s25_n2n_n2c} dB.
+The restricted, fixed-input clean target also varies across scene counts by 0.22\src{range_scenes_n2c} dB, just over the tie margin, without a steady order (Table~\ref{tab:scenes}).
+Table~\ref{tab:noise} uses the clean target's lowest mean.
+
+\paragraph{Noise2Noise and the clean target beat the classical baselines.}
+Their PSNR margin over the better classical baseline (untuned; BM3D not run) is 1.72\src{margin_pair_classical_min} to 2.56\src{margin_pair_classical_max} dB (e.g., Figure~\ref{fig:qual}), and they also exceed non-local means in SSIM.
+
+\paragraph{The blind-spot PSNR deficit widens as noise falls.}
+The blind spot trails Noise2Noise and the clean target at every level.
+Its deficit to Noise2Noise grows at each step down in noise (every change significant).
+Its deficit to the clean target grows too, but not significantly between the two higher levels.
+The mean SSIM deficit is instead smallest at \mbox{$\sigma = 25$\src{sigma_mid}}.
+
+\paragraph{The blind spot beats both classical baselines only at \mbox{$\sigma = 50$\src{sigma_high}}.}
+At $\sigma = 15$\src{sigma_low}, it trails non-local means in both metrics and wavelet shrinkage in PSNR (not SSIM), which may reflect this implementation or its training length.
+At the middle level, its PSNR test against non-local means is inconclusive, and its SSIM is significantly higher.
+
+\subsection{\texorpdfstring{\boldmath At $\sigma = 25$\src{sigma_mid}, more scenes do not close our blind spot's deficit}{At sigma = 25\src{sigma_mid}, more scenes do not close our blind spot's deficit}}
+\label{sec:results_scenes}
+
+\paragraph{Our blind spot is flat across scene counts.}
+Its 100\src{scenes_min}- and 13,600\src{scenes_n2s_b13600}-scene runs are equivalent in PSNR (Tables~\ref{tab:scenes} and~\ref{tab:budget}).
+We tested neither convergence, longer training, nor other mask rates, so under-training may explain part of the deficit.
+The flat curve cannot separate under-training from a limit of the blind-spot objective.
+
+\paragraph{Noise2Noise on far fewer scenes beats the blind spot.}
+This follows from the flat curve and the deficit at each equal scene count.
+On 100\src{scenes_min} scenes, Noise2Noise leads the larger blind-spot run by 1.99\src{diff_n2n100_n2s13600} dB (Figure~\ref{fig:teaser}b), in every seed and in SSIM.
+The lead is consistent, with no break-even point.
+It holds on all 200\src{nimg_n2n100_gt_n2s13600} test images after averaging over seeds.
+The blind spot never reaches Noise2Noise at any tested scene count, so we measure no exchange rate.
+On the whole training pool, the blind spot's mean PSNR is also below that of non-local means.
+We tested this comparison only on 1,600\src{scenes_e1} scenes (inconclusive, with SSIM favoring the blind spot).
+
+\paragraph{Noise2Noise dips on 100\src{scenes_min} scenes.}
+There, it is significantly below its larger runs and below the clean target on the same scenes.
+Prior work finds that such training needs more examples than supervised training~\citep{klug2023analyzing}.
+Our reference and fixed training length differ from theirs, so we claim neither confirmation nor contradiction.
+
+\paragraph{From 400\src{scenes_second} to 6,400\src{scenes_max} scenes, Noise2Noise gains nothing.}
+The two end runs are equivalent in PSNR, and the smaller one is even significantly higher, by 0.06\src{diff_scenes400_6400_n2n} dB (Table~\ref{tab:scenes}).
+The clean target's PSNR rises at first, with no steady trend overall.
+In prior work, gains also slow when networks grow with the data~\citep{klug2022scaling}.
+Our network is fixed, so again we claim neither confirmation nor contradiction.
+
+\subsection{\texorpdfstring{\boldmath At $\sigma = 25$\src{sigma_mid}, tied multi-shot means are unranked (all equivalent only at 1,700\src{budget_low} shots)}{At sigma = 25\src{sigma_mid}, tied multi-shot means are unranked (all equivalent only at 1,700\src{budget_low} shots)}}
+\label{sec:results_budget}
+
+\paragraph{Each multi-shot strategy leads the blind spot at every budget.}
+Despite training on fewer scenes, each leads by 2.14\src{gap_budget_blind_min} to 2.33\src{gap_budget_blind_max} dB in PSNR, and also in SSIM (Table~\ref{tab:budget}).
+At these budgets, our results favor at least two shots per scene over single-shot scenes for this blind spot.
+
+\paragraph{These budgets do not separate the multi-shot strategies.}
+Each strategy's mean changes by at most 0.09\src{range_budget_multi_max} dB across budgets, and no pair differs significantly (Table~\ref{tab:budget} lists the inconclusive pairs).
+Nor do these budgets give an allocation rule where shots are scarce.
+Noise2Noise on 400\src{scenes_second} scenes, with far fewer shots, is equivalent to all three 1,700\src{budget_low}-shot settings.
+
+\paragraph{On 100\src{scenes_min} scenes, extra shots help.}
+The 16\src{avg_k_large}-shot average beats Noise2Noise in every seed, with many more shots.
+Its 0.20\src{deficit_n2n_avg16_n100} dB mean gain is significant (uncorrected).
+On 400\src{scenes_second} scenes, by contrast, extra shots do not help.
+The two are equivalent there, and Noise2Noise is also equivalent to that 16\src{avg_k_large}-shot run on fewer scenes.
+So, starting from few pairs, more scenes or more shots per scene can each raise PSNR.
+The runs do not show that stopping at a second shot is the best multi-shot allocation.

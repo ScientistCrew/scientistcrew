@@ -1,0 +1,73 @@
+{
+  "summary": "The paper trains one small residual U-Net under synthetic Gaussian noise on clean, simulated K-shot-average, Noise2Noise and basic masked-pixel blind-spot targets, counting noisy training data in camera shots. With 1,600 scenes, Noise2Noise is equivalent to a fixed-input clean target at sigma 15 and 50 and inconclusive at 25. At sigma 25, Noise2Noise on 100 scenes beats the blind spot on 13,600 scenes by 1.99 dB, the blind spot is flat in scene count, and the multi-shot strategies are left unranked at 1,700 to 13,600 shots.",
+  "strengths": [
+    "The headline lead (1.99 dB) is far larger than the seed spread, holds in every seed, in SSIM and on all 200 test images after seed averaging, and does not depend on how the seeds are paired.",
+    "The title, conclusion and limitations scope the claims to this blind-spot variant, noise level and training length, and list the untested items (convergence, mask rates, stronger single-shot methods, BM3D, fresh-noise supervision, real noise).",
+    "The learned arms share network, optimizer, schedule and test noise, and arms at the same seed and scene count share scenes and first shots. Table 1 makes input, target and loss support easy to compare.",
+    "The paper separates different, equivalent and inconclusive instead of reading non-significance as parity, and reports results that cut against a simple story (the Noise2Noise dip on 100 scenes, the 16-shot gain there, the blind spot trailing classical methods at low noise)."
+  ],
+  "weaknesses": [
+    {
+      "issue": "The headline rests on a comparator that does not clearly beat a training-free method at the headline noise level. The blind spot reaches 28.07 dB on 13,600 scenes, below untuned non-local means in mean PSNR (28.21 dB; tested only at 1,600 scenes, where it is inconclusive), and at sigma 15 it trails both classical methods in PSNR. Its loss covers 2% of pixels for the same 6,000 iterations, with no convergence check. Every run also draws the same number of crops, so added scenes are only revisited less often. The comparison changes objective and data together (no arm applies another single-shot objective, or this one with two shots), so the lead cannot be assigned to the second shot. Sec. 4.2 and Limitations concede under-training, but the abstract's verdict and the Figure 1 caption state neither the non-local-means fact nor this attribution limit.",
+      "where": "Abstract, last sentence; Fig. 1 and caption; Sec. 3 'Training targets' and 'Shared network and schedule'; Sec. 4.2 first two paragraphs; Sec. 5 Conclusion",
+      "severity": "major",
+      "suggestion": "Say in the abstract and the Fig. 1 caption that this blind spot does not exceed untuned non-local means in mean PSNR at sigma 25. Reword 'favor a second shot of each static scene over more single-shot scenes' to favor Noise2Noise on pairs over this blind-spot recipe on more single shots, and add one sentence that objective and shot count change together, so their shares are not separated. State in Sec. 3 that the crop count (iterations times batch size) is the same at every scene count, so the scene curves are at fixed compute."
+    },
+    {
+      "issue": "The arms do not use their shots in the same way, and the interpretation does not carry this through. Noise2Noise swaps input and target, so it sees two distinct noisy inputs per scene. The clean, 4-shot, 16-shot and blind-spot arms see only the first shot as input. The averaged arms are charged 5 and 17 shots but never feed the further captures to the network. Hence (i) parity is measured against a reference with fixed noise and half the input variety of Noise2Noise, while the abstract calls it only a 'clean-target reference'; and (ii) the budget ties and the 'extra shots help / do not' statements compare Noise2Noise with one input-limited use of averaged data, not with what those captures could give. Sec. 3 gives the ingredients (swap, fixed input) but a reader has to assemble the consequence.",
+      "where": "Sec. 3 'Training targets' and Table 1; Abstract; Sec. 4.1; Sec. 4.3; Sec. 5 Limitations",
+      "severity": "major",
+      "suggestion": "Show distinct inputs per scene in Table 1 (column or footnote). Write 'fixed-input clean-target reference' in the abstract. Add one sentence to Sec. 4.3 and Limitations that the averaged arms use one input per scene, so their results hold for that use of the shots, and phrase the 100- and 400-scene paragraphs as statements about the single-input 16-shot target."
+    },
+    {
+      "issue": "Paired tests are applied to runs trained on different scene subsets (and the full-pool run has the same scenes in every seed), and some stated verdicts depend on this choice. My approximate check from results/runs.jsonl: Noise2Noise at 400 scenes is 'even significantly higher' than at 6,400 only when paired (paired p about 0.04; Welch t about 1.7, p about 0.17). Noise2Noise vs the 16-shot average at 6,800 shots is inconclusive when paired (TOST p about 0.056) but passes an unpaired 0.2 dB TOST (90% interval about -0.19 to 0.15 dB). The other two pairs at that budget also pass unpaired, so 'all equivalent only at 1,700 shots' does not survive the change of test. The 0.2 dB margin is set near the largest observed seed sd and these verdicts sit close to it. The headline lead and the 100-scene Noise2Noise dip are not affected.",
+      "where": "Sec. 3 'Baselines and statistics'; Sec. 4.2 'From 400 to 6,400 scenes'; Abstract; Fig. 1 caption; Sec. 4.3 heading; Table 4 caption",
+      "severity": "major",
+      "suggestion": "Pair only where scenes and first shots are shared. Elsewhere use Welch tests and Welch TOST on the same per-seed runs, or report both and mark verdicts that flip. Drop 'even significantly higher', and replace 'equivalent only at 1,700 shots' with wording that holds under both tests (all pairs pass at 1,700; at 6,800 the verdict depends on the test). Say whether the margin was fixed before the analysis."
+    },
+    {
+      "issue": "The run-in head 'Parity depends on the scene count' is not what its paragraph shows. It reports equivalence at 400 and 6,400 scenes and an inconclusive result at 1,600, where the reference has its largest seed spread and lowest mean; an inconclusive test is not evidence of dependence. The one clear departure from parity (100 scenes, Noise2Noise significantly below the clean target) appears only in Sec. 4.2. 'The restricted, fixed-input reference' is also hard to parse, since 'restricted' is never defined.",
+      "where": "Sec. 4.1, second run-in paragraph",
+      "severity": "minor",
+      "suggestion": "Retitle to say that at sigma 25 equivalence is shown at some scene counts only, add the 100-scene deficit to this paragraph, and replace 'restricted, fixed-input reference' with 'fixed-input clean target'."
+    },
+    {
+      "issue": "'The lead is consistent, with no break-even point' asserts that none exists. The evidence is only that none was observed up to 13,600 single-shot scenes at fixed training length, as the body then says.",
+      "where": "Sec. 4.2, third run-in head",
+      "severity": "minor",
+      "suggestion": "Write 'no break-even point within the tested scene counts'."
+    },
+    {
+      "issue": "The panel (b) label 'Multi-shot means span 0.11 dB: unranked' holds only for the 1,700 to 13,600-shot budget runs. The same panel plots Noise2Noise, also multi-shot, at 200 shots (30.06 dB), which lies well outside that span. The brace is the only cue, and it sits over a series that pools both experiments, with the averaged targets shifted sideways on a quantitative log axis.",
+      "where": "Fig. 1(b) and caption",
+      "severity": "minor",
+      "suggestion": "Put the budget range into the label (for example '1,700 to 13,600-shot budgets: span 0.11 dB') and say in the caption that the offset markers belong to the nearest of the three budgets."
+    },
+    {
+      "issue": "The informative allocation result is hard to extract. 'On 400 scenes, they do not ... equivalent to that 16-shot run on fewer scenes' does not say which run 'that' is, 'the larger of those runs' in Sec. 4.2 has a similarly distant referent, and heads such as 'Nor do they' and 'they do not' cannot be read alone. The data show that 400 pairs (800 shots, 30.31 dB) are equivalent to 100 scenes with the 16-shot target (1,700 shots, 30.27 dB): from 100 pairs, adding scenes reached the same PSNR with under half the shots.",
+      "where": "Sec. 4.2 'So Noise2Noise on far fewer scenes'; Sec. 4.3 last three paragraphs",
+      "severity": "minor",
+      "suggestion": "Merge the last three paragraphs of Sec. 4.3 into one that names each run by scenes and shots and states the 800 vs 1,700-shot equivalence directly, keeping the caveat that this is not a general allocation rule. Name the 13,600-scene blind-spot run in Sec. 4.2."
+    },
+    {
+      "issue": "Bold does not render in the compiled PDF for table method names or run-in heads (main.log substitutes the medium face for TU/ptm/b/n). The captions of Tables 2 to 4 rely on bold to mark ties, which a reader cannot see, and run-in heads read as ordinary first sentences.",
+      "where": "Tables 2, 3 and 4; all run-in heads; main.log font warnings",
+      "severity": "minor",
+      "suggestion": "Build with pdfLaTeX, or load a Times-compatible font that has a bold face under the current engine, then check that the bolded rows are visible."
+    },
+    {
+      "issue": "A setup fact needed to read 'camera shots' is missing: training and test noise are added to the images without clipping or 8-bit re-quantization. The text mentions unclipped noise only as the condition under which the simulated average matches a K-shot mean.",
+      "where": "Sec. 3 'Noise'",
+      "severity": "minor",
+      "suggestion": "State in Sec. 3 'Noise' that noisy shots are floating-point, unclipped and unquantized."
+    }
+  ],
+  "questions": [
+    "train.py prints the loss every 1,000 iterations. Do those logs survive, and was the blind-spot loss still falling at 6,000 iterations?",
+    "How does the roughly 2 dB blind-spot deficit at sigma 25 compare in size with the 'moderate drop' the paper attributes to Noise2Void? A reader cannot tell whether this arm is typical.",
+    "Was the 0.2 dB equivalence margin chosen before the results were seen?"
+  ],
+  "scores": {"soundness": 3, "presentation": 2, "contribution": 2},
+  "overall": 5,
+  "confidence": 4
+}

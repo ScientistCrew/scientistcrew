@@ -1,0 +1,59 @@
+{
+  "cache": "~/datasets/coco/denoise_cache256",
+  "pred_cache": "~/datasets/coco/denoise_pred_cache",
+  "width": 32,
+  "iters": 6000,
+  "batch": 16,
+  "crop": 128,
+  "lr": 0.0003,
+  "warmup": 200,
+  "blind_frac": 0.02,
+  "test_noise_seed": 777,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "methods": [
+    "n2c",
+    "n2n",
+    "n2s"
+  ],
+  "e1_noise": {
+    "sigmas": [
+      15,
+      25,
+      50
+    ],
+    "scenes": 1600
+  },
+  "e2_scenes": {
+    "sigma": 25,
+    "scenes": [
+      100,
+      400,
+      1600,
+      6400
+    ]
+  },
+  "e3_shots": {
+    "sigma": 25,
+    "shots": [
+      1700,
+      6800,
+      13600
+    ],
+    "strategies": [
+      "n2c_avg16",
+      "n2c_avg4",
+      "n2n",
+      "n2s"
+    ]
+  },
+  "qualitative": {
+    "sigma": 50,
+    "scenes": 1600,
+    "seed": 0
+  },
+  "clip": 1.0
+}

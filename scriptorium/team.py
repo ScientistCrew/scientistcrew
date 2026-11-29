@@ -233,6 +233,54 @@ def audit_problems(cfg: Config) -> list[str]:
     for f in claimful:
         if f not in audited:
             errs.append(f"{f}.tex states ledger claims but has no findings; audit its claim sentences")
+    errs += scope_findings_problems(cfg, d, texts)
+    return errs
+
+
+def scope_findings_problems(cfg: Config, d: dict, texts: dict[str, str]) -> list[str]:
+    """Every sentence code marks as a scope risk needs its own finding (scope.py):
+
+    - a universal word ("every", "all", "consistently") over a result: an `ok` verdict that names a ledger claim is
+      accepted only when that claim's `holds` count covers every setting;
+    - a limit term (the ledger's `limits`, or in an audit of an existing paper the auditor's own `limits` in
+      audit.json): an `ok` verdict needs `scope_reason`, saying which tested setting the term refers to."""
+    from . import scope
+    numbers = S.read_json(cfg.work / "numbers.json") or {}
+    fs = d.get("findings") or []
+    by_file: dict[str, list[dict]] = {}
+    for f in fs:
+        by_file.setdefault(str(f.get("file", "")).removesuffix(".tex"), []).append(f)
+
+    def finding_for(file, sentence):
+        s = _ws(sentence)
+        for f in by_file.get(file, []):
+            q = _ws(f.get("quote") or "")
+            if q and (q in s or s in q):
+                return f
+        return None
+
+    errs = []
+    files = [str(cfg.paper / f"{k}.tex") for k in texts]
+    for file, sents in scope.universal_sentences(cfg, files).items():
+        for s in sents:
+            f = finding_for(file, s)
+            short = scope.plain(s)[:140]
+            if f is None:
+                errs.append(f"{file}.tex: \"{short}\" uses a universal word; add a finding for it (quote the "
+                            "sentence; name the ledger claim it states)")
+            elif f.get("verdict") == "ok" and f.get("claim") and scope.holds_complete(cfg, numbers, f["claim"]) is False:
+                errs.append(f"{file}.tex: \"{short}\" is marked ok, but ledger claim {f['claim']} does not hold in "
+                            "every setting (its `holds` count); mark it overclaim with a fix that gives the count")
+    lims = scope.limits(cfg) or [x for x in d.get("limits") or [] if isinstance(x, dict) and x.get("term")]
+    for file, s, hit in scope.limit_hits(texts, lims):
+        p = scope.plain(s)
+        f = finding_for(file, s)
+        if f is None:
+            errs.append(f"{file}.tex: \"{p[:140]}\" says \"{hit['term']}\" (a limit: the study tested "
+                        f"{hit.get('tested', 'less')}); add a finding for it")
+        elif f.get("verdict") == "ok" and not f.get("scope_reason"):
+            errs.append(f"{file}.tex: the finding for \"{p[:100]}\" is ok but says nothing about the limit term "
+                        f"\"{hit['term']}\"; give `scope_reason` or mark it overclaim")
     return errs
 
 

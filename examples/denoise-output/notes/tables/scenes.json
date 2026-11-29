@@ -1,0 +1,14 @@
+{
+  "caption": "PSNR (dB) by training scenes at $\\sigma = 25$\\src{sigma_mid} (3\\src{n_seeds}-seed mean $\\pm$ sd). Underlined column heads: within the tie margin of the best in every row (on 100\\src{scenes_min} scenes Noise2Noise is still significantly below the clean target).",
+  "label": "tab:scenes",
+  "columns": ["Scenes", "\\underline{Clean target}", "\\underline{Noise2Noise}", "Blind spot"],
+  "rows": [
+    {"cells": [{"key": "scenes_min", "decimals": 0}, {"key": "psnr_n2c_s25_n100", "sd": "psnrstd_n2c_s25_n100", "decimals": 2}, {"key": "psnr_n2n_s25_n100", "sd": "psnrstd_n2n_s25_n100", "decimals": 2}, {"key": "psnr_n2s_s25_n100", "sd": "psnrstd_n2s_s25_n100", "decimals": 2}]},
+    {"cells": [{"key": "scenes_second", "decimals": 0}, {"key": "psnr_n2c_s25_n400", "sd": "psnrstd_n2c_s25_n400", "decimals": 2}, {"key": "psnr_n2n_s25_n400", "sd": "psnrstd_n2n_s25_n400", "decimals": 2}, {"key": "psnr_n2s_s25_n400", "sd": "psnrstd_n2s_s25_n400", "decimals": 2}]},
+    {"cells": [{"key": "scenes_e1", "decimals": 0}, {"key": "psnr_n2c_s25_n1600", "sd": "psnrstd_n2c_s25_n1600", "decimals": 2}, {"key": "psnr_n2n_s25_n1600", "sd": "psnrstd_n2n_s25_n1600", "decimals": 2}, {"key": "psnr_n2s_s25_n1600", "sd": "psnrstd_n2s_s25_n1600", "decimals": 2}]},
+    {"cells": [{"key": "scenes_max", "decimals": 0}, {"key": "psnr_n2c_s25_n6400", "sd": "psnrstd_n2c_s25_n6400", "decimals": 2}, {"key": "psnr_n2n_s25_n6400", "sd": "psnrstd_n2n_s25_n6400", "decimals": 2}, {"key": "psnr_n2s_s25_n6400", "sd": "psnrstd_n2s_s25_n6400", "decimals": 2}]}
+  ],
+  "best": {},
+  "decimals": 2,
+  "rule_after": []
+}

@@ -1,0 +1,164 @@
+{
+  "decision": "major revision",
+  "summary": "On binary Oxford-IIIT Pet segmentation (four label budgets, three seeds), light heads on frozen DINOv2 reach high region IoU yet in some settings trail a fine-tuned FPN on boundary IoU, and StemFuse adds about a point or less of boundary IoU over a convolutional head at 100 labels and above. The reporting is candid, but the headline reversal is held to a weaker standard than the StemFuse gain (under the paper's own Holm rule only the linear head's reversal at 25 labels, on the 5 px band, remains), and the broader message, the boundary target and the baseline comparison need narrower wording. The required changes can be made with text edits and analysis of existing results, but the limit to one dataset and a small decoder effect will remain.",
+  "required_changes": [
+    {
+      "change": "Apply the Holm rule used for StemFuse to every head-against-FPN comparison and narrow the headline to what survives. By hand from the raw p-values in .scriptorium/stats.md (reproduce with recipes in paper/sources.py before printing anything): the only reversal with both sides below 0.05 is the linear head at 25 labels, region IoU (about 0.030) against thin boundary IoU (about 0.039); its 13 px deficit does not survive (about 0.089); neither convolutional-head reversal survives on either side (region about 0.09 and 0.07, thin about 0.07 and 0.08 at 100 and 3,680 labels). State this beside the claim in the abstract, contribution 1, Sec. 4.2 and the conclusion, present the convolutional-head cases as differences in mean ordering with their per-seed spread, and retitle so the paper names pet segmentation and does not read as a general result on standard Boundary IoU. Treat the other 'above' and 'leads' statements against the FPN the same way (for example, the convolutional head's 13 px lead at 25 labels and its region leads at 100 and 3,680 do not survive, while StemFuse above the FPN on all three scores with all labels appears to). In Fig. 1a, add the 13 px row, draw rings differently for reversals that survive correction, label the shaded quadrant as a reversal in means (unringed points sit inside it), and mark the StemFuse arrows as uncorrected. In Fig. 2 panel 1, say thin boundary IoU where only that band applies. Define 'reversal' once in Sec. 4.1, including which band it needs, and update the matching entries in the claim ledger.",
+      "where": "title, abstract, Sec. 1 (second paragraph, contribution 1), Sec. 4.1 'Statistical tests', Sec. 4.2, Fig. 1a and caption, Fig. 2 panel 1, Sec. 6",
+      "why": "All four reviewers noted that the paper repeatedly says no StemFuse gain survives correction but never says whether the reversals do; checked against stats.md, most do not.",
+      "action": "narrow claim",
+      "from": ["soundness", "experiments", "clarity", "significance"]
+    },
+    {
+      "change": "Put the evidence for the reversals on the page: a compact table of each frozen-feature method minus the FPN for the four budgets and three scores, with the mean difference, per-seed range, raw p and Holm-adjusted p. Difference and raw-p recipes largely exist; add recipes for the adjusted values and ranges. For the reversal cells, also report per-image win rates and Wilcoxon tests from results/per_image, as already done for StemFuse, say that these describe test images and not training seeds, and report them whichever way they come out. The main text already fills 8 pages: make the font fix (change 9) first and re-measure, then take space from Fig. 3b, the 'Across label budgets' paragraph and, if still needed, Fig. 2 panel 3.",
+      "where": "Sec. 4.2 (new table), paper/sources.py",
+      "why": "The differences and p-values behind the central claim are never printed, Table 2 carries no significance information and Fig. 1a shows one band only, so a reader cannot check the claim.",
+      "action": "add analysis from existing data",
+      "from": ["soundness", "clarity", "experiments"]
+    },
+    {
+      "change": "Narrow 'region IoU alone does not tell which label-efficient segmenter draws the better contour' and the reporting recommendation. Say in Sec. 4.2 that, among the six main methods, the one with the highest mean region IoU also has the highest mean boundary IoU (13 px) at every budget (Table 2); the top method differs between metrics only on the thin band at 25 and 100 labels. State the claim as: pairwise orderings can differ, here mainly on the thin band. Say what is new beyond the known disagreement between region and boundary measures (its size and where it occurs for these heads across budgets). Lead the practical takeaway with the effect of the head on identical frozen features: the convolutional head is above the linear head on all three scores at every budget, by several points on 13 px boundary IoU, and by hand from stats.md these differences survive Holm correction (verify with recipes). Add the new statement to the claim ledger.",
+      "where": "abstract, Sec. 1 (italic claim, contributions), Sec. 4.2, Sec. 5 'What changes for comparisons', Sec. 6",
+      "why": "Table 2 shows that choosing by region IoU would pick the best mean 13 px contour at all four budgets, which the current wording does not tell the reader; this decides how much the contribution is worth.",
+      "action": "narrow claim",
+      "from": ["experiments", "significance", "soundness"]
+    },
+    {
+      "change": "Define what the boundary scores measure. In Sec. 4.1 say that, because the foreground includes the trimap border band, the scored contour is the outer edge of that annotation band, not necessarily the visible edge of the pet, on masks resized to a square without keeping aspect ratio. Name 13 px as the primary boundary score and 5 px as a secondary band-width setting, lead every claim with the 13 px result and mark thin-band-only findings as such. Do not give a rationale or say the 5 px band was fixed in advance unless the repository shows it. In Sec. 5 add that boundary rankings, especially at 5 px, may depend on this target, with the study that would settle it (pet-only foreground, or the band ignored in scoring). In the qualitative paragraph, say that in the second row the convolutional head scores higher than StemFuse and partly matches the annotated whisker region that StemFuse leaves out.",
+      "where": "Sec. 4.1 'Data' and 'Metrics', Sec. 4.2, Sec. 4.4 'Qualitative cases', Sec. 5 'Scope'",
+      "why": "Two of the three claimed reversals exist only at 5 px on this contour; the paper names the border band in Sec. 4.1 and Sec. 5 but never says what it implies, and the row-two sentence reads as praise for the lower-scoring mask.",
+      "action": "state as limitation",
+      "from": ["soundness", "experiments", "significance", "clarity"]
+    },
+    {
+      "change": "Present StemFuse as a further decoder that probes whether a full-resolution path helps, with a small, uncorrected answer; keep it as a contribution but order it after the measurement study. Put the gain in context with recipe-backed differences: head choice on the same features, more labels (100 to 400 for the convolutional head) and fine-tuning (higher mean, not significant) each move mean boundary IoU by more. Say in Sec. 4.5 that decoding only to 1/4 (the full-resolution first stem block still runs) already has about half of the 13 px mean gain over the head at 100 labels and most of the thin-band gain, so the data do not show that full-resolution decoding drives it, and that neither this ablation nor the U-Net comparison tests the patch-grid explanation. Note that the ablations sit at the one larger budget where the 13 px gain is unresolved. Soften 'Four Feature Blocks Beat One' to higher boundary means: its p-values (about 0.043 and 0.044) would not survive correction over the four variants.",
+      "where": "Sec. 1 (contribution 2 and StemFuse paragraph), Fig. 2 caption, Sec. 4.4, Sec. 4.5 heading and text, Table 4",
+      "why": "Three reviewers find the decoder weakly supported as a contribution; Table 2 and Table 4 support these readings and the text does not draw them out.",
+      "action": "narrow claim",
+      "from": ["soundness", "experiments", "significance"]
+    },
+    {
+      "change": "Word the comparisons with the U-Net and FPN as comparisons between whole training recipes. In Sec. 4.1 give the average draws per labeled image at 25 and 3,680 labels (recipes draws_per_image_b25 and draws_per_image_b3680 exist) and say that the frozen-feature methods and the ImageNet models differ in pretraining data and objective, architecture and decoder, citing for DINOv2 only what its reading card supports. Say that library default settings are used for the U-Net and FPN decoders (versions are not recorded), and give the FPN output resolution only if it can be verified. Repeat the schedule caveat once beside the all-labels 'StemFuse is above both fine-tuned models' result, and replace 'controlled' in contribution 3 with what is actually shared (labeled subsets, iterations, augmentation, loss).",
+      "where": "Sec. 1 contribution 3, Sec. 4.1 'Methods' and 'Training', Sec. 4.4 'Against the fine-tuned models', Sec. 5 'Scope'",
+      "why": "Sec. 4.1 and Sec. 5 already disclose the unchecked schedule, but not the very different number of passes per budget or the pretraining mismatch, so differences can be read as effects of freezing.",
+      "action": "state as limitation",
+      "from": ["soundness", "experiments", "significance"]
+    },
+    {
+      "change": "Compress Sec. 4.3 to one short paragraph: boundary IoU rises with labels; the fine-tuned models, which do not use the patch grid, also score low on it; and which score gains more depends on the scale (more boundary points, but for the frozen-feature methods a larger share of the shortfall removed on region IoU). Retitle the subsection so it does not assert the points reading, give both readings wherever gains are summarized (the Sec. 1 third paragraph and the Fig. 3 caption now give only one), drop Fig. 3b, and redraw Fig. 3a with separate y ranges per score or as differences from the FPN so that differences of about a point are visible.",
+      "where": "Sec. 1 third paragraph, Sec. 4.3, Fig. 3 and caption",
+      "why": "All four reviewers found no usable conclusion here: the headline reading flips under the paper's other normalization, and the space is needed for the corrected comparisons.",
+      "action": "edit text",
+      "from": ["soundness", "experiments", "clarity", "significance"]
+    },
+    {
+      "change": "Make the storyline readable. Write 25, 100, 400 and 3,680 labels instead of 'second-smallest', 'second-largest' and 'three larger' (recipes exist). In the abstract, define the two bands before using 'both band widths', 'thin band' and 'all three scores', and replace the nested gain sentences with one that gives the size and says it does not survive correction. Order the introduction as: the corrected reversal, the head effect on the same features, then StemFuse with the patch grid as untested motivation. Add one sentence in Sec. 1 and Sec. 4.4 on what StemFuse does against the FPN at 25 and 100 labels (neither boundary comparison resolved, lower mean thin boundary IoU), next to the all-labels result. State the correction rule once in Sec. 4.1, keep its outcome in the abstract, results, captions that mark significance and limitations, and cut other repeats; shorten each contribution to one sentence.",
+      "where": "abstract, Sec. 1, Sec. 4.2, Sec. 4.4, Sec. 6",
+      "why": "Reviewers could not extract the main message through the nested qualifications, and the abstract and introduction report StemFuse against the fine-tuned models only with all labels, leaving the unresolved low-label comparisons to Sec. 4.4.",
+      "action": "edit text",
+      "from": ["clarity", "soundness", "significance", "experiments"]
+    },
+    {
+      "change": "Fix the build and the main table. Run-in heads, bold table values and the italic claim render in regular upright type (paper/main.log: TU/ptm bold and italic shapes undefined): load a Times-compatible family that the tectonic build provides and check the PDF. Restack Table 2 (for example one block of rows per score with budgets as columns) so it is readable at print size. Set confYear to 2027. Recheck the 8-page limit afterwards.",
+      "where": "paper/main.tex preamble, Table 2 (paper/table_main.tex), Table 4",
+      "why": "Confirmed in the compiled PDF: captions refer to bold values that cannot be seen, Table 2 type is far smaller than its caption, and the header reads CVPR 2026.",
+      "action": "edit text",
+      "from": ["clarity", "soundness", "experiments", "significance"]
+    },
+    {
+      "change": "Complete the placement against the closest work in 'Recovering spatial detail'. Check whether ViT-Adapter has a convolutional branch on the input image and, if the fetched source confirms it, say so; look up HQ-SAM or a comparable method that trains a small fusion module on a frozen foundation model for finer boundaries, and cite it only after verification. End with the concrete differences from StemFuse and say none is compared experimentally.",
+      "where": "Sec. 2 'Recovering spatial detail', paper/refs.bib",
+      "why": "ViT-Adapter is set apart with 'instead' without saying how, although it may be a close relative of StemFuse; the current related-work card does not cover its architecture.",
+      "action": "edit text",
+      "from": ["significance"]
+    }
+  ],
+  "optional_changes": [
+    {
+      "change": "Delete the post hoc average over 100, 400 and 3,680 labels; it drops the only budget without a gain after the results were seen.",
+      "where": "Sec. 4.4 'Limits across seeds'"
+    },
+    {
+      "change": "Cut the 'Across label budgets' paragraph, or reduce it to two sentences that open with the question it answers; its support is weak and it pairs seeds trained on different images.",
+      "where": "Sec. 4.2"
+    },
+    {
+      "change": "Say that at 3,680 labels all seeds train on the same images, so the spread there has no data-sampling variation.",
+      "where": "Sec. 4.1 'Label budgets', Table 2 caption"
+    },
+    {
+      "change": "Print the median per-image difference at 100, 400 and 3,680 labels (recipes pidiff_median_* exist) where the text speaks of a small median.",
+      "where": "Sec. 4.4 'A modest majority of test images'"
+    },
+    {
+      "change": "Count, over method pairs, budgets and both bands, how often the region IoU and boundary IoU differences have opposite signs and how many survive correction; report it whichever way it comes out.",
+      "where": "Sec. 4.2"
+    },
+    {
+      "change": "Add missing setup details from the code: mask threshold, augmentation ranges, how a small budget is split over breeds, the library used for U-Net and FPN, a one-line boundary IoU formula, and that compute cost was not measured.",
+      "where": "Sec. 3 'What is trained', Sec. 4.1"
+    },
+    {
+      "change": "Check the border handling against the reference Boundary IoU implementation and replace 'may differ' with a definite statement only if it can be verified.",
+      "where": "Sec. 4.1 'Metrics', Sec. 5 'Scope'"
+    },
+    {
+      "change": "Label Fig. 1b plainly as StemFuse against the convolutional head (or add the FPN crop from the saved predictions), print the two scores, shorten the caption and do not say 'fixed-rule cases' before the rule is given.",
+      "where": "Fig. 1"
+    },
+    {
+      "change": "Thicken the dashed ground truth and simplify the wording of the percentile rule in the caption, keeping the comparator identified as the highest-region-IoU baseline.",
+      "where": "Fig. 4"
+    },
+    {
+      "change": "If space or legibility requires it, enlarge the architecture panel, add the symbols of Eq. (1), and shrink or replace the result panel that repeats Table 3; the framework figure should still show the result.",
+      "where": "Fig. 2, Table 1"
+    },
+    {
+      "change": "Italicize or rephrase ablation variant names used as sentence subjects, and replace the smallest-gap-versus-standard-deviation comparison with mean paired differences and their p-values.",
+      "where": "Sec. 4.5"
+    },
+    {
+      "change": "Drop the 'because the baselines gain more region IoU' clause, which restates arithmetic as a cause.",
+      "where": "Sec. 4.2 'Region IoU from few labels'"
+    },
+    {
+      "change": "Move the pipeline sentence out of the 'Data' paragraph to a footnote or similar place, keeping its citation.",
+      "where": "Sec. 4.1 'Data'"
+    },
+    {
+      "change": "Fix reference titles ('Procedings', capitalization of IoU, ViT, ImageNet, DINOv2) while keeping the entries verifiable; use math minus signs in Table 3 and two decimals for standard deviations that print as 0.0.",
+      "where": "paper/refs.bib, Table 2, Table 3"
+    }
+  ],
+  "dismissed": [
+    {
+      "point": "The evidence needs more datasets, classes, backbone sizes and input resolutions.",
+      "why": "No new experiments are possible, and Sec. 5 'Scope' already names these limits. Only the naming of pet segmentation in the title and claims is kept (changes 1 and 3)."
+    },
+    {
+      "point": "StemFuse lacks comparisons with DPT-style decoders or feature upsamplers, a decoder without the stem, and a fine-tuned backbone with the convolutional head.",
+      "why": "Already stated in Sec. 3 'What is trained', Sec. 4.5 and Sec. 5 'Attribution and reach', which credit differences to StemFuse as a whole and name the missing controls and comparisons."
+    },
+    {
+      "point": "Show that the fine-tuned baselines converged within the schedule.",
+      "why": "The results hold no training curves and new runs are not possible; Sec. 4.1 'Training' and Sec. 5 'Scope' already say convergence was not checked. The draws-per-image disclosure is kept (change 6)."
+    },
+    {
+      "point": "Measure the trimap band width, rescore without the band, or compute an oracle boundary IoU on the 32 x 32 patch grid.",
+      "why": "These need the test trimaps, masks or full predictions, which the repository does not hold beyond five qualitative cases. The target is handled as a limitation (change 4), and Sec. 1 and Sec. 3 already say the grid is untested."
+    },
+    {
+      "point": "The framing blames frozen features or the patch grid for low boundary scores, so the Sec. 3 heading should lose its full-resolution wording.",
+      "why": "Sec. 1 and Sec. 4.3 already say low boundary IoU is not specific to frozen features, and Sec. 1 and Sec. 3 say the grid is not tested. The Sec. 3 heading describes the architecture and claims no cause; the ablation reading is covered by change 5."
+    },
+    {
+      "point": "Table 2 bolds only one of two values printed as 93.5, and gives the linear head's parameter count in another unit.",
+      "why": "The caption already says means are compared before rounding, and the dagger note says the count is exact rather than in millions."
+    },
+    {
+      "point": "Remove the pipeline citation because it names software authors in an anonymous submission.",
+      "why": "It cites a software tool and does not by itself identify the submission's authors, and the pipeline requires the citation; only its placement is raised as optional."
+    }
+  ]
+}

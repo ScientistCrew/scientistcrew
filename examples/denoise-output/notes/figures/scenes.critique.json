@@ -1,0 +1,32 @@
+{
+  "verdict": "pass",
+  "issues": [
+    {
+      "issue": "The note '0.25 dB below 400' does not say what 400 is. Without the caption it can read as a PSNR value or a shot count.",
+      "fix": "In scenes.py set the text to f\"{-drop:.2f} dB below\\n{counts[1]:.0f} scenes\" (two lines, left-aligned) and lower xytext from 29.62 to about 29.55 so the leader stays clear. Two lines still end well left of the gap arrow; one longer line would run into it.",
+      "severity": "minor"
+    },
+    {
+      "issue": "The flat-line note 'spans 0.08 dB over 136x scenes' is black and starts in lower case, so it is weakly tied to the blind spot. The Noise2Noise note takes its series colour, and the teaser writes its blind-spot note ('Flat with more scenes') in the partner colour and in sentence case. '136x scenes' is also terse.",
+      "fix": "Colour the note with c_blind and write it as 'Flat: spans 0.08 dB over a 136× scene range', with both numbers still taken from the recipes. Keep it at 7.5 pt, centred under the line, and check that it stays clear of the hollow square at 1,700.",
+      "severity": "minor"
+    },
+    {
+      "issue": "The large gap label sits slightly below the middle of its double-headed arrow, so the arrow and label look a little unaligned.",
+      "fix": "Raise the label anchor from y=29.03 to about 29.14, the midpoint between the blind-spot and clean-target lines at the arrow position.",
+      "severity": "minor"
+    },
+    {
+      "issue": "The last caption sentence chains three findings, and 'at the four scene counts both were run' is awkward to parse.",
+      "fix": "Write 'at the four scene counts where both were run (arrow).' Then start a new sentence: 'Noise2Noise is 0.25 dB lower at 100 scenes than at 400, and the clean target shows no consistent trend.' Keep the existing source keys on the numbers.",
+      "severity": "minor"
+    }
+  ],
+  "strengths": [
+    "The message reads at a glance: a flat blind-spot line far below two upper lines, with one tall arrow and a large bold label naming the deficit.",
+    "A single unbroken PSNR axis lets the gap be read directly and keeps the small variation across scene counts in proportion; the caption says the axis does not start at zero.",
+    "The line chart on a log scene axis suits the trend, with error bars on every series and their meaning (3 seeds, sample standard deviation) stated in the caption.",
+    "Series colours and filled marker shapes for Noise2Noise and the blind spot match the teaser. The dashed gray open circles keep the clean target visible where its means coincide with Noise2Noise.",
+    "The one-row legend above the axes and the annotations sit clear of the data."
+  ]
+}

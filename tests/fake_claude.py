@@ -74,6 +74,7 @@ elif agent == "cartographer":
          "evidence": {"numbers": ["acc_ours", "acc_base"], "tests": ["p_ours_vs_base"]}, "strength": "strong"},
         {"id": "ours_acc", "text": "Ours reaches high accuracy.", "kind": "result", "scope": "all runs",
          "evidence": {"numbers": ["acc_ours"]}, "strength": "strong"}],
+        "limits": [{"term": "deep networks", "tested": "a linear model", "why": "only a linear model ran"}, {"term": "large datasets", "tested": "two small datasets", "why": "scale was not varied"}],
         "brief": [{"claim": "ours is better", "status": "supported", "ledger": ["ours_beats_base"]}]}))
 elif agent == "architect":
     fr = re.search(r"under the ([a-z-]+) framing", prompt).group(1)

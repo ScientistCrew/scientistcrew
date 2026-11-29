@@ -1,0 +1,46 @@
+\subsection{StemFuse's Small Boundary Gain Does Not Survive Correction}\label{sec:results_stemfuse}
+
+\input{tab_gain}
+
+\paragraph{A small gain over the convolutional head.}
+At the uncorrected five percent level, StemFuse is significantly above the convolutional head on boundary IoU from 400\src{n_labels_b400} labels up and on thin boundary IoU from 100\src{n_labels_second} labels up (Table~\ref{tab:gain}).
+Each gain is about a point or less and positive in all seeds.
+None survives correction at either band width, and region IoU shows no significant difference at any budget.
+With the fewest labels, nothing is significant, even uncorrected, and StemFuse wins on boundary IoU for fewer than half of the images.
+The gain does not differ significantly (uncorrected) between the two smallest budgets, so we do not establish where it starts.
+
+\paragraph{Other choices move boundary IoU more.}
+At 100\src{n_labels_second} labels, the mean gain on boundary IoU is smaller than the convolutional head's lead over the linear head (2.42\src{diff_biou_dino_head_vs_dino_linear_b100} points).
+It is also smaller than the convolutional head's gain from training on 400\src{n_labels_b400} labels (2.95\src{diff_biou_dino_head_b400_vs_dino_head_b100} points) and than the (not significant) gain from fine-tuning the backbone under StemFuse (1.73\src{diff_biou_stemfuse_ft_vs_stemfuse_b100} points).
+On this data, the choice of head or the label budget moves the contour more than adding the stem.
+\paragraph{A modest majority of test images.}
+From 100\src{n_labels_second} labels up, StemFuse has a higher boundary IoU than the convolutional head on a modest majority of test images, with a median per-image difference below one point (Table~\ref{tab:gain}).
+At these budgets, per-image tests are significant at both band widths ($p_W$ in Table~\ref{tab:gain}) and, for boundary IoU, also within each seed.
+
+\paragraph{Against the fine-tuned ImageNet models.}
+With all training images, StemFuse is above U-Net (ResNet-34) and FPN (MiT-B2) on all three scores (Table~\ref{tab:fpn}).
+Per image, StemFuse's boundary IoU margin over the FPN is narrow: it wins on 52.7\%\src{winrate_biou_stemfuse_vs_fpn_mitb2_b3680} of test images.
+
+\paragraph{Below the full training set.}
+At every smaller budget, no boundary comparison between StemFuse and the FPN survives correction.
+Up to 100\src{n_labels_second} labels, the FPN has the higher mean thin boundary IoU, and at 100\src{n_labels_second} labels, StemFuse beats it on fewer than half of the images at both band widths.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/qual.pdf}
+  \caption{Columns are test images at the 10th\src{qual_percentile_p10}, 30th\src{qual_percentile_p30}, 50th\src{qual_percentile_p50}, 70th\src{qual_percentile_p70} and 90th\src{qual_percentile_p90} percentiles of the per-image boundary IoU difference $\Delta$, StemFuse minus the convolutional head (the top baseline on mean region IoU), at 100\src{qual_budget} labels, seed 0\src{qual_seed}.
+  Crops, boxed in the top row, lie where these two methods' masks differ most.
+  Predictions are solid and the ground truth is dashed.
+  Corner numbers give whole-image boundary IoU of one run (no error bars); a bold score and framed crop mark each column's highest.}
+  \label{fig:qual}
+\end{figure}
+
+\paragraph{Qualitative cases.}
+The five percentile-selected cases go both ways (Figure~\ref{fig:qual}).
+In the first, the convolutional head scores highest of the six methods.
+In the second, it again scores higher than StemFuse.
+Its contour partly follows the ground truth into the whisker region, which StemFuse leaves out.
+StemFuse is best of the six only in the median case.
+In the fourth, it beats the convolutional head but not the FPN.
+In the last, the convolutional head leaves a hole at the tongue that StemFuse does not, yet U-Net (ResNet-34) scores higher than both.
+These cases illustrate contour differences and are not evidence of a method difference.

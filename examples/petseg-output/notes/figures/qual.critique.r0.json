@@ -1,0 +1,47 @@
+{
+  "verdict": "revise",
+  "issues": [
+    {
+      "issue": "The comparator is never named at the rule or in the left header: the labels read only 'StemFuse behind' and 'StemFuse ahead', and the header only 'Δ (points)'. Without the caption, the colour of the negative differences is the main hint that the convolutional head is meant. 'StemFuse ahead' also sits above the 70th and 90th percentile rows, where the bold frame shows FPN (MiT-B2) and U-Net (ResNet-34) scoring higher than StemFuse, so it can be read as 'ahead of every method', which is false. The planned message (behind or ahead of the convolutional head, best of six only once) cannot be named in five seconds.",
+      "fix": "In qual.py, spell out both rule labels: 'StemFuse behind the convolutional head (Δ < 0)' above the rule and 'StemFuse ahead of the convolutional head (Δ > 0)' below it. Keep the canonical name, with no 'conv head' abbreviation. The band spans the full width, so both fit on one line each.",
+      "severity": "major"
+    },
+    {
+      "issue": "Nothing in the figure says what the corner numbers or the bold frame mean. The numbers sit inside the crops, so a reader is likely to take them as scores of the crop, but they are whole-image 13 px boundary IoU.",
+      "fix": "Use the empty right side of the rule band, right-aligned: 'Corner: whole-image 13 px boundary IoU (%)' above the rule and 'Bold and framed: highest of six in the row' below it. Take the 13 from sf.recipe('cfg_boundary_px'). In the caption, add that a crop shows only the region where StemFuse and the convolutional head differ most and need not reflect the whole-image score.",
+      "severity": "minor"
+    },
+    {
+      "issue": "In the median row the label reads +1.1, but the two corner numbers shown (71.7 and 70.7) differ by 1.0. Both are correct from the unrounded scores, but a reviewer who subtracts them will suspect an error.",
+      "fix": "Add to the caption, after the sentence on the row labels: 'Differences are computed from unrounded scores.'",
+      "severity": "minor"
+    },
+    {
+      "issue": "The main comparison (convolutional head against StemFuse) is not grouped: all six method columns are evenly spaced. Four of the five heavy black frames fall on other columns or on the convolutional head and draw the eye more than the accent column does. Each frame is also centred on the tile edge, so it covers a strip of the image and crowds contours near the edge (StemFuse, 50th percentile).",
+      "fix": "Widen the gap before the convolutional head column to GAP_IMAGE (0.09 in) so the last two columns read as a pair. Draw the best-in-row frame as a rectangle just outside the tile (clip_on=False), about 1.8 pt wide.",
+      "severity": "minor"
+    },
+    {
+      "issue": "The ground truth (1.7 pt dark casing with white dashes) reads as heavier than the 1.1 pt method contour, most visibly on the light backgrounds of the 30th and 70th percentile rows, where the striped line competes with the predictions being compared.",
+      "fix": "In draw_truth, reduce the casing to about 1.4 pt and the white dash to about 0.7 pt for the crops. Apply the same stroke in teaser.py so that Figure 1(b) stays consistent.",
+      "severity": "minor"
+    },
+    {
+      "issue": "Contours alone do not show which side is foreground. In the median row, U-Net (scratch) shows only one line at the left edge of the crop, which looks like a nearly missing prediction, although its mask covers almost the whole crop.",
+      "fix": "Add to the caption: 'In the median case, U-Net (scratch) marks almost the whole crop as foreground, so only its left contour is visible.' Alternatively, tint every predicted mask very lightly in the method colour (alpha about 0.12), applied in the same way to all method tiles.",
+      "severity": "minor"
+    },
+    {
+      "issue": "The caption in qual.md is long and nests parentheses: '(FPN (MiT-B2) is higher on mean boundary IoU)'.",
+      "fix": "Write '... the highest mean region IoU at 100 labels; FPN (MiT-B2) is higher on mean boundary IoU.' and move the seed and budget sentence after it. If the legend notes are added to the figure, shorten the matching caption sentences, but keep the percentile rule, the crop rule, the single-seed note and the statement that the cases are not evidence of a method difference.",
+      "severity": "minor"
+    }
+  ],
+  "strengths": [
+    "All five fixed-rule cases appear in percentile order, including both losses, with the signed difference on each row; the rule between rows 2 and 3 makes the two-against-three split visible at once.",
+    "Only one bold frame falls in the StemFuse column, so 'best of six in only one case' can be seen directly.",
+    "Every method is shown on the same crop, contours are matched to header bars, and method colours agree with the teaser and the budget-curve figure.",
+    "The 30 corner scores and five row differences as drawn match results/qual/cases.json at one decimal.",
+    "Square tiles are evenly aligned, headers use the canonical names, and the white halo and score backing keep contours and numbers legible on both dark and light images."
+  ]
+}

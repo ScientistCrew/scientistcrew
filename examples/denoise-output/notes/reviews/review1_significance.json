@@ -1,0 +1,87 @@
+{
+  "summary": "The paper compares clean, simulated averaged, second-shot (Noise2Noise) and masked-pixel blind-spot targets under one U-Net and schedule with synthetic Gaussian noise, counting noisy training data in camera shots. It shows Noise2Noise close to a fixed-input clean target at three noise levels, a blind spot that stays about 2 dB behind at sigma = 25 for every tested scene count (so Noise2Noise on 100 scenes beats it on 13,600), and multi-shot strategies whose means lie within the tie margin at the tested shot budgets. The study is carefully scoped, but the take-away is narrow: it rests on one weak single-shot variant at one training length and mostly agrees with what prior work would lead a reader to expect.",
+  "strengths": [
+    "Counting training data in camera shots rather than scenes is a useful, practitioner-facing way to pose the comparison, and Table 1 makes each arm's input, target, loss pixels and shot cost easy to compare.",
+    "The comparison is controlled: one network, loss and schedule, shared test noise, three seeds, and a headline lead that holds in every seed and, after seed averaging, on all 200 test images.",
+    "The blind-spot curve is informative within this setup: its means stay within about 0.1 dB from 100 to 13,600 scenes (Tables 3 and 4) while the gap to Noise2Noise remains about 2 dB.",
+    "Unfavorable results are reported next to the claims they limit: the Noise2Noise dip on 100 scenes, the 16-shot average beating it there, the blind spot falling below non-local means, and the metric disagreement at sigma = 25. The limitations paragraph is unusually complete.",
+    "Figure 1 shows the headline comparison at a glance and includes the non-local means reference. The main text stays within four pages."
+  ],
+  "weaknesses": [
+    {
+      "issue": "The headline comparator is too weak to carry a message about shots versus scenes. At sigma = 25 the blind spot trained on the whole pool is on average below non-local means, which uses no training shots (28.07 vs 28.21 dB; the tested 1,600-scene comparison is inconclusive and SSIM favors the blind spot). Most of the 1.99 dB headline lead would also be obtained over that classical method (30.06 vs 28.21, about 1.85 dB), and at sigma = 15 the blind spot trails it by about 1.7 dB. The paper's own related work says stronger single-shot methods reach parity with strong neural denoisers under this noise model, so the preference for a second shot could vanish or reverse with a competent single-shot method. The text calls the variant 'basic' but does not draw this consequence where the headline is stated.",
+      "where": "Title; Abstract; Sec. 1, third paragraph; Fig. 1b; Sec. 4.2 'The lead is consistent'; Sec. 5 Conclusion",
+      "severity": "major",
+      "suggestion": "State next to the headline (abstract, introduction, Fig. 1 caption) that this blind spot does not clearly improve on non-local means at sigma = 25 in PSNR. Frame the finding as 'for this basic masked-pixel model, adding scenes does not buy back the missing second shot', and say in the conclusion that the preference is open for stronger single-shot methods and could reverse."
+    },
+    {
+      "issue": "The contribution is not separated from what was already known. Noise2Noise matching clean-target training replicates Lehtinen et al., and a blind-spot model trailing methods with pairs or clean targets is what Noise2Void itself reports, yet parity is listed as a contribution. The new part is thinly placed: the blind-spot deficit is never set quantitatively against a published one; SURE-based training (for example Soltanayev and Chun, 2018; Metzler et al., 2018), a single-shot route suited to Gaussian noise of known level, is not mentioned; and both comparisons with Klug et al. end by claiming neither confirmation nor contradiction, so the reader does not learn how the results relate. The practical decision informed (a second shot is possible, yet one would still consider a single-shot method) is also not argued.",
+      "where": "Sec. 1, contribution list; Sec. 2; Sec. 4.2, paragraphs 'Noise2Noise dips' and 'From 400 to 6,400 scenes'",
+      "severity": "major",
+      "suggestion": "Mark parity as a replication that validates the setup (fold the second bullet into it) and lead the contributions with the new quantity: no tested scene count up to the full pool closes the gap for this model. Add one sentence comparing the deficit with what Noise2Void reports, one citing SURE-type training as an untested single-shot alternative, and replace the two 'claim neither' sentences with one saying what agrees in direction with Klug et al. and what differs in design."
+    },
+    {
+      "issue": "'More scenes do not close the deficit' is a result at fixed compute and with a very small masked-loss signal, and the reader is not given the scale of either. With 6,000 iterations of batch 16, every run draws 96,000 crops: about 960 per scene at 100 scenes but about 7 at 13,600. Added scenes only add diversity, not training signal, and the blind-spot loss covers about one fiftieth of the pixels the other arms use. A flat curve far below the others is also what a compute-limited or under-trained model could produce. The abstract, Sec. 4.2 body and conclusion mention training length, but the title, the Sec. 4.2 heading and the third contribution do not.",
+      "where": "Sec. 3 'Shared network and schedule'; Sec. 4.2 heading and 'Our blind spot is flat'; contribution 3",
+      "severity": "major",
+      "suggestion": "Give the crops-per-scene and masked-pixel arithmetic in the setup (it follows from the config), and write 'at a fixed 6,000 iterations' in the Sec. 4.2 heading and the third contribution, so that the claim reads as a statement about data at fixed training cost."
+    },
+    {
+      "issue": "The shot-budget experiment says little about allocation, and it takes a subsection and the largest table to report that. Noise2Noise at 800 shots is already equivalent to all three 1,700-shot settings, so every tested budget appears to sit on the plateau, where ties are expected. The averaged-target arms also use only the first shot as input and spend the other K shots on one simulated target, which is not necessarily how someone holding K+1 shots per scene would use them. 'Multi-shot strategies' therefore covers less than it suggests.",
+      "where": "Sec. 4.3; Table 4; Table 1",
+      "severity": "major",
+      "suggestion": "Say up front that the tested budgets lie at or above the level where Noise2Noise already stops improving, compress the tie results to two sentences, and lead with the informative low-shot results (Noise2Noise at 100 and 400 scenes; the 16-shot average on 100 scenes). State that the averaged arms do not reuse their extra shots as inputs, so nothing follows about the best use of K+1 shots."
+    },
+    {
+      "issue": "The take-away is buried under hedges and test outcomes. The abstract carries two parenthetical equivalence caveats; the Sec. 4.3 heading reports what is not ranked instead of what was found; 'unranked' recurs; and the different/equivalent/inconclusive scheme (where a pair can be both of the first two) must be held in mind throughout. Several passages lose the reader: 'At the remaining noise level ... inconclusive on the count of Table 2', and 'On 400 scenes, they do not. The two are equivalent there ... that 16-shot run on fewer scenes'. The title is a long single pairwise result and does not convey the question studied.",
+      "where": "Title; Abstract; Sec. 4.1 'Parity depends on the scene count'; Sec. 4.3 heading and last two paragraphs",
+      "severity": "major",
+      "suggestion": "Keep equivalence detail in the setup and captions; end the abstract on one verdict and one scope sentence. Retitle Sec. 4.3 to its finding, e.g. 'At equal shot budgets, each multi-shot strategy leads the blind spot by over 2 dB (sigma = 25)'. Name runs by arm, scenes and shots, and write 'sigma = 25 with 1,600 scenes' outright. Consider a shorter scoped title such as 'Second Shots versus More Scenes: Counting Camera Shots for Gaussian Denoiser Training'."
+    },
+    {
+      "issue": "Bold and italic text do not appear in the body of the compiled PDF. The log reports that the shapes TU/ptm/b/n and TU/ptm/m/it are undefined and substituted. Run-in headings that carry the findings read as ordinary sentences, contribution lead-ins and the italic central claim vanish, and the captions of Tables 2 to 4 refer to bold entries that a reader cannot see.",
+      "where": "main.pdf, all pages; Tables 2, 3 and 4; main.log font warnings",
+      "severity": "minor",
+      "suggestion": "Build with pdfLaTeX, or load a Times-compatible font with bold and italic shapes under XeTeX (for example TeX Gyre Termes through fontspec), then check the table captions against the rendered page."
+    },
+    {
+      "issue": "The abstract's parity message understates how restricted the reference is. The clean-target arm has one fixed noisy input per scene, while Noise2Noise swaps two shots and so sees two inputs per scene. The abstract says only 'clean-target reference', although Sec. 3 and the contributions note the fixed input.",
+      "where": "Abstract; Sec. 4.1 heading; Table 1",
+      "severity": "minor",
+      "suggestion": "Write 'fixed-input clean-target reference' in the abstract and state there or in Sec. 4.1 that parity with supervised training using fresh noise was not tested."
+    },
+    {
+      "issue": "Figure 2 uses much space for little evidence. It is selected by the Noise2Noise minus clean-target difference, which is not visible (0.09 dB), shows a mostly flat crop, and is at sigma = 50, not the setting of the headline.",
+      "where": "Fig. 2; Sec. 4.1, last paragraph",
+      "severity": "minor",
+      "suggestion": "Add the stored 50th-percentile case (test image 15, a textured food scene) as a row so that detail rendering by the blind spot can be judged, making room by dropping the wide-view, noisy and wavelet tiles; say in the caption that the figure does not illustrate the sigma = 25 headline."
+    },
+    {
+      "issue": "Figure 1b offsets the averaged-target markers sideways on a quantitative log axis, so the 16-shot point for 13,600 shots appears well beyond that budget. The crowded multi-shot cluster and the small legend are hard to read at column width.",
+      "where": "Fig. 1b",
+      "severity": "minor",
+      "suggestion": "Plot every marker at its true shot count (distinguished by size and hollow shapes), or show the multi-shot means as one band over the tested budgets and leave the individual values to Table 4."
+    },
+    {
+      "issue": "Tables 3 and 4 and Figure 1b repeat much of the same data (the Noise2Noise rows at 100 and 400 scenes, the flat blind-spot values), while there is little room for interpretation. For example, the widening of the deficit as noise falls is reported with no possible reading.",
+      "where": "Tables 3 and 4; Sec. 4.1 'The blind-spot PSNR deficit widens'",
+      "severity": "minor",
+      "suggestion": "Merge or shorten the tables and use the space for a cited, clearly labeled hypothesis: blind-spot objectives withhold the centre pixel's information, which Laine et al. work to recover and which would be expected to matter more at low noise."
+    },
+    {
+      "issue": "The sentence about recomputing results and checking references with the Scriptorium pipeline does not help a reader assess the study and sits inside the statistics paragraph. It also does not say whether code or result files will be released.",
+      "where": "Sec. 3 'Baselines and statistics', last sentence; the corresponding reference",
+      "severity": "minor",
+      "suggestion": "If a tool disclosure is required, move it to an acknowledgment or disclosure note (checking anonymity), and state in its place what code and per-image results will be released."
+    }
+  ],
+  "questions": [
+    "Is there any evidence in the saved runs that the blind spot had converged at 6,000 iterations? If not, can the paper say so beside the headline?",
+    "Was the 0.2 dB equivalence margin fixed before the results were seen? It is described as close to the largest seed standard deviation.",
+    "Why do the averaged-target arms use only the first shot as input, and would a practitioner holding 5 or 17 shots not pair them instead?",
+    "What should a reader with fewer than 100 scenes do, given that Noise2Noise already loses quality at the smallest tested count?"
+  ],
+  "scores": {"soundness": 3, "presentation": 2, "contribution": 2},
+  "overall": 5,
+  "confidence": 4
+}

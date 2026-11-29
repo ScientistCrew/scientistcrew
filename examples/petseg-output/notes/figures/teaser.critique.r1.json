@@ -1,0 +1,42 @@
+{
+ "verdict": "revise",
+ "issues": [
+  {
+   "issue": "The only quadrant label reads 'Higher region IoU, lower boundary IoU', but the y axis is thin boundary IoU (5 px). In notation.md, 'boundary IoU' means the 13 px band. The label sits in the 3,680-label plane, beside a ringed convolutional head that is slightly above the FPN on 13 px boundary IoU there (diff_biou_dino_head_vs_fpn_mitb2_b3680 is +0.14, p = 0.30). Read with the paper's names, the label claims something the data do not show. The key also says 'significant reversal', but nothing in the plot ties that term to the shaded quadrant.",
+   "fix": "Change the text at the planes[-1].text call to 'Reversal:\\nhigher\\nregion IoU,\\nlower thin\\nboundary IoU'. The widest line stays 'boundary IoU', so it still fits the quadrant. Check that the top line stays clear of the ring and markers above it.",
+   "severity": "major"
+  },
+  {
+   "issue": "The gain labels float in a strip at the top of the planes, far above their arrows (most at 100 and 3,680 labels), and '+0.1 n.s.' hangs over empty space. At a glance they read like a second line of the plane titles, or like a value for the whole plane, not the StemFuse gain over the convolutional head. The reserved strip also takes vertical resolution from the short arrows.",
+   "fix": "Put each number next to its arrow: right of the arrow near mid-height at 100, 400 and 3,680 labels, and just above the pair with a short gray leader at 25 labels. Set the numbers semibold in the darkened accent colour (text_shade of StemFuse) so they read as ours. Then reduce the top y padding from 1.45 to about 0.5, keeping every seed dot inside the limits. If a common height is kept instead, draw a thin dotted leader from each label down to its arrow or pair.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The key takes three ragged rows, the third starting outside the lead-in column, and this squeezes the planes. In the 3,680-label plane the star, ring, square and StemFuse circle are still tight, and the 0.9 gain is a very short arrow.",
+   "fix": "Use two rows. Row 1 stays as it is ('On frozen DINOv2:' and the three methods). Row 2, from the left margin: 'FPN (MiT-B2)' star, 'Significant reversal' ring, 'StemFuse gain over convolutional head' arrow, without the 'Fine-tuned:', 'Ring:' and 'Arrow:' prefixes (the panel heading already says fine-tuned). Lower PLANE_BOTTOM by the freed row, about 0.15 in.",
+   "severity": "minor"
+  },
+  {
+   "issue": "In (b) the convolutional-head and StemFuse tiles look almost the same at a glance; the reader has to hunt along the contours for the difference.",
+   "fix": "Keep the rule-chosen case and crop. If it stays clean, add a low-alpha tint in each prediction tile, in that method's colour, on the pixels where its mask disagrees with the ground truth, and say so in the caption. Do not add hand-placed arrows or boxes. If the tint muddies the contours, leave the tiles as they are.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The gap between (a) and (b) is barely wider than the gap between planes, so the tiles read as a fifth and sixth column of the plot.",
+   "fix": "Raise the 0.12 in separation used in PLANE_W to about 0.18 in; the planes lose very little width.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The draft caption is long for Figure 1 (nine sentences) and its opening can be misread as 'a backbone with a fine-tuned FPN'. For (b) it does not say what the median is taken over, which matters because the case is ranked on 13 px boundary IoU while (a) plots the 5 px thin boundary IoU.",
+   "fix": "Open with 'Methods on a frozen DINOv2 backbone compared with a fine-tuned FPN (MiT-B2) ...'. In (b) write 'the median test image by StemFuse minus convolutional head boundary IoU (13 px; 100 labels, seed 0)'. Merge the marker, dot and arrow sentences. Keep n, the test, the Holm outcome and the single-image caveat.",
+   "severity": "minor"
+  }
+ ],
+ "strengths": [
+  "Four planes with shared limits and the FPN at the origin make the reversal and its change with label budget easy to compare.",
+  "Straight vertical arrows now show the gain as a length, and '+0.1 n.s.' without an arrow makes the 25-label null clear.",
+  "The key states that the three methods sit on frozen DINOv2, and the arrow entry names the comparator.",
+  "Rings sit under the markers, so StemFuse is never covered, and seed dots show the spread with nothing clipped.",
+  "Colours, markers, contour styling and colour bars match the budget-curve and qualitative figures, and (a) and (b) share top and bottom alignment."
+ ]
+}

@@ -1,0 +1,54 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\providecommand{\src}[1]{}
+\providecommand{\val}[2][1]{}
+\usepackage[review]{cvpr}
+\makeatletter\@ifpackageloaded{natbib}{}{\usepackage[numbers,sort&compress]{natbib}}\makeatother
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xcolor}
+% The fetched non-local means entry in refs.bib contains a Unicode prime (U+2032).
+\ifdefined\DeclareUnicodeCharacter\DeclareUnicodeCharacter{2032}{\ensuremath{{}^{\prime}}}\fi
+\makeatletter\@ifpackageloaded{hyperref}{}{\usepackage[hidelinks]{hyperref}}\makeatother
+
+\def\paperID{*****}
+\def\confName{CVPR}
+\def\confYear{2027}
+
+\title{A Second Shot Beats More Scenes: Noise2Noise versus a Basic Blind-Spot Model}
+\author{Anonymous Authors \\ Anonymous Institution}
+
+% Unicode engines (XeTeX, LuaTeX, tectonic) have no OpenType shapes for the Type 1 families that the times
+% package loads, so bold and italic would be lost. Load the TeX Gyre equivalents there; pdfTeX needs nothing.
+\usepackage{iftex}
+\ifPDFTeX\else
+  \usepackage[no-math]{fontspec}
+  \defaultfontfeatures{Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic,
+    BoldItalicFont=*-bolditalic, Ligatures=TeX}
+  \setmainfont{texgyretermes}
+  \setsansfont{texgyreheros}
+  \setmonofont[Ligatures=ResetAll]{texgyrecursor}
+  \defaultfontfeatures{}
+\fi
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{abstract}
+\end{abstract}
+
+\input{01_intro}
+\input{02_related}
+\input{03_setup}
+\input{04_results}
+\input{05_conclusion}
+
+{\small
+\bibliographystyle{ieeenat_fullname}
+\bibliography{refs}
+}
+
+\end{document}

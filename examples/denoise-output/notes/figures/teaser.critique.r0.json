@@ -1,0 +1,52 @@
+{
+ "verdict": "revise",
+ "issues": [
+  {
+   "issue": "Contribution 2 and the central claim are not named. Badge 2 shows only '+1.99 dB' and '1/68 the shots', so a quick reader takes away 'fewer shots score higher', not 'a second shot beats more scenes'. The draft caption never states that sentence either. The left half of the band between the two lines is empty.",
+   "fix": "Add a two-line semibold headline, 'A second shot beats' / 'more scenes', in the empty left part of the band (about x = 0.6 to 1.85 in). Move d.step(..., 2) to the left of that headline. Keep '+1.99 dB' with its second line next to the bracket, and word that line 'with 1/68 the shots'. State the same claim in the caption, scoped to this blind-spot model at noise level 25.",
+   "severity": "major"
+  },
+  {
+   "issue": "Contribution 3 (guidance for a fixed shot budget) cannot be read from the figure or the caption. '2+ shots/scene tie' suggests the choice does not matter. Neither the badge nor the caption says to take at least two shots per scene, or that this blind-spot model trails all those strategies at the same budgets. The brace also marks only the upper cluster, so the blind-spot budget runs are not visibly part of the comparison.",
+   "fix": "Keep the brace over the upper cluster but label it, without a badge, 'Tie at equal budgets'. Put badge 3 with 'Same budget: take 2+ shots/scene' low in the left of the empty band, just above the blind-spot line (around y = 28.45), clear of the headline above it. In the caption, say that at each equal budget the strategies with two or more shots per scene tie and all lead this blind-spot model by more than 2 dB.",
+   "severity": "major"
+  },
+  {
+   "issue": "The badges read 1, 3, 2 from top to bottom because badge 3 sits above badge 2, which breaks the mapping to the contribution list.",
+   "fix": "The badge 2 and badge 3 positions proposed above (2 in the middle of the band, 3 below it) give a 1, 2, 3 reading order. Check that order after moving them.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The upper cluster is crowded. The dashed teal guide at 30.06 dB runs along the bottom of the hollow triangles (nearly touching at 13,600 shots) and reads like another series. At 12,800 and 13,600 shots the circle, triangle and diamond merge into one blob in which the Noise2Noise dot is hard to find.",
+   "fix": "Draw the teal guide thinner and lighter (lw about 0.6, a tint of OURS, zorder below the markers). Reduce the triangle from ms 7.8 to about 7.0 and the diamond from 5.2 to about 4.8, keeping the nesting and the true x positions. If space allows, give the plot about 0.05 in more height from panel (a).",
+   "severity": "minor"
+  },
+  {
+   "issue": "In panel (a) the two kinds of stack use different frame sizes (0.18 in and 0.25 in), which suggests different image sizes. The left stack also reads as two separate piles more than as pairs of shots of the same scene.",
+   "fix": "Use one frame size (about 0.20 in) for both blocks and let depth alone carry 'many scenes'. Tie the front pair with a thin accent bracket under the two frames, or widen the offset between the three pair layers so each pair reads as one unit.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The arrow label 'Shot to shot' is cryptic and not parallel with 'Masked pixels', which names what the loss is scored on. The second shot, the point of the paper, is not named at the arrow.",
+   "fix": "Label the left arrow 'Second shot' (or '2nd-shot target' if it fits), so both labels name the training target.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The legend is cramped: it nearly touches both panel edges and the large triangle crowds '(2/scene)'. 'n/scene' is not explained, and '4-shot avg. ... (5/scene)' looks contradictory without saying that the input shot is counted.",
+   "fix": "Shorten 'simulated' to 'sim.' in the two legend entries and use the freed width as column spacing and side margin. In the caption, add that 'n/scene' is camera shots per training scene, input shot included, and that averaged targets are simulated.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The caption runs to six sentences, long for a 4-page paper (venue habit is two or three). It does not define 'tie' and does not say that the PSNR axis starts well above zero.",
+   "fix": "Cut to three or four sentences: what (a) and (b) show, with noise level, 3 seeds and the sd bars; the second-shot claim with 1.99 dB; the equal-budget guidance with 'tie: means within 0.2 dB'. Add 'PSNR axis starts near 27.5 dB'. Keep the clean-target omission and the lower 200-shot point as short clauses.",
+   "severity": "minor"
+  }
+ ],
+ "strengths": [
+  "The two ringed points, the difference bracket and the large '+1.99 dB' make the headline comparison the first thing seen in panel (b).",
+  "Panel (a) uses parallel three-line blocks with bold shot totals, so 200 against 13,600 shots is immediate and matches the ringed x positions.",
+  "Line plot with a log shot axis, 3-seed means and sd bars suits the data, and the lower Noise2Noise point at 200 shots is shown plainly.",
+  "Noise2Noise and blind-spot colours and marker shapes match the scenes and qualitative figures.",
+  "The legend sits below the axes, off the data, and the 'Flat with more scenes' note labels the blind-spot trend directly."
+ ]
+}

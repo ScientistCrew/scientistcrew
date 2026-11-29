@@ -70,6 +70,34 @@ def read_json(p: Path) -> dict | None:
         return None
 
 
+UNICODE_FONTS = r"""% Unicode engines (XeTeX, LuaTeX, tectonic) have no OpenType shapes for the Type 1 families that the times
+% package loads, so bold and italic would be lost. Load the TeX Gyre equivalents there; pdfTeX needs nothing.
+\usepackage{iftex}
+\ifPDFTeX\else
+  \usepackage[no-math]{fontspec}
+  \defaultfontfeatures{Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic,
+    BoldItalicFont=*-bolditalic, Ligatures=TeX}
+  \setmainfont{texgyretermes}
+  \setsansfont{texgyreheros}
+  \setmonofont[Ligatures=ResetAll]{texgyrecursor}
+  \defaultfontfeatures{}
+\fi
+"""
+
+
+def unicode_fonts(cfg: Config, tex: str) -> str:
+    """Add the TeX Gyre block before \\begin{document} when the venue style loads Times and nothing set fonts yet."""
+    if "fontspec" in tex or "\\begin{document}" not in tex:
+        return tex
+    styles = [p for p in cfg.paper.glob("*.sty")] + [p for p in cfg.paper.glob("*.cls")]
+    uses_times = re.search(r"\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{(?:times|mathptmx|ptm)\}", tex) or any(
+        re.search(r"^[^%]*\\(?:usepackage|RequirePackage)(?:\[[^\]]*\])?\{(?:times|mathptmx)\}", p.read_text(errors="replace"), re.M)
+        for p in styles)
+    if not uses_times:
+        return tex
+    return tex.replace("\\begin{document}", UNICODE_FONTS + "\n\\begin{document}", 1)
+
+
 def outline(cfg: Config) -> dict:
     return read_json(cfg.work / "outline.json") or {}
 
@@ -126,6 +154,10 @@ def checks(cfg: Config, files: list[str] | None = None, build: bool = True, page
     if not ok:
         errs.append("numbers that do not recompute (PaperAnchor):\n" + anchor.failures_first(out))
     errs += cite.problems(cite.verify(cfg.root))
+    from . import scope
+    errs += scope.limit_problems(cfg, files)
+    from . import story
+    errs += [f"title: {e}" for e in story.title_problems(cfg)]
     if build:
         b = latex.build(cfg)
         (cfg.work / "build.json").write_text(json.dumps({"ok": b.ok, "pages": b.pages, "main_pages": b.main_pages,
@@ -168,6 +200,7 @@ def render_main(cfg: Config) -> None:
         spec.loader.exec_module(sfm)
         ours = sfm.THEMES.get(cfg.theme, sfm.THEMES[sfm.DEFAULT_THEME])["ours"].lstrip("#")
         tex = tex[:m.start(1)] + ours + tex[m.end(1):]
+    tex = unicode_fonts(cfg, tex)
     if "\\providecommand{\\src}" not in tex:
         tex = re.sub(r"(\\documentclass[^\n]*\n)", r"\1\\providecommand{\\src}[1]{}\n\\providecommand{\\val}[2][1]{}\n",
                      tex, count=1)

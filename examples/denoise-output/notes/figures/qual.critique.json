@@ -1,0 +1,38 @@
+{
+ "verdict": "pass",
+ "issues": [
+  {
+   "issue": "The 'Noise level 50' tag sits on the clean test image, so it labels the wrong tile. Its box spans almost the whole tile width and hides the top of the scene. Meanwhile 'Noisy input' is force-broken into 'Noisy / input' although it fits on one line, leaving a stranded word.",
+   "fix": "Delete the ax.text tag. Set the noisy tile label to 'Noisy input\\nNoise level 50', with the PSNR on the third line as now. Row 1 already reserves two name lines, and the second line is about as wide as the current tag text, which fits the tile. If the tag must stay on the first tile as the spec says, still write 'Noisy input' on one line and shorten the tag to '$\\sigma$ = 50' so it hides much less.",
+   "severity": "minor"
+  },
+  {
+   "issue": "Ground truth is in row 1 while the learned outputs are in row 2. Judging the blind-spot grain against the truth, which is the subtlest difference in the figure, means jumping between rows. 'Non-local means' is also wider than its tile, so it is nudged off centre and crowds 'Blind spot'.",
+   "fix": "Reorder so row 1 is Test image, Noisy input, Wavelet shrinkage, Non-local means, and row 2 is Ground truth, Blind spot, Noise2Noise, Clean target. Break 'Non-local\\nmeans' over two lines like 'Wavelet\\nshrinkage'. NAME_LINES = [2, 1] and the bracket stay as they are, all row 2 names fit on one line, and the inward nudge is no longer needed.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The three frames have the same weight and nearly touch. The red blind-spot frame draws the eye at least as much as the teal Noise2Noise frame, so the focal series does not clearly stand out.",
+   "fix": "Keep the Noise2Noise frame at 1.5 pt and draw the blind-spot and clean-target frames at about 0.9 pt. Compute the outward offset from each frame's own line width so that no image pixel is covered.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The caption in qual.md opens 'Outputs of all methods', but the 4-shot average and 16-shot average, which the paper also compares, are not shown. setup.md lists only the clean target, Noise2Noise and the blind spot as learned arms trained at noise level 50.",
+   "fix": "Open with 'Outputs on one test image at noise level 50 ...' and drop 'of all methods'.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The caption is long for a 4-page paper, and it does not tell the reader where to look for the blind-spot difference, which is faint at print size.",
+   "fix": "Name the visible difference, for example 'the blind-spot output is grainier on the flat court surfaces' (check this against the enlarged crop). Drop '(bracket: size of their PSNR difference)' and shorten the last sentence to 'One image from one seed, for illustration only.' If the tag moves or the tiles are reordered, update 'The first tile is the clean test image; the other tiles enlarge ...' to match: the noisy and output tiles still show the same boxed central region. Keep the percentile and the position-only crop rule, and do not change the crop to make differences look larger.",
+   "severity": "minor"
+  }
+ ],
+ "strengths": [
+  "The '0.09 dB apart' bracket and the two near-identical tiles above it make the Noise2Noise and clean-target parity readable without the caption",
+  "The blur of non-local means and the blockiness of wavelet shrinkage are obvious at print size",
+  "Honest comparison: crop chosen by position only, same pixels for every method, nearest-neighbour upscaling with no tonal changes, and the caption states the percentile rule and that this is a single image from one seed",
+  "Role colours match the other figures, and the frames are drawn outside the tiles so they hide no pixels",
+  "PSNR values align along each row and agree with results/qual/cases.json at two decimals",
+  "Compact single-column grid with equal square tiles, even gutters and a detail box that stays visible on both the court and its white lines"
+ ]
+}

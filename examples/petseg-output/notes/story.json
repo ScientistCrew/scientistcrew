@@ -1,0 +1,138 @@
+{
+ "framing": "insight-first",
+ "title": "Frozen Features Can Win on Region IoU and Lose on Boundary IoU",
+ "insight": "A light head on frozen DINOv2 features can beat a fine-tuned FPN on region IoU and still lose to it on boundary IoU, so region IoU alone does not tell which label-efficient segmenter draws the better contour.",
+ "abstract_sketch": "Segmentation masks are costly, and a small head on a frozen self-supervised backbone already reaches high region IoU on pet segmentation from 25 of them. We find that this score does not settle which model draws the better contour: at several label budgets, a light head on frozen DINOv2 features beats a fine-tuned FPN on region IoU and trails it on boundary IoU, either at a thin band alone or at both band widths tested. We add StemFuse, which fuses a shallow convolutional stem on the full-resolution image, coarse to fine, with the frozen patch features and trains under 1M parameters. Over the same backbone with a convolutional head, StemFuse gives a small boundary IoU gain at the larger label budgets and none at the smallest, and with all training images it is above both fine-tuned ImageNet models on region and boundary IoU. The evidence comes from one binary segmentation dataset, and it shows why such comparisons should report boundary IoU beside region IoU.",
+ "figure1": "Full width, three panels. (a) The problem and the result in one plot: four small planes, one per label budget (25, 100, 400, 3,680). The horizontal axis is region IoU minus that of the fine-tuned FPN and the vertical axis is thin (5 px) boundary IoU minus that of the FPN, both in points, with the FPN at the crosshair. The quadrant 'higher region IoU, lower boundary IoU' is shaded. The linear head, the convolutional head and StemFuse appear as seed-paired differences (three dots and a mean each), with an arrow from the convolutional head to StemFuse. Several frozen-feature points fall in the shaded quadrant, and the three that are significant in both metrics are ringed: the linear head at 25 and the convolutional head at 100 and 3,680. StemFuse sits higher than the convolutional head at 100, 400 and 3,680, lies above and to the right of the FPN at 3,680, stays slightly below it on the thin band at 100 (unresolved), and barely moves upward from the head at 25. (b) Zoomed boundary crops from the median case of the fixed percentile rule (100 labels, seed 0): image, ground truth, FPN, convolutional head, StemFuse, with contours overlaid. (c) The two paths of StemFuse: frozen DINOv2 patch features on a 32 x 32 grid and a shallow trained stem on the full-resolution image, fused coarse to fine, with frozen and trained parts marked. The caption defines the ringed points (p < 0.05, uncorrected, 3 seeds), says that at 25 labels the linear head also trails at 13 px while the convolutional head versus FPN is unresolved at 13 px at 100, 400 and 3,680, and says the crops illustrate one case and that StemFuse is behind the head in two of the five fixed-rule cases.",
+ "contributions": [
+  "We show that region IoU and boundary IoU can order label-efficient segmenters differently: against a fine-tuned FPN, a light head on frozen DINOv2 features leads on region IoU but trails on boundary IoU at 25 labels (linear head, both band widths) and on thin boundary IoU at 100 and 3,680 labels (convolutional head).",
+  "We present StemFuse, a shallow full-resolution stem fused with frozen patch features that trains under 1M parameters and adds a small boundary IoU gain over a convolutional head on the same backbone (at 400 and 3,680 labels on the 13 px band, also at 100 on the 5 px band, none at 25).",
+  "We compare six methods at four label budgets over three seeds on Oxford-IIIT Pet with region IoU and boundary IoU at two band widths, ablate StemFuse at 100 labels, and state where differences are unresolved and why the gain cannot be credited to the stem alone."
+ ],
+ "storyline": "With 25 labeled pet images, all three frozen DINOv2 methods already exceed 90 region IoU and have a higher mean than both fine-tuned ImageNet models, which makes the choice of segmenter look settled. Boundary IoU can order the same models differently: the linear head trails the fine-tuned FPN at both band widths at every budget, including 25 labels where its region IoU is higher, and the convolutional head beats the FPN on region IoU but trails it on the thin band at 100 and 3,680 labels. Boundary IoU also stays far below region IoU for every pretrained model even with all 3,680 labels, with or without a patch grid, and from 25 to 3,680 labels all five pretrained models gain more points of it than of region IoU at 13 px (as a share of the remaining shortfall, the frozen methods improve more on region IoU). Motivated by the 14 px patch grid, a design rationale that we do not test as a cause, StemFuse keeps the backbone frozen and adds a shallow full-resolution path fused coarse to fine with the patch features. Against the convolutional head it gives a small boundary gain on a modest majority of test images at 100, 400 and 3,680 labels (the 13 px gain at 100 is not significant over seeds), none at 25 and no significant region IoU difference, and at 3,680 labels it is above both fine-tuned models on all three scores. The practical change is to compare label-efficient segmenters on boundary IoU beside region IoU and to treat the decoder on frozen features as part of what determines the contour.",
+ "sections": [
+  {
+   "title": "Introduction",
+   "claims": [
+    "frozen_high_iou_few_labels_margin_narrows",
+    "frozen_decoders_ahead_of_imagenet",
+    "light_heads_trail_on_boundaries",
+    "method_stemfuse",
+    "stemfuse_boundary_gain_over_head",
+    "stemfuse_no_gain_at_25",
+    "stemfuse_full_set_above_imagenet",
+    "contribution_label_budget_study"
+   ]
+  },
+  {
+   "title": "Related Work",
+   "claims": []
+  },
+  {
+   "title": "Method: A Full-Resolution Path Beside Frozen Patch Features",
+   "claims": [
+    "method_stemfuse",
+    "fewer_trained_parameters"
+   ]
+  },
+  {
+   "title": "Experimental Setup",
+   "claims": [
+    "contribution_label_budget_study",
+    "scope_one_task_fixed_protocol"
+   ]
+  },
+  {
+   "title": "Frozen features can lead on region IoU and trail on boundary IoU",
+   "claims": [
+    "frozen_high_iou_few_labels_margin_narrows",
+    "frozen_decoders_ahead_of_imagenet",
+    "light_heads_trail_on_boundaries",
+    "frozen_vs_fpn_unresolved",
+    "baseline_order_scratch_far_behind",
+    "fewer_trained_parameters"
+   ]
+  },
+  {
+   "title": "Boundary IoU stays far below region IoU, and pretrained models gain more points of it from added labels",
+   "claims": [
+    "boundary_iou_low_for_every_model",
+    "boundary_iou_rises_with_labels",
+    "boundary_gains_more_points_than_region"
+   ]
+  },
+  {
+   "title": "StemFuse adds a small boundary gain, none at 25 labels, and is above both fine-tuned models with all labels",
+   "claims": [
+    "stemfuse_boundary_gain_over_head",
+    "stemfuse_gain_per_image",
+    "stemfuse_gain_seed_limits",
+    "stemfuse_no_gain_at_25",
+    "stemfuse_full_set_above_imagenet",
+    "frozen_vs_fpn_unresolved",
+    "qualitative_cases_mixed",
+    "fewer_trained_parameters"
+   ]
+  },
+  {
+   "title": "At 100 labels four feature blocks beat one on boundaries, and fine-tuning has the highest mean at far more trained parameters",
+   "claims": [
+    "ablation_four_blocks",
+    "ablation_decoder_resolution",
+    "ablation_finetuned_backbone"
+   ]
+  },
+  {
+   "title": "Discussion and Limitations",
+   "claims": [
+    "stem_gain_not_isolated",
+    "stemfuse_gain_seed_limits",
+    "frozen_vs_fpn_unresolved",
+    "scope_one_task_fixed_protocol"
+   ]
+  },
+  {
+   "title": "Conclusion",
+   "claims": []
+  }
+ ],
+ "claims": [
+  "contribution_label_budget_study",
+  "method_stemfuse",
+  "fewer_trained_parameters",
+  "frozen_high_iou_few_labels_margin_narrows",
+  "frozen_decoders_ahead_of_imagenet",
+  "light_heads_trail_on_boundaries",
+  "frozen_vs_fpn_unresolved",
+  "stemfuse_full_set_above_imagenet",
+  "baseline_order_scratch_far_behind",
+  "boundary_iou_rises_with_labels",
+  "boundary_gains_more_points_than_region",
+  "boundary_iou_low_for_every_model",
+  "stemfuse_boundary_gain_over_head",
+  "stemfuse_gain_per_image",
+  "stemfuse_gain_seed_limits",
+  "stemfuse_no_gain_at_25",
+  "ablation_four_blocks",
+  "ablation_decoder_resolution",
+  "ablation_finetuned_backbone",
+  "qualitative_cases_mixed",
+  "stem_gain_not_isolated",
+  "scope_one_task_fixed_protocol"
+ ],
+ "risks": "(1) 'The reversal is picked from many cells.' It uses the linear head at 25 labels and the convolutional head at 100 and 3,680, the tests are uncorrected over three seeds, and neither head shows it at 400. The paper claims only that the two orderings can differ, shows every budget including 400, reports that the 25-label case holds at both band widths, and says the convolutional head versus FPN is unresolved at 13 px at 100, 400 and 3,680. The claimed reversals are against the FPN only: the convolutional head is ahead of the U-Net on region IoU and 13 px boundary IoU at every budget. (2) 'Boundary IoU is simply stricter, and region IoU is near its ceiling.' The headline rests on a change of order between models, not on the gap between the two levels. The label trend is reported in points together with the opposite reading as a share of shortfall, and no claim is made about where errors lie or that the patch grid causes them. (3) 'StemFuse is a small add-on.' Its gain over the head is about a point or less, no single budget survives Holm correction, it is absent at 25, its boundary comparison with the FPN is unresolved at 25 and 100 on both bands and at 400 on the thin band, and its per-image margin over the FPN at 3,680 is narrow. The paper states this, supports the gain over the head with per-image tests, and presents StemFuse as a response to the observation with a limited effect. (4) 'The decoder confounds the stem.' No decoder-only run and no fine-tuned run without the stem exist, so StemFuse is credited as a whole and both controls are named as next steps. (5) 'One binary dataset and a fixed schedule.' The results are framed as evidence from Oxford-IIIT Pet with the trimap border in the foreground, one backbone size and no convergence check; a broader study needs more datasets and classes, checked schedules, other backbone sizes and resolutions. Parameter savings count trained parameters only, and there is no speed claim.",
+ "selected": {
+  "framing": "insight-first",
+  "strengths": {
+   "problem-first": 0.19530289815158117,
+   "insight-first": 3.326423064214531,
+   "capability-first": 0.0022113052948975276,
+   "evidence-first": 0.47606273233898994
+  },
+  "skim": {
+   "read": "The paper's main claim is that region IoU alone does not settle which segmentation model draws the better contour, since on a single binary pet-segmentation dataset a light head on frozen DINOv2 features can beat a fine-tuned FPN on region IoU yet trail it on boundary IoU at several label budgets, so both metrics should be reported (with the proposed sub-1M-parameter StemFuse recovering a small boundary gain over a convolutional head at larger budgets, though not at the smallest).",
+   "match": "yes",
+   "why": "Same core finding and implication; added scope (binary pet dataset, label budgets) and StemFuse detail are secondary elaboration."
+  }
+ }
+}

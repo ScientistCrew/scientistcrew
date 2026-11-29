@@ -1,0 +1,15 @@
+{
+  "caption": "The learned arms ($x$: clean image; shot 1: a scene's first noisy shot). Shots: camera shots per scene, input and target together. $^{\\dagger}$The count omits the clean image.",
+  "label": "tab:targets",
+  "columns": ["Arm", "Input", "Target", "Loss on", "Shots", "$\\sigma$"],
+  "rows": [
+    {"cells": [{"text": "Clean target$^{\\dagger}$"}, {"text": "shot 1"}, {"text": "$x$"}, {"text": "all"}, {"key": "shots_per_scene_n2c"}, {"text": "all"}]},
+    {"cells": [{"text": "16\\src{avg_k_large}-shot avg."}, {"text": "shot 1"}, {"text": "$x$, $\\sigma/4$\\src{sqrt_avg_k_large} noise"}, {"text": "all"}, {"key": "shots_per_scene_avg16"}, {"key": "sigma_mid", "decimals": 0}]},
+    {"cells": [{"text": "4\\src{avg_k_small}-shot avg."}, {"text": "shot 1"}, {"text": "$x$, $\\sigma/2$\\src{sqrt_avg_k_small} noise"}, {"text": "all"}, {"key": "shots_per_scene_avg4"}, {"key": "sigma_mid", "decimals": 0}]},
+    {"cells": [{"text": "Noise2Noise"}, {"text": "either shot"}, {"text": "other shot"}, {"text": "all"}, {"key": "shots_per_scene_n2n"}, {"text": "all"}]},
+    {"cells": [{"text": "Blind spot"}, {"text": "masked shot 1"}, {"text": "shot 1"}, {"text": "masked"}, {"key": "shots_per_scene_n2s"}, {"text": "all"}]}
+  ],
+  "best": {},
+  "decimals": 0,
+  "rule_after": []
+}

@@ -1,0 +1,116 @@
+{
+  "summary": "On binary Oxford-IIIT Pet segmentation, with four label budgets and three seeds, the paper claims that light heads on frozen DINOv2 ViT-S/14 can beat a fine-tuned FPN (MiT-B2) on region IoU while trailing it on boundary IoU, mostly on a 5 px band. It also presents StemFuse, a decoder that adds a shallow full-resolution stem and gains about 0.5 to 1.1 points of boundary IoU over a patch-resolution convolutional head at 100 labels and above (significant uncorrected in most of those cells, none after Holm correction), with no gain at 25 labels.",
+  "strengths": [
+    "Limits are reported openly: tests are labelled as uncorrected, StemFuse's failure to survive Holm correction is stated in the abstract, the null result at 25 labels is shown, and the paper says where the reversal does not occur.",
+    "The protocol is controlled and clearly described: stratified labeled subsets shared by all methods, one schedule and loss, the full test split, three seeds, region IoU plus two boundary band widths, and a U-Net from scratch as a reference.",
+    "StemFuse against the convolutional head is examined both over seeds (per-seed range, Table 3) and over test images (win rates, Wilcoxon tests), and the text separates what each kind of evidence describes.",
+    "The qualitative cases follow a fixed percentile rule, include the cases StemFuse loses, show all six methods on the same crop, and are explicitly not offered as evidence of a method difference.",
+    "Attribution and cost are stated carefully: differences are credited to StemFuse as a whole, total parameters including the frozen backbone are given, and no speed claim is made."
+  ],
+  "weaknesses": [
+    {
+      "issue": "The headline claim is held to a weaker statistical standard than the StemFuse claim. The reversals rest on uncorrected paired t-tests with n = 3, picked out of many method, budget and band cells, while StemFuse is also judged after Holm correction over budgets. Applying that same correction to the raw p-values in the project's statistics notes, only the linear head at 25 labels on the 5 px band survives on both sides (region about 0.030, thin about 0.039). Its 13 px deficit does not (about 0.089). Neither convolutional-head reversal survives on either side (region about 0.090 and 0.074, thin about 0.070 and 0.083, at 100 and 3,680 labels). So no reversal on the standard 13 px metric survives. The effects of the head's reversals are also small (at 3,680 labels about +0.3 region and -0.6 thin, with the 13 px mean slightly favoring the head) and the differences are not printed in the text.",
+      "where": "Title, abstract, Sec. 1 first contribution, Sec. 4.2 'Boundary IoU can reverse the order', Fig. 1a rings, Sec. 6",
+      "severity": "major",
+      "suggestion": "Add a compact table of each frozen method minus the FPN for all budgets and the three metrics, with per-seed range or 95% interval, raw p and Holm p (add recipes for these). Report per-image win rates and Wilcoxon tests for the reversal cells from the saved per-image scores, as already done for StemFuse. State in the abstract, contribution and conclusion which reversals survive correction, and rewrite the title so it does not read as a general result on standard Boundary IoU. Space can come from Fig. 2 panel 3, which repeats numbers in Table 3."
+    },
+    {
+      "issue": "The validity of the boundary target is not discussed. Foreground includes the trimap's border band, so the ground-truth contour is the outer edge of an annotation margin rather than the pet's own edge. Masks are also resized to a square without keeping aspect ratio. The width of that margin relative to the 5 px band is not given, yet two of the three claimed reversals exist only at 5 px, and no reason for choosing this width is given. Boundary IoU on this target may partly measure which model reproduces the margin's outer edge.",
+      "where": "Sec. 4.1 Data and Metrics, Sec. 4.2, Sec. 5 Scope",
+      "severity": "major",
+      "suggestion": "State in Sec. 4.1 that the scored contour is the outer edge of the border band, explain why 5 px was chosen and call it a secondary sensitivity setting, lead every claim with the 13 px result, and add this threat to Sec. 5 with the study that would settle it (pet-only foreground, or the band ignored in scoring)."
+    },
+    {
+      "issue": "The frozen-versus-fine-tuned comparison is confounded, so differences cannot be credited to freezing, to the features or to the label budget. DINOv2 differs from the ImageNet encoders in pretraining data, objective and scale as well as architecture and decoder; the paper never says what data DINOv2 was pretrained on. With 3,000 iterations of batch 8, each image is drawn about 960 times at 25 labels but only about 6.5 times at 3,680. Fine-tuning 24 to 26M parameters and training a head of about 1M may converge at very different rates, and there is no tuning, validation or convergence check. The FPN, called the stronger ImageNet baseline, has no stated output resolution (the segmentation_models_pytorch FPN by default predicts at 1/4 and upsamples), which matters for a boundary comparison.",
+      "where": "Sec. 4.1 Methods and Training, Sec. 4.2, Sec. 4.3, Sec. 4.4 'Against the fine-tuned models', Sec. 5",
+      "severity": "major",
+      "suggestion": "In Sec. 4.1, state the pretraining source of each backbone, the average passes over the labeled set at each budget, that learning rates were not tuned, and the FPN and U-Net output resolutions for the version used. Word the results as comparisons between these specific training recipes, and repeat the schedule caveat next to the 3,680-label 'StemFuse is above both fine-tuned models' claim and the gain-with-labels analysis."
+    },
+    {
+      "issue": "The evidence does not support StemFuse as a design contribution or its full-resolution motivation. Gains are at most about 1.1 points and none survives Holm correction. The same-backbone baselines are only a linear head and a patch-resolution head, with no DPT-style or plain upsampling decoder and no StemFuse decoder without the stem. Table 4 itself shows that decoding only to 1/4 already reaches 27.6 thin boundary IoU against 26.6 for the head and 27.8 for full StemFuse, and about half of the 13 px mean gain; full resolution is not significantly better than 1/4 or 1/2. The text does not draw this out. Fine-tuning the backbone gives a larger mean step (+1.7) than StemFuse gives over the head at 100 labels, and there is no fine-tuned head without the stem.",
+      "where": "Sec. 1 second contribution, Sec. 3 heading, Fig. 2 and caption, Sec. 4.5, Table 4",
+      "severity": "major",
+      "suggestion": "Say in Sec. 4.5 that most of the thin-band mean gain is already present when decoding stops at 1/4 (the full-resolution first stem block still runs), so the data do not show that full-resolution decoding drives it. Remove wording that ties the gain to the full-resolution path (Sec. 3 heading, Fig. 2 caption), and present StemFuse as a probe decoder with an unconfirmed small gain instead of a main contribution."
+    },
+    {
+      "issue": "The evidence is one binary pet-segmentation dataset, one backbone size, one input resolution and three seeds, while the title and the first sentence of the conclusion are phrased generally. That region and boundary measures can disagree is already the motivation of the boundary-evaluation work the paper cites, so the new content is narrow for this venue.",
+      "where": "Title, abstract, Sec. 2 'Boundary evaluation', Sec. 5, Sec. 6",
+      "severity": "major",
+      "suggestion": "Name pet segmentation in the title and in the opening claim of Sec. 6, and state in Sec. 1 or Sec. 2 exactly what is new beyond the known disagreement between metrics: its occurrence, size and robustness across label budgets for these specific frozen heads."
+    },
+    {
+      "issue": "The low-label boundary comparison with the strongest ImageNet baseline is left out of the summary. At 25 and 100 labels the FPN has a higher mean thin boundary IoU than StemFuse, and at 100 StemFuse wins on fewer than half of the images at both widths. For StemFuse's boundary scores against the fine-tuned models, the abstract and introduction report only the 3,680-label win, which is the least label-efficient setting, is small, and is narrow per image.",
+      "where": "Abstract, end of Sec. 1, Sec. 4.4 'Against the fine-tuned models'",
+      "severity": "minor",
+      "suggestion": "Next to the all-labels sentence, add that at 25 and 100 labels StemFuse does not significantly differ from the FPN on either boundary score and has a lower mean on the thin band."
+    },
+    {
+      "issue": "Sec. 4.3 and Fig. 3b do not yield a clear finding. Boundary IoU being lower than region IoU is expected when only a band is scored, and 'gains more points' compares absolute changes on two metrics with different sensitivity and headroom. The paper itself shows that the reading flips under share of shortfall, and the gains are also tied to the fixed schedule.",
+      "where": "Sec. 4.3 heading and text, Fig. 3b and caption, Sec. 1 paragraph 'Low boundary IoU is also not specific'",
+      "severity": "minor",
+      "suggestion": "Compress to a short paragraph that reports both normalizations together, retitle it so that it does not assert the points-based reading, and drop Fig. 3b to make room for the table of differences from the FPN."
+    },
+    {
+      "issue": "The post hoc average over the three larger budgets removes the only budget without a gain, after the results were seen. Labelling it post hoc does not make it informative.",
+      "where": "Sec. 4.4 'Limits across seeds', last sentence",
+      "severity": "minor",
+      "suggestion": "Delete it, or report the average over all four budgets."
+    },
+    {
+      "issue": "The heading 'Four Feature Blocks Beat One' rests on p-values just under 0.05 (about 0.043 and 0.044) among several uncorrected ablation comparisons with three seeds; a Holm correction over the four variants would not keep them.",
+      "where": "Sec. 4.5 heading and 'Four blocks beat one on boundaries'",
+      "severity": "minor",
+      "suggestion": "State that the difference does not survive correction over the variants, give the per-seed range, and soften the heading to higher boundary means with four blocks."
+    },
+    {
+      "issue": "At 3,680 labels every seed trains on the same images, so the spread reflects only initialization, augmentation and batch order. The mostly smaller standard deviations and the t-tests there are not comparable with those at smaller budgets, and the paper only implies this.",
+      "where": "Sec. 4.1 Label budgets, Table 2 caption, Table 3",
+      "severity": "minor",
+      "suggestion": "Say explicitly that the full budget has no data-sampling variation across seeds, in Sec. 4.1 and in the Table 2 caption."
+    },
+    {
+      "issue": "The per-image paragraph refers to a small median that it never states, and with 3,669 images the Wilcoxon significance alone says little about size.",
+      "where": "Sec. 4.4 'A modest majority of test images' and the paragraph after it",
+      "severity": "minor",
+      "suggestion": "Print the median per-image difference at each of the larger budgets and, if space allows, a paired effect size."
+    },
+    {
+      "issue": "Readers must decode budget names such as 'second-smallest' and 'second-largest' throughout. The abstract's sentence about gains, with a parenthetical exception and then 'No budget's gain survives Holm correction', is very hard to parse. The special meaning of 'above', 'below', 'leads' and 'trails' is easy to miss.",
+      "where": "Abstract, Sec. 1, Sec. 4.2, Sec. 4.4, Sec. 6",
+      "severity": "minor",
+      "suggestion": "Write 25, 100, 400 and 3,680 everywhere. Replace the abstract's gain sentences with one that gives the size range and says it is not significant after correction. Restate the wording convention briefly at the start of Sec. 4.2."
+    },
+    {
+      "issue": "Fig. 1 does not show the headline evenly. Panel (a) plots only the 5 px band, where the convolutional-head reversals appear, and panel (b) compares StemFuse with the head without the FPN. Fig. 2 panel 1 says light heads have lower boundary IoU than the FPN, which for the convolutional head holds only on the thin band.",
+      "where": "Fig. 1a and 1b, Fig. 2 panel 1",
+      "severity": "minor",
+      "suggestion": "Add a 13 px row to Fig. 1a, mark which rings survive correction, add the FPN crop to Fig. 1b (predictions are saved for the five cases), and write 'thin boundary IoU' in Fig. 2 panel 1 where that is what is meant."
+    },
+    {
+      "issue": "The compiled PDF shows no bold or italic: the log reports the Times bold and italic shapes as undefined and substituted. The captions of Tables 2 and 4 refer to bold values that cannot be seen, and the run-in heads and the italic claim are lost. Table 2 is also shrunk to a barely legible size, Fig. 4 labels are very small, and in Fig. 3a the curves overlap so the differences the text discusses cannot be seen.",
+      "where": "Whole PDF (paper/main.log font warnings), Tables 2 and 4, Fig. 3a, Fig. 4",
+      "severity": "minor",
+      "suggestion": "Compile with pdfLaTeX or select an available Times-compatible font family with bold and italic. Split or restack Table 2, and plot Fig. 3a as differences from the FPN or as separate panels with their own ranges."
+    },
+    {
+      "issue": "Setup and front-matter details need correcting. The border handling is said to 'may differ' from the reference Boundary IoU code, which to my knowledge pads the mask with background so that image-border edges do count. The pipeline sentence under 'Data' is not about data and cites named software authors in an anonymous submission. The page header reads CVPR 2026 although the target is CVPR 2027.",
+      "where": "Sec. 4.1 Data and Metrics, main.tex confYear",
+      "severity": "minor",
+      "suggestion": "Verify against the reference code and state the difference definitely. Move the pipeline statement to a disclosure suited to anonymous review. Set the conference year to 2027."
+    }
+  ],
+  "questions": [
+    "Was the 5 px band chosen before any results were seen?",
+    "How wide is the trimap border band after resizing to 448 x 448, and do the reversals remain if it is excluded from the foreground or ignored in scoring?",
+    "Is the frozen heads' region IoU lead over the FPN driven by a few images where the FPN fails badly? The per-image scores can answer this.",
+    "Did the training losses of the fine-tuned baselines level off within 3,000 iterations, especially at 3,680 labels?",
+    "At what output resolution does the FPN used here predict before its final upsampling?"
+  ],
+  "scores": {
+    "soundness": 2,
+    "presentation": 2,
+    "contribution": 1
+  },
+  "overall": 3,
+  "confidence": 4
+}

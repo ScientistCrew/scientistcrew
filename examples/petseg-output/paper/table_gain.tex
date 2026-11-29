@@ -1,0 +1,24 @@
+\begin{table}[t]
+\centering
+\small
+\caption{StemFuse minus the convolutional head on the same frozen backbone (positive favors StemFuse). Differences are in points, as means over 3\src{n_seeds} seed-paired runs, with $p$ from an uncorrected paired $t$-test and the extreme per-seed differences. Images won is the percentage of the 3,669\src{n_test} test images on which StemFuse scores strictly higher on that block's metric (13\src{cfg_boundary_px} px or 5\src{cfg_boundary_px_thin} px band), after averaging each image's score over seeds. No budget survives Holm correction over the four budgets.}
+\label{tab:gain}
+\begin{tabular}{lcccc}
+\toprule
+Labeled images & 25\src{n_labels_b25} & 100\src{n_labels_second} & 400\src{n_labels_b400} & 3,680\src{n_labels_b3680} \\
+\midrule
+Region IoU & -0.23\src{diff_iou_stemfuse_vs_dino_head_b25} & 0.18\src{diff_iou_stemfuse_vs_dino_head_b100} & 0.10\src{diff_iou_stemfuse_vs_dino_head_b400} & 0.06\src{diff_iou_stemfuse_vs_dino_head_b3680} \\
+\quad $p$ & 0.282\src{p_iou_stemfuse_vs_dino_head_b25} & 0.202\src{p_iou_stemfuse_vs_dino_head_b100} & 0.145\src{p_iou_stemfuse_vs_dino_head_b400} & 0.124\src{p_iou_stemfuse_vs_dino_head_b3680} \\
+\midrule
+Boundary IoU & -0.13\src{diff_biou_stemfuse_vs_dino_head_b25} & 0.88\src{diff_biou_stemfuse_vs_dino_head_b100} & 0.72\src{diff_biou_stemfuse_vs_dino_head_b400} & 0.51\src{diff_biou_stemfuse_vs_dino_head_b3680} \\
+\quad $p$ & 0.800\src{p_biou_stemfuse_vs_dino_head_b25} & 0.082\src{p_biou_stemfuse_vs_dino_head_b100} & 0.038\src{p_biou_stemfuse_vs_dino_head_b400} & 0.039\src{p_biou_stemfuse_vs_dino_head_b3680} \\
+\quad seed min & -1.00\src{seedmin_biou_stemfuse_vs_dino_head_b25} & 0.35\src{seedmin_biou_stemfuse_vs_dino_head_b100} & 0.44\src{seedmin_biou_stemfuse_vs_dino_head_b400} & 0.35\src{seedmin_biou_stemfuse_vs_dino_head_b3680} \\
+\quad seed max & 0.53\src{seedmax_biou_stemfuse_vs_dino_head_b25} & 1.19\src{seedmax_biou_stemfuse_vs_dino_head_b100} & 0.92\src{seedmax_biou_stemfuse_vs_dino_head_b400} & 0.70\src{seedmax_biou_stemfuse_vs_dino_head_b3680} \\
+\quad images won (\%) & 48.9\src{winrate_biou_stemfuse_vs_dino_head_b25} & 62.3\src{winrate_biou_stemfuse_vs_dino_head_b100} & 60.1\src{winrate_biou_stemfuse_vs_dino_head_b400} & 58.5\src{winrate_biou_stemfuse_vs_dino_head_b3680} \\
+\midrule
+Thin boundary IoU & 0.08\src{diff_bthin_stemfuse_vs_dino_head_b25} & 1.14\src{diff_bthin_stemfuse_vs_dino_head_b100} & 1.14\src{diff_bthin_stemfuse_vs_dino_head_b400} & 0.94\src{diff_bthin_stemfuse_vs_dino_head_b3680} \\
+\quad $p$ & 0.815\src{p_bthin_stemfuse_vs_dino_head_b25} & 0.041\src{p_bthin_stemfuse_vs_dino_head_b100} & 0.016\src{p_bthin_stemfuse_vs_dino_head_b400} & 0.015\src{p_bthin_stemfuse_vs_dino_head_b3680} \\
+\quad images won (\%) & 50.3\src{winrate_bthin_stemfuse_vs_dino_head_b25} & 64.2\src{winrate_bthin_stemfuse_vs_dino_head_b100} & 63.7\src{winrate_bthin_stemfuse_vs_dino_head_b400} & 60.9\src{winrate_bthin_stemfuse_vs_dino_head_b3680} \\
+\bottomrule
+\end{tabular}
+\end{table}

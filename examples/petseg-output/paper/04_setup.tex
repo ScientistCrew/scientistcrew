@@ -1,0 +1,64 @@
+\section{Experiments}\label{sec:experiments}
+
+\subsection{Setup}\label{sec:setup}
+
+\paragraph{Data.}
+Oxford-IIIT Pet~\citep{parkhi2012cats} gives a training pool of 3,680\src{n_trainval} trainval images and a test set of 3,669\src{n_test} images.
+The task, pet segmentation, is binary: the foreground is the pet plus the trimap's border band.
+We resize images (bicubic) and trimaps (nearest neighbor) to $448\src{cfg_image_size} \times 448\src{cfg_image_size}$ pixels, ignoring the aspect ratio.
+The contour that boundary scores measure on the resized square mask is therefore the outer edge of that border band, which need not be the visible edge of the pet.
+
+\paragraph{Label budgets.}
+The budgets are 25\src{n_labels_b25}, 100\src{n_labels_second}, 400\src{n_labels_b400} and 3,680\src{n_labels_b3680} images, the last being the whole pool.
+All methods share each smaller subset, drawn per seed and split as evenly as possible over breeds, with the remainder going to random breeds.
+With the whole pool, all seeds train on the same images, so their spread has no data-sampling variation.
+
+\paragraph{Methods.}
+We run 6\src{n_main_methods} main methods at every budget and 4\src{n_ablations} StemFuse ablations at one budget (Sec.~\ref{sec:results_ablation}), 84\src{n_runs} runs in all.
+U-Net (scratch) and U-Net (ResNet-34) are U-Nets~\citep{ronneberger2015unet} with a randomly initialized and an ImageNet-pretrained~\citep{deng2009imagenet} ResNet-34 encoder~\citep{he2016deep}, respectively.
+FPN (MiT-B2) puts an FPN decoder~\citep{lin2017feature} on an ImageNet-pretrained MiT-B2 encoder~\citep{xie2021segformer}.
+The three methods of Sec.~\ref{sec:method} use a frozen DINOv2 ViT-S/14\src{arch_patch_px}~\citep{oquab2023dinov2}.
+
+\paragraph{Whole training recipes.}
+The U-Nets and the FPN come from the segmentation\_models\_pytorch library with default decoder settings; the library version, and hence the FPN's output resolution, is not recorded.
+Frozen-feature and ImageNet models differ in architecture, in decoder and in pretraining data and objective (DINOv2 comes from mainly self-supervised pretraining on curated data~\citep{oquab2023dinov2}; the others carry ImageNet weights).
+Score differences between them are therefore differences between whole training recipes, not effects of freezing alone.
+
+\paragraph{Training.}
+All models train for 3,000\src{cfg_iters} iterations at every budget (batch size 8\src{cfg_batch}, AdamW~\citep{loshchilov2017decoupled}).
+Batches are drawn with replacement, and the loss is binary cross-entropy plus a soft Dice loss~\citep{milletari2016vnet}.
+Learning rates decay along a cosine after a linear warm-up of 100\src{cfg_warmup} iterations.
+We evaluate the final model, with no validation set, model selection, recorded hyperparameter search or convergence check.
+
+\paragraph{Passes over the data.}
+Each labeled image is drawn about 960\src{draws_per_image_b25} times on average at the smallest budget but about 6.5\src{draws_per_image_b3680} times with the whole pool, so one schedule may suit the budgets unequally.
+
+\paragraph{Learning rates.}
+Base learning rates are 0.001\src{cfg_lr_new} for new weights, including all of U-Net (scratch); 0.0001\src{cfg_lr_pretrained} for ImageNet encoders; and 0.00001\src{cfg_lr_dino_finetune} for fine-tuned DINOv2.
+The weight decay is 0.0001\src{cfg_weight_decay}.
+
+\paragraph{Augmentation.}
+Training uses random resized crops that cover at least 0.5\src{aug_crop_area_min} of the area (before each side is capped to fit the image), horizontal flips, brightness shifts of up to 0.2\src{aug_brightness_max} and contrast factors from 0.8\src{aug_contrast_min} to 1.2\src{aug_contrast_max}.
+
+\paragraph{Metrics.}
+A pixel is foreground when its logit is positive; we average per-image scores computed against the resized masks.
+Region IoU is the foreground IoU of the predicted mask $P$ and the ground-truth mask $G$.
+For boundary IoU, following~\citet{cheng2021boundary}, each mask is cut to its boundary band $\mathcal{B}_d$, the mask minus its erosion by a square window of side $2d+1$.
+The score is
+\[
+  \frac{|\mathcal{B}_d(P) \cap \mathcal{B}_d(G)|}{|\mathcal{B}_d(P) \cup \mathcal{B}_d(G)|}.
+\]
+Boundary IoU, our primary boundary score, uses $d = 13\src{cfg_boundary_px}$~px, about 2\%\src{boundary_band_pct_diag} of the resized-image diagonal; thin boundary IoU, a secondary band-width setting, uses $d = 5\src{cfg_boundary_px_thin}$~px.
+We do not count foreground edges on the image border as boundary, a choice that may differ from the reference implementation.
+
+\paragraph{Statistical tests.}
+We compare methods with two-sided paired $t$-tests over the 3\src{n_seeds} seeds.
+For each pair and score, we adjust the four budgets' $p$-values with the Holm method.
+Unless marked uncorrected, ``significant,'' ``above,'' ``below,'' ``leads'' and ``trails'' mean an adjusted $p$ below five percent; ``higher mean'' compares means only.
+At the ablation budget, we adjust over the four ablations and mark other tests there as uncorrected.
+A \emph{reversal} is a pair of methods at one budget in which one is above the other on region IoU and below it on a boundary score, both after correction; one boundary score suffices, and we name it.
+A \emph{reversal in means} is the same pattern without the tests.
+Wilcoxon signed-rank tests~\citep{wilcoxon1945individual} on per-image scores ($n = 3{,}669\src{n_test}$), two-sided on seed averages and one-sided within single seeds, describe variation over test images, not over training seeds.
+
+\paragraph{Checks.}
+The Scriptorium pipeline~\citep{scriptorium2026} recomputed this paper's numbers from the repository's data and checked its references.

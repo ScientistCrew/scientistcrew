@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{PSNR (dB) and SSIM (both higher is better) on 200\src{n_test} test images after training on 1,600\src{scenes_e1} scenes. Learned rows are 3\src{n_seeds}-seed means (PSNR sd at most 0.19\src{psnrstd_learned_max} dB in any setting); classical rows are single runs. Underlined names: PSNR within the tie margin (Sec.~\ref{sec:setup}) of each column's best, not necessarily equivalent (inconclusive at $\sigma = 25$\src{sigma_mid}).}
+\label{tab:noise}
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{$\sigma$ = 15\src{sigma_low}} & \multicolumn{2}{c}{$\sigma$ = 25\src{sigma_mid}} & \multicolumn{2}{c}{$\sigma$ = 50\src{sigma_high}} \\ \cmidrule(lr){2-3} \cmidrule(lr){4-5} \cmidrule(lr){6-7} Method & PSNR & SSIM & PSNR & SSIM & PSNR & SSIM \\
+\midrule
+Noisy input & 24.88\src{psnr_noisy_s15} & 0.582\src{ssim_noisy_s15} & 20.63\src{psnr_noisy_s25} & 0.414\src{ssim_noisy_s25} & 15.13\src{psnr_noisy_s50} & 0.224\src{ssim_noisy_s50} \\
+Wavelet shrinkage & 29.93\src{psnr_wavelet_s15} & 0.812\src{ssim_wavelet_s15} & 27.29\src{psnr_wavelet_s25} & 0.730\src{ssim_wavelet_s25} & 24.20\src{psnr_wavelet_s50} & 0.609\src{ssim_wavelet_s50} \\
+Non-local means & 30.92\src{psnr_nlm_s15} & 0.856\src{ssim_nlm_s15} & 28.21\src{psnr_nlm_s25} & 0.780\src{ssim_nlm_s25} & 24.81\src{psnr_nlm_s50} & 0.650\src{ssim_nlm_s50} \\
+\midrule
+Blind spot & 29.24\src{psnr_n2s_s15_n1600} & 0.831\src{ssim_n2s_s15_n1600} & 28.06\src{psnr_n2s_s25_n1600} & 0.794\src{ssim_n2s_s25_n1600} & 25.84\src{psnr_n2s_s50_n1600} & 0.706\src{ssim_n2s_s50_n1600} \\
+\underline{Noise2Noise} & 32.68\src{psnr_n2n_s15_n1600} & 0.907\src{ssim_n2n_s15_n1600} & 30.30\src{psnr_n2n_s25_n1600} & 0.862\src{ssim_n2n_s25_n1600} & 27.33\src{psnr_n2n_s50_n1600} & 0.775\src{ssim_n2n_s50_n1600} \\
+\underline{Clean target} & 32.65\src{psnr_n2c_s15_n1600} & 0.906\src{ssim_n2c_s15_n1600} & 30.13\src{psnr_n2c_s25_n1600} & 0.856\src{ssim_n2c_s25_n1600} & 27.37\src{psnr_n2c_s50_n1600} & 0.778\src{ssim_n2c_s50_n1600} \\
+\bottomrule
+\end{tabular}
+\end{table}

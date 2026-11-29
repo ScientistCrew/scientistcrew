@@ -1,0 +1,47 @@
+{
+ "tagged": 237,
+ "recipes": 650,
+ "citations": 26,
+ "sessions": 113,
+ "output_tokens": 3871102,
+ "pages": 5,
+ "main_pages": 4,
+ "scores": {
+  "review0": 5.0,
+  "review1": 5.0
+ },
+ "decisions": {
+  "revise1": "kept: mean score 5.00 -> 5.00"
+ },
+ "agents": [
+  "architect",
+  "auditor",
+  "cartographer",
+  "chair",
+  "cite_auditor",
+  "diagrammer",
+  "editor",
+  "evidence",
+  "experimentalist",
+  "figure_critic",
+  "figure_planner",
+  "layout_inspector",
+  "librarian",
+  "line_editor",
+  "outliner",
+  "plotter",
+  "proofreader",
+  "reader",
+  "reviewer",
+  "reviser",
+  "scout",
+  "searcher",
+  "statistician",
+  "tablesetter",
+  "terminologist",
+  "typesetter",
+  "venue_analyst",
+  "venue_reader",
+  "writer"
+ ]
+}

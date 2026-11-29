@@ -1,0 +1,11 @@
+{
+  "caption": "Unused scratch spec; not part of the paper.",
+  "label": "tab:probe",
+  "columns": ["Status"],
+  "rows": [
+    {"cells": [{"text": "unused"}]}
+  ],
+  "best": {},
+  "decimals": 0,
+  "rule_after": []
+}

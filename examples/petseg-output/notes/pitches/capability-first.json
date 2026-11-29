@@ -1,0 +1,129 @@
+{
+  "framing": "capability-first",
+  "title": "Training Under 1M Parameters on Frozen DINOv2: Over 90 Region IoU from 25 Pet Masks, Narrowly Ahead of Fine-Tuned U-Net and FPN at 3,680",
+  "insight": "With a frozen DINOv2 backbone, training under one million parameters gives over 90 region IoU on pets from 25 masks and, with all 3,680 under the same fixed schedule, narrowly beats fine-tuned U-Net and FPN baselines that train over 24 million, on boundaries as well as regions.",
+  "abstract_sketch": "Segmentation masks are expensive, so a practitioner wants a model that segments well after training on few of them, including along object outlines. We present StemFuse, which keeps a DINOv2 ViT-S/14 backbone frozen and trains under one million parameters that fuse its patch features with a shallow stem run on the full-resolution image, a design motivated by the 14-pixel patch grid. On Oxford-IIIT Pet, StemFuse exceeds 90 region IoU from 25 labeled images, and with all 3,680 it is above a fine-tuned U-Net and a fine-tuned FPN on region IoU and on boundary IoU at two band widths (by less than a point over FPN) under the same fixed training schedule. Over a convolutional head on the same frozen features, it adds a boundary IoU gain of about a point or less at 100, 400 and 3,680 labels (at 100 labels only the thin-band gain is significant over seeds) and none at 25. Boundaries remain the harder target: boundary IoU stays far below region IoU for every model, and at 25 and 100 labels the boundary comparison between StemFuse and FPN is unresolved.",
+  "figure1": "A full-width teaser with three panels that reads left to right: what is trained, what it reaches, and what it adds on boundaries. Panel (a): a pet image enters two paths, the frozen DINOv2 ViT-S/14 drawn in reference gray and labeled frozen, and a shallow full-resolution stem in our accent color; they fuse coarse to fine into a mask. Under the diagram, one zoom box on the same boundary region shows ground truth, FPN, DINOv2 + conv head and StemFuse for the median fixed-rule case (100 labels, seed 0), and a short bar strip gives trained parameters (StemFuse 0.99M, conv head 1.57M, U-Net 24.4M, FPN 26.1M). Panel (b): region IoU and 13 px boundary IoU against labeled images (25, 100, 400, 3,680, log axis) for StemFuse, FPN, conv head and ImageNet U-Net, with one dot per seed and a gray line at 90 region IoU; the reader sees StemFuse above 90 from 25 labels, FPN close to StemFuse on boundary IoU at 100 and 3,680, and every boundary curve far below its region curve. Panel (c): StemFuse minus conv head at each budget for 13 px and 5 px boundary IoU, one dot per seed around a zero line, showing no gain at 25 and mean gains of about a point or less at 100, 400 and 3,680. The caption states 3 seeds and 3,669 test images, says that the bars exclude the frozen backbone (StemFuse totals 23.0M with it), and says that the crop is an illustration chosen by the median rule, that it is the only one of the five rule-chosen cases where StemFuse has the best boundary IoU of the six main methods, and that all five (including losses) are shown in the results.",
+  "contributions": [
+    "We present StemFuse, which keeps DINOv2 ViT-S/14 frozen and trains under 1M parameters that fuse its patch features coarse to fine with a shallow stem run on the full-resolution image.",
+    "We show that StemFuse is above fine-tuned U-Net and FPN baselines on region IoU with 25 labeled images and, with all 3,680, narrowly above them on region IoU and both boundary metrics, while its small boundary gain over a convolutional head on the same features appears at 100, 400 and 3,680 labels and not at 25.",
+    "We compare six methods at four label budgets with three seeds on shared labeled subsets, score region IoU and boundary IoU at two band widths on the full test split, ablate StemFuse at 100 labels, and report which comparisons stay unresolved."
+  ],
+  "storyline": "Masks are expensive, and with 25 of them neither of our fine-tuned ImageNet baselines, which train over 24M parameters, reaches 90 region IoU on pets. We instead freeze a self-supervised backbone and train under 1M parameters: a shallow full-resolution stem fused coarse to fine with the frozen patch features. Two measurements support this choice: frozen features already give high region IoU from few masks, and how they are read out matters (a convolutional head beats a linear head on all three metrics at every budget, and at 100 labels StemFuse on four ViT blocks beats StemFuse on the last block on boundaries). StemFuse passes 90 region IoU from 25 masks and at 3,680 is above both baselines on all three metrics, including the thin boundary band where the larger convolutional head falls below FPN. Its gain over that head is small, absent at 25 labels and not attributable to the stem alone, and the boundary comparison with FPN is unresolved when labels are few. On this task, training a small module on frozen features becomes a credible alternative to fine-tuning an ImageNet segmenter when boundaries are scored beside region IoU, and a study across more datasets, backbone sizes and training schedules has to test how far this carries.",
+  "sections": [
+    {
+      "title": "Introduction",
+      "claims": [
+        "contribution_label_budget_study",
+        "method_stemfuse",
+        "fewer_trained_parameters",
+        "frozen_high_iou_few_labels_margin_narrows",
+        "frozen_decoders_ahead_of_imagenet",
+        "stemfuse_full_set_above_imagenet",
+        "stemfuse_boundary_gain_over_head",
+        "stemfuse_no_gain_at_25",
+        "frozen_vs_fpn_unresolved"
+      ]
+    },
+    {
+      "title": "Related Work",
+      "claims": []
+    },
+    {
+      "title": "StemFuse: Training Under 1M Parameters on a Frozen Backbone",
+      "claims": [
+        "method_stemfuse",
+        "fewer_trained_parameters"
+      ]
+    },
+    {
+      "title": "Experimental Setup",
+      "claims": [
+        "contribution_label_budget_study",
+        "scope_one_task_fixed_protocol"
+      ]
+    },
+    {
+      "title": "Frozen DINOv2 features give over 90 region IoU from 25 labeled images",
+      "claims": [
+        "frozen_high_iou_few_labels_margin_narrows",
+        "frozen_decoders_ahead_of_imagenet",
+        "baseline_order_scratch_far_behind"
+      ]
+    },
+    {
+      "title": "With all 3,680 images, StemFuse is narrowly above both fine-tuned baselines on all three metrics",
+      "claims": [
+        "stemfuse_full_set_above_imagenet",
+        "fewer_trained_parameters",
+        "frozen_vs_fpn_unresolved"
+      ]
+    },
+    {
+      "title": "Boundary IoU stays far below region IoU for every model and rises with labels",
+      "claims": [
+        "boundary_iou_low_for_every_model",
+        "boundary_iou_rises_with_labels",
+        "boundary_gains_more_points_than_region",
+        "light_heads_trail_on_boundaries"
+      ]
+    },
+    {
+      "title": "StemFuse adds a small boundary gain over a convolutional head at 100, 400 and 3,680 labels and none at 25",
+      "claims": [
+        "stemfuse_boundary_gain_over_head",
+        "stemfuse_gain_per_image",
+        "stemfuse_gain_seed_limits",
+        "stemfuse_no_gain_at_25",
+        "qualitative_cases_mixed",
+        "stem_gain_not_isolated"
+      ]
+    },
+    {
+      "title": "At 100 labels, four ViT blocks beat one, while decoder-resolution and fine-tuning boundary gains stay unresolved",
+      "claims": [
+        "ablation_four_blocks",
+        "ablation_decoder_resolution",
+        "ablation_finetuned_backbone"
+      ]
+    },
+    {
+      "title": "Discussion and Limitations",
+      "claims": [
+        "stem_gain_not_isolated",
+        "stemfuse_gain_seed_limits",
+        "fewer_trained_parameters",
+        "scope_one_task_fixed_protocol"
+      ]
+    },
+    {
+      "title": "Conclusion",
+      "claims": []
+    }
+  ],
+  "claims": [
+    "contribution_label_budget_study",
+    "method_stemfuse",
+    "fewer_trained_parameters",
+    "frozen_high_iou_few_labels_margin_narrows",
+    "frozen_decoders_ahead_of_imagenet",
+    "light_heads_trail_on_boundaries",
+    "frozen_vs_fpn_unresolved",
+    "stemfuse_full_set_above_imagenet",
+    "baseline_order_scratch_far_behind",
+    "boundary_iou_rises_with_labels",
+    "boundary_gains_more_points_than_region",
+    "boundary_iou_low_for_every_model",
+    "stemfuse_boundary_gain_over_head",
+    "stemfuse_gain_per_image",
+    "stemfuse_gain_seed_limits",
+    "stemfuse_no_gain_at_25",
+    "ablation_four_blocks",
+    "ablation_decoder_resolution",
+    "ablation_finetuned_backbone",
+    "qualitative_cases_mixed",
+    "stem_gain_not_isolated",
+    "scope_one_task_fixed_protocol"
+  ],
+  "risks": "(1) 'Under 1M' leaves out the frozen backbone: StemFuse totals 23.0M parameters, close to the baselines. We always say trained parameters, print the total, and make no speed or memory claim. (2) The full-set lead over FPN is narrow (0.3 to 0.6 points, and higher on only 52.7% of test images on 13 px boundary IoU). We call it narrow, and report that at 25 and 100 labels FPN has the higher mean thin boundary IoU and the boundary comparison is unresolved. (3) Baselines may be undertrained: every run uses one fixed 3,000-iteration schedule with no validation set or convergence check, so each full-set comparison is stated under that schedule and a study with checked schedules is named as next work. (4) The gain over the convolutional head is small, rests on uncorrected tests over three seeds, and no single budget survives Holm correction. We show every seed, report the modest per-image majority (58% to 62% on 13 px) as evidence about test images only, label any cross-budget average as post hoc, and report the null at 25. (5) The gain may come from the different decoder and not the stem. We credit StemFuse as a whole and name the two missing controls (the decoder without stem features, and fine-tuning without the stem). (6) The evidence is one pet dataset, a binary task, one backbone size and one resolution: we present the result as evidence from this setting, not as a fact about segmentation in general."
+}

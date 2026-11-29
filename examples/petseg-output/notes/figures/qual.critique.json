@@ -1,0 +1,28 @@
+{
+  "verdict": "pass",
+  "issues": [
+    {
+      "issue": "The 30th percentile row invites a reading opposite to its label. On the near-white background the dashed ground truth is much weaker than the solid, haloed contours, and the convolutional head's red loop looks like a spurious error beside a smooth StemFuse contour, although the row says -1.4. The ground-truth mask extends left over the whisker area there: the loop partly lies inside that bulge, and the StemFuse mask stays well inside it. The general caption sentence that a crop need not reflect the whole-image score does not tell the reader this.",
+      "fix": "Add to the caption, after the sentence on the crop rule: 'In the 30th percentile case, the ground truth extends over the whiskers; the convolutional head's loop partly follows it, whereas StemFuse stays close to the fur.' Apply the narrower halo of the next item so that more of the dashed line shows.",
+      "severity": "minor"
+    },
+    {
+      "issue": "The white halo under each prediction (2.2 pt) is wider than the ground-truth casing (1.4 pt), so it hides the dashed line wherever the two run close, which is where boundary differences are judged (most of the 50th and 90th percentile tiles). Figure 1(b) draws the same median crop with a 1.7 pt halo, so the two figures also differ.",
+      "fix": "In draw_prediction in qual.py, change pe.Stroke(linewidth=2.2, ...) to linewidth=1.7, matching teaser.py.",
+      "severity": "minor"
+    },
+    {
+      "issue": "The rule band holds four lines of identical style: two group labels on the left and a two-part key on the right, split by the rule. The corner-number note reads as belonging to the 'behind' rows and the bold-frame note to the 'ahead' rows, and the group labels do not stand out as headings. The figure also does not say that solid is the prediction and dashed the ground truth in the method columns.",
+      "fix": "Keep only the two group labels in the band and set them in semibold. Move the key to one line under the bottom row (raise BOTTOM to about 0.18 in): 'Solid: prediction; dashed: ground truth. Corner: whole-image 13 px boundary IoU (%); bold and framed: highest of six in the row.' Take the 13 from sf.recipe('cfg_boundary_px') as now, and split into two lines if it does not fit the width.",
+      "severity": "minor"
+    }
+  ],
+  "strengths": [
+    "The message reads from the figure alone: the rule splits two 'behind' rows from three 'ahead' rows, both labels name the comparator, and only one heavy frame falls in the StemFuse column.",
+    "All five fixed-rule cases appear in percentile order, losses included, with signed differences in the partner and accent colours.",
+    "The five row differences and thirty corner scores as drawn agree with results/qual/cases.json at one decimal, and the bold frames sit on the highest score of each row.",
+    "Square tiles are evenly aligned, the wider gap sets the convolutional head and StemFuse apart as a pair, and the frames lie outside the tiles without hiding image content.",
+    "Method colours match Figure 1 and the budget-curve figure, headers use the canonical names, and each header bar ties a name to its contour colour.",
+    "The caption draft in qual.md states the selection rule, the comparator choice (including that FPN (MiT-B2) is higher on mean boundary IoU), the single seed, the absence of error bars, the crop caveat and that the cases are not evidence of a method difference."
+  ]
+}

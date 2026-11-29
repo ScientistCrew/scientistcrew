@@ -1,0 +1,21 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Reversals between region IoU (R), boundary IoU (B, 13\src{cfg_boundary_px} px) and thin boundary IoU (T, 5\src{cfg_boundary_px_thin} px), in means and image by image. Above the rule: all cases with a reversal after correction among the six main methods; below: the other cases of Figure~\ref{fig:teaser}a that reverse only without it. $\Delta$ is the first method minus the second in points (mean over 3\src{n_seeds} seeds; asterisk: adjusted $p$ below five percent). Images won: percentage of the 3,669\src{n_test} test images where the first method scores strictly higher after averaging over seeds; $p_W$: two-sided Wilcoxon test on those scores (a printed zero rounds to zero).}
+\label{tab:reversals}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+ & & \multicolumn{3}{c}{$\Delta$ (points)} & \multicolumn{3}{c}{Images won (\%)} & \multicolumn{3}{c}{$p_W$} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}\cmidrule(l){9-11}
+Methods compared & Labels & R & B & T & R & B & T & R & B & T \\
+\midrule
+Linear head vs.\ FPN & 25\src{n_labels_b25} & $1.25$\src{diff_iou_dino_linear_vs_fpn_mitb2_b25}$^{*}$ & $-2.31$\src{diff_biou_dino_linear_vs_fpn_mitb2_b25} & $-3.06$\src{diff_bthin_dino_linear_vs_fpn_mitb2_b25}$^{*}$ & 45.9\src{winrate_iou_dino_linear_vs_fpn_mitb2_b25} & 36.2\src{winrate_biou_dino_linear_vs_fpn_mitb2_b25} & 32.4\src{winrate_bthin_dino_linear_vs_fpn_mitb2_b25} & 0.023\src{p_pi_iou_dino_linear_vs_fpn_mitb2_b25} & 0.000\src{p_pi_biou_dino_linear_vs_fpn_mitb2_b25} & 0.000\src{p_pi_bthin_dino_linear_vs_fpn_mitb2_b25} \\
+Linear head vs.\ U-Net (ResNet-34) & 100\src{n_labels_second} & $2.47$\src{diff_iou_dino_linear_vs_unet_r34_b100}$^{*}$ & $0.77$\src{diff_biou_dino_linear_vs_unet_r34_b100} & $-1.17$\src{diff_bthin_dino_linear_vs_unet_r34_b100}$^{*}$ & 62.1\src{winrate_iou_dino_linear_vs_unet_r34_b100} & 51.2\src{winrate_biou_dino_linear_vs_unet_r34_b100} & 43.4\src{winrate_bthin_dino_linear_vs_unet_r34_b100} & 0.000\src{p_pi_iou_dino_linear_vs_unet_r34_b100} & 0.000\src{p_pi_biou_dino_linear_vs_unet_r34_b100} & 0.000\src{p_pi_bthin_dino_linear_vs_unet_r34_b100} \\
+Linear head vs.\ U-Net (ResNet-34) & 3,680\src{n_labels_b3680} & $0.14$\src{diff_iou_dino_linear_vs_unet_r34_b3680}$^{*}$ & $-3.12$\src{diff_biou_dino_linear_vs_unet_r34_b3680}$^{*}$ & $-4.43$\src{diff_bthin_dino_linear_vs_unet_r34_b3680}$^{*}$ & 39.4\src{winrate_iou_dino_linear_vs_unet_r34_b3680} & 33.0\src{winrate_biou_dino_linear_vs_unet_r34_b3680} & 25.2\src{winrate_bthin_dino_linear_vs_unet_r34_b3680} & 0.000\src{p_pi_iou_dino_linear_vs_unet_r34_b3680} & 0.000\src{p_pi_biou_dino_linear_vs_unet_r34_b3680} & 0.000\src{p_pi_bthin_dino_linear_vs_unet_r34_b3680} \\
+\midrule
+Convolutional head vs.\ FPN & 100\src{n_labels_second} & $0.63$\src{diff_iou_dino_head_vs_fpn_mitb2_b100} & $-0.44$\src{diff_biou_dino_head_vs_fpn_mitb2_b100} & $-1.44$\src{diff_bthin_dino_head_vs_fpn_mitb2_b100} & 47.1\src{winrate_iou_dino_head_vs_fpn_mitb2_b100} & 41.4\src{winrate_biou_dino_head_vs_fpn_mitb2_b100} & 38.3\src{winrate_bthin_dino_head_vs_fpn_mitb2_b100} & 0.349\src{p_pi_iou_dino_head_vs_fpn_mitb2_b100} & 0.000\src{p_pi_biou_dino_head_vs_fpn_mitb2_b100} & 0.000\src{p_pi_bthin_dino_head_vs_fpn_mitb2_b100} \\
+Convolutional head vs.\ FPN & 3,680\src{n_labels_b3680} & $0.26$\src{diff_iou_dino_head_vs_fpn_mitb2_b3680} & $0.14$\src{diff_biou_dino_head_vs_fpn_mitb2_b3680} & $-0.59$\src{diff_bthin_dino_head_vs_fpn_mitb2_b3680} & 51.2\src{winrate_iou_dino_head_vs_fpn_mitb2_b3680} & 48.1\src{winrate_biou_dino_head_vs_fpn_mitb2_b3680} & 44.6\src{winrate_bthin_dino_head_vs_fpn_mitb2_b3680} & 0.001\src{p_pi_iou_dino_head_vs_fpn_mitb2_b3680} & 0.083\src{p_pi_biou_dino_head_vs_fpn_mitb2_b3680} & 0.000\src{p_pi_bthin_dino_head_vs_fpn_mitb2_b3680} \\
+\bottomrule
+\end{tabular}
+\end{table*}

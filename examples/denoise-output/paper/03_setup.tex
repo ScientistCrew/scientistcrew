@@ -1,0 +1,54 @@
+\section{Setup: Targets Counted in Camera Shots}\label{sec:setup}
+
+\paragraph{Data.}
+The training pool has 13,600\src{n_train_pool} COCO train2017 images~\citep{lin2014microsoft} and the test set has 200\src{n_test} val2017 images, all center-cropped and resized to 256\src{img_size}-pixel RGB squares.
+
+\paragraph{Noise.}
+We add synthetic Gaussian noise at a noise level $\sigma$ of 15\src{sigma_low}, 25\src{sigma_mid}, or 50\src{sigma_high} on the 0--255\src{noise_scale_max} scale.
+Each training shot has fixed noise, and methods share the test noise.
+
+% Targets table only: footnotesize cells and tighter columns, so it fits one column without scaling.
+\AddToHookNext{env/tabular/begin}{\footnotesize\setlength{\tabcolsep}{2.5pt}}
+\input{table_targets}
+
+\paragraph{Training targets.}
+The training arms differ in more than the target (Table~\ref{tab:targets}), but at equal seed and scene count, they share scenes and first shots.
+The clean target is a supervised reference with one fixed noisy input per scene.
+Noise2Noise~\citep{lehtinen2018noise2noise} randomly swaps input and target between a scene's two shots.
+Each $K$-shot average is simulated as the clean image plus one Gaussian draw with standard deviation $\sigma/\sqrt{K}$ (the second shot's noise map, rescaled).
+Under unclipped noise, this target is distributed like a $K$-shot mean.
+Our blind spot, following Noise2Void and Noise2Self~\citep{krull2019noise2void,batson2019noise2self}, masks each pixel with 2\%\src{blind_frac_pct} probability and fills it with a random neighbor from a window of side 5\src{blind_window} (possibly itself at a crop border).
+Its loss covers only those 2\%\src{blind_frac_pct} of pixels, so equal iteration counts and batch sizes do not give it the same training signal.
+Its test inputs are unmasked.
+
+\paragraph{Shared network and schedule.}
+Each arm trains the same residual U-Net~\citep{ronneberger2015unet} (32\src{unet_width} to 256\src{unet_width_max} channels, about 1.9\src{unet_params_m} million parameters) with Adam~\citep{kingma2014adam} and a squared-error loss.
+Training runs for 6,000\src{iters} iterations on batches of 16\src{batch_size} square crops of side 128\src{crop_size} pixels.
+The base learning rate of $3 \times 10^{-4}$\src{learning_rate} is scaled by a 200\src{warmup_iters}-iteration linear warmup and a cosine decay; the gradient norm is clipped at 1.0\src{grad_clip}.
+All images in a batch share one crop position and flip.
+We score the last iterate, with no validation split.
+
+\paragraph{Three experiments.}
+The noise-level experiment trains the clean-target, Noise2Noise, and blind-spot arms on 1,600\src{scenes_e1} scenes at every $\sigma$ and tests them at the same $\sigma$.
+The scene-count experiment varies their scene count at $\sigma = 25$\src{sigma_mid} (Table~\ref{tab:scenes}).
+The shot-budget experiment, at the same $\sigma$, gives every arm except the clean target 1,700\src{budget_low} to 13,600\src{budget_high} camera shots (Table~\ref{tab:budget}).
+
+% Scene-count table only: footnotesize cells, like the other tables.
+\AddToHookNext{env/tabular/begin}{\footnotesize}
+\input{table_scenes}
+
+% Shot-budget table only: footnotesize cells, like the other tables.
+\AddToHookNext{env/tabular/begin}{\footnotesize}
+\input{table_budget}
+
+\paragraph{Baselines and statistics.}
+Non-local means~\citep{buadesnonlocal} (filter strength 0.8\src{nlm_h_factor}$\sigma$) and wavelet shrinkage~\citep{chang2000adaptive} are given the true $\sigma$ but not tuned.
+Each learned setting's 3\src{n_seeds} seeds change scenes (except with the full pool), training noise, and initialization.
+Test PSNR and structural similarity (SSIM)~\citep{wang2004image} are averaged over images and seeds.
+PSNR uses floating-point outputs for learned methods, 8-bit for classical ones.
+Two arms are \emph{different} if a paired $t$-test over seeds (one-sample against classical runs) gives $p$ below 0.05.
+They are \emph{equivalent} if two one-sided tests at that level place the PSNR difference within 0.2 dB, and \emph{inconclusive} if neither holds.
+A pair can be both different and equivalent.
+Tests pair runs by seed even where scene subsets differ.
+The equivalence margin, our convention near the largest seed standard deviation, is also the tie margin: we do not rank multi-shot means closer than it.
+We recompute the results below from repository files and check the references with the Scriptorium pipeline~\citep{scriptorium2026}.

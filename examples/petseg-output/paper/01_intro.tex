@@ -1,0 +1,49 @@
+\section{Introduction}\label{sec:intro}
+
+Segmentation masks are expensive to draw~\citep{shen2023survey}, so practitioners want segmenters that learn from a few dozen of them.
+A light trained head on a frozen self-supervised backbone such as the DINOv2 vision transformer (ViT)~\citep{oquab2023dinov2} is a natural choice.
+We study this choice on pet segmentation with Oxford-IIIT Pet~\citep{parkhi2012cats}, at four label budgets up to the full training set.
+We compare it with two ImageNet-pretrained~\citep{deng2009imagenet} models that we fine-tune: a U-Net~\citep{ronneberger2015unet} with a ResNet-34 encoder~\citep{he2016deep} and a feature pyramid network (FPN)~\citep{lin2017feature} with a MiT-B2 encoder~\citep{xie2021segformer}.
+With the fewest labels, 25\src{n_labels_b25} images, all three methods on frozen DINOv2 are already above both models on region intersection over union (IoU).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/teaser.pdf}
+  \caption{Against a fine-tuned FPN (MiT-B2), only one region-boundary reversal survives correction: the linear head with the fewest labels, on the thin band.
+  (a) We plot frozen-feature methods minus the FPN (star): region IoU across, boundary IoU (13\src{cfg_boundary_px} px, top) or thin boundary IoU (5\src{cfg_boundary_px_thin} px, bottom) up.
+  Markers are means over 3\src{n_seeds} seeds, dots single seeds; shading marks reversals in means.
+  Rings mark those with both differences significant, after Holm correction over budgets (solid) or only uncorrected (dashed).
+  Arrows span the gains of StemFuse over the convolutional head, significant only uncorrected (n.s.: not even then).
+  (b) Crops where the StemFuse and convolutional head masks differ most show the median case of their boundary IoU difference (100\src{qual_budget} labels, seed 0\src{qual_seed}).
+  Ground truth is dashed; numbers give whole-image boundary IoU.}
+  \label{fig:teaser}
+\end{figure*}
+
+Boundary IoU was designed to be more sensitive than region IoU to boundary errors on large objects~\citep{cheng2021boundary}.
+We compute it on a wider band along each mask contour, as our primary boundary score, and on a narrower one, as thin boundary IoU (Sec.~\ref{sec:setup}).
+Boundary measures exist because they can disagree with region scores; we measure how often and by how much they disagree for these heads.
+Across all pairs of methods, opposite orderings that survive correction for testing several budgets (reversals) occur in only three cases, all between the linear head and a fine-tuned model (Sec.~\ref{sec:results}).
+One, against the U-Net with all labels, appears on both bands.
+The other two appear only on the thin band, including the only one against the FPN, with the fewest labels (Figure~\ref{fig:teaser}a).
+Image by image, the region IoU lead in these reversals often rests on a minority of images.
+Still, at every budget, the method with the highest mean region IoU also has the highest mean boundary IoU.
+
+The choice of head also matters directly.
+In short, \emph{every region-boundary reversal that survives correction involves the linear head, and a convolutional head on the same frozen features is above it on all three scores at every budget}.
+Low boundary IoU, however, is not specific to frozen features (Sec.~\ref{sec:results_boundary}).
+
+We then use one further decoder, StemFuse, to probe whether a full-resolution path helps (Sec.~\ref{sec:method}).
+The linear and convolutional heads predict on the patch grid, which motivates the path, although we do not test the grid as the cause of low boundary scores.
+StemFuse keeps DINOv2 frozen, runs a shallow trained stem on the full-resolution image and fuses its features coarse to fine with the patch features.
+From 100\src{n_labels_second} labels up, its boundary gain over the convolutional head is about a point or less and does not survive correction; with the fewest labels, StemFuse gains nothing.
+Against the FPN, neither boundary comparison is resolved up to 100\src{n_labels_second} labels, and StemFuse has the lower mean thin boundary IoU there.
+With all labels, it is above both fine-tuned models on all three scores, under our fixed training schedule, whose convergence we did not check.
+
+\pagebreak
+
+Our contributions are:
+\begin{itemize}
+  \item \textbf{Where region and boundary IoU part.} We show that, after correction over budgets, the two reverse a pair's order only for the linear head against a fine-tuned model (once against the FPN), while the convolutional head's reversals against the FPN hold only in means.
+  \item \textbf{A label-budget study.} We compare six methods at four label budgets over three seeds, with shared labeled subsets, iterations, augmentation and loss, and measure how far the choice of head on identical features moves all three scores.
+  \item \textbf{StemFuse as a probe.} We add a shallow full-resolution stem beside the frozen backbone and find a small boundary gain over a convolutional head; the gain does not survive correction.
+\end{itemize}

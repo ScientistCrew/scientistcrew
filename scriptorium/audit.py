@@ -199,7 +199,10 @@ class Claims(T.Audit):
             "every sentence that states a result, comparison, trend, scope or contribution against what the paper "
             "itself shows in its tables, figures and method: a number in the text that differs from its table, a "
             "claim broader than the experiments, \"significant\" without a test, a contribution the paper does not "
-            "deliver. Leave `claim` empty. Write .scriptorium/audit.json as your instructions describe, then run "
+            "deliver. Leave `claim` empty. First read the experiments and add `limits` to audit.json: the broader "
+            "classes the paper did not test (model families, data types, domains, scales), each {\"term\", "
+            "\"tested\", \"why\"}; code then marks every sentence that uses a limit term, and each needs a "
+            "finding. Write .scriptorium/audit.json as your instructions describe, then run "
             "`scriptorium validate .scriptorium/audit.json`. Do not edit any file except your findings."))]
 
 

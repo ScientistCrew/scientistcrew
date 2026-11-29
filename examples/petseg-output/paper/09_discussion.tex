@@ -1,0 +1,22 @@
+\section{Discussion and Limitations}\label{sec:discussion}
+
+\paragraph{What changes for comparisons.}
+On identical frozen features, the choice of head moves region and boundary scores at every budget, and in means it moves them more than adding the stem does.
+Comparisons of label-efficient segmenters should therefore vary the head.
+They should also report boundary IoU beside region IoU, because the two can order pairs of models differently, mostly on the thin band.
+Prior work has established that contour measures add information~\citep{csurka2013what,perazzi2016benchmark,cheng2021boundary}.
+We show how rarely the disagreement between region and contour measures survives correction on this task.
+
+\paragraph{Attribution and reach.}
+Comparisons of StemFuse with the convolutional head cannot separate the effects of the stem, the decoder and fine-tuning.
+Separating them needs the StemFuse decoder without stem features and a fine-tuned backbone with the convolutional head.
+More seeds could settle the convolutional head's orderings and the StemFuse gains.
+Correcting over budgets only, not over all pairs and scores, is lenient.
+An open question is how StemFuse compares with other ways to recover detail~\citep{ranftl2021vision,fu2024featup,huang2025loftup}.
+
+\paragraph{Scope.}
+Our results cover one binary task on Oxford-IIIT Pet, with the trimap border band counted as foreground and masks resized to a square.
+Boundary rankings, especially on the thin band, may depend on this target; scoring a pet-only foreground, or ignoring the border band, would show how much.
+We did not check our fixed schedule of 3,000\src{cfg_iters} iterations for convergence, and other schedules might change the comparisons.
+On COCO detection and instance segmentation, for example, training from random initialization can match ImageNet pretraining when it runs long enough to converge~\citep{he2019rethinking}.
+A broader study needs more datasets and classes, other backbone sizes and input resolutions, checked training schedules, and ablations at more label budgets.

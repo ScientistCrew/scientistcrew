@@ -1,0 +1,52 @@
+\subsection{Reversals That Survive Correction Involve the Linear Head}\label{sec:results}
+
+\input{tab_fpn}
+\input{tab_reversals}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/curves.pdf}
+  \caption{Test scores of five methods against the number of labeled images (log scale).
+  Markers show means over 3\src{n_seeds} seeds on 3,669\src{n_test} test images, and bars show sample standard deviations over seeds.
+  Methods other than StemFuse are offset horizontally to limit overlap.
+  U-Net (scratch) is omitted (Table~\ref{tab:main}).}
+  \label{fig:curves}
+\end{figure}
+
+\paragraph{Region IoU favors frozen features when labels are few.}
+With the fewest labels, even the linear head, the lowest of the three frozen-feature methods, reaches 90.2\%\src{iou_dino_linear_b25} region IoU, above both ImageNet models (Table~\ref{tab:main} and Figure~\ref{fig:curves}).
+The convolutional head and StemFuse are above U-Net (ResNet-34) on region IoU at every budget. Against the FPN, this holds for StemFuse except at 400\src{n_labels_b400} labels, and for the convolutional head only with the fewest labels.
+In means, their margins over both ImageNet models shrink from the smallest to the largest budget.
+FPN (MiT-B2) is above U-Net (ResNet-34) on region IoU and boundary IoU at every budget, and U-Net (scratch) is far below every other main method in means.
+
+\paragraph{Against the FPN, one reversal survives.}
+Table~\ref{tab:fpn} gives the differences, each frozen-feature method minus the FPN, with per-seed ranges.
+On boundary IoU, no method reverses against the FPN after correction.
+The one reversal is on the thin band: the linear head with the fewest labels is above the FPN on region IoU and below it on thin boundary IoU (Figure~\ref{fig:teaser}a).
+Its boundary IoU deficit there has the same sign in all seeds but does not survive correction.
+At 100\src{n_labels_second} and 3,680\src{n_labels_b3680} labels, the linear head is below the FPN on boundary IoU without leading on region IoU.
+
+\paragraph{The convolutional head reverses only in means.}
+At 100\src{n_labels_second} and 3,680\src{n_labels_b3680} labels, the convolutional head has a higher mean region IoU and a lower mean thin boundary IoU than the FPN, with the same sign in all seeds. However, neither side of either case survives correction.
+At the smaller budget, the mean boundary IoU of the convolutional head is also lower, with mixed signs.
+
+\paragraph{The other reversals are against the U-Net.}
+Against U-Net (ResNet-34), the linear head reverses on both boundary scores with all labels, and on thin boundary IoU at 100\src{n_labels_second} labels (Table~\ref{tab:reversals}).
+Together with the FPN case, these are all the reversals between any two main methods.
+The convolutional head shows none against the U-Net, which it leads on region IoU and boundary IoU at every budget.
+
+\paragraph{Image by image, the region side is weak.}
+In all three cases that survive correction (Table~\ref{tab:reversals}, top), the linear head wins on thin boundary IoU for fewer than half of the test images.
+On region IoU, it wins for most images in only one of them: the U-Net case with fewer labels.
+In the other two, it wins for fewer than half, although its mean is higher, so the lead comes from larger margins on a minority of images.
+In the FPN case, region IoU is below one half on 1.4\%\src{lowiou_share_fpn_mitb2_b25} of test images for the FPN and 0.4\%\src{lowiou_share_dino_linear_b25} for the linear head.
+In the three FPN rows, the first method has higher region IoU and lower thin boundary IoU on the same image for 17.2\%\src{revshare_bthin_dino_linear_vs_fpn_mitb2_b25}, 13.5\%\src{revshare_bthin_dino_head_vs_fpn_mitb2_b100} and 11.2\%\src{revshare_bthin_dino_head_vs_fpn_mitb2_b3680} of images.
+
+\paragraph{The best method does not change on the primary score.}
+At every budget, the main method with the highest mean region IoU also has the highest mean boundary IoU (Table~\ref{tab:main}).
+The region IoU leader differs from the thin boundary IoU leader only at 25\src{n_labels_b25} and 100\src{n_labels_second} labels, where the FPN has the highest mean thin boundary IoU.
+Of 60\src{n_pair_cells_band} pair--budget cases, mean region IoU orders two main methods differently from mean thin boundary IoU in 11\src{n_pair_opposite_bthin}, and from mean boundary IoU in 5\src{n_pair_opposite_biou}.
+
+\paragraph{The head moves all three scores.}
+All twelve differences between the convolutional head and the linear head (three scores, four budgets) favor the former after correction.
+On boundary IoU, they range from 2.4\src{diff_biou_dino_head_vs_dino_linear_b100} to 5.8\src{diff_biou_dino_head_vs_dino_linear_b3680} points.

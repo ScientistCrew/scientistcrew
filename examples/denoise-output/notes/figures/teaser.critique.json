@@ -1,0 +1,47 @@
+{
+ "verdict": "pass",
+ "issues": [
+  {
+   "issue": "In panel (b) the claim and the difference sit as two side-by-side text blocks. The first row can be read as one line, 'A second shot beats +1.99 dB': the gap is only about 0.14 in, and the baselines of the two blocks do not line up on either row.",
+   "fix": "Stack the band in rows with equal spacing. Row 1: badge 2 and 'A second shot beats more scenes' on one line (use body-size semibold if heading size does not fit before the bracket). Row 2: '+1.99 dB' and 'with 1/68 the shots' on one shared baseline, right-aligned to the bracket. Row 3: badge 3. If the two-column layout stays, align the baselines and widen the gap to at least 0.22 in, for example by setting '+1.99 dB' at about 11.5 pt.",
+   "severity": "minor"
+  },
+  {
+   "issue": "Badge 3, 'Same budget: take 2+ shots/scene', sits tight above the blind-spot line and the ring at 13,600 shots, so it can read as a label of that series.",
+   "fix": "While restacking the band, keep at least 0.1 in of clear space between the badge 3 row and the top of the blind-spot ring, so that it groups with the badge 2 text and not with the line.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The icon in the 'Same U-Net' card is a generic fully connected network. At 0.17 in it reads as a dark knot of lines, and it does not depict a U-Net.",
+   "fix": "Draw a small U-shaped encoder-decoder glyph (blocks stepping down and up, with one or two skip links), or drop the icon and centre the label.",
+   "severity": "minor"
+  },
+  {
+   "issue": "'Count shots' is set at title size and is the most prominent wording after '+1.99 dB'. It competes with the central claim next to badge 2, which is smaller.",
+   "fix": "Set 'Count shots' at heading size, the same size as the badge 2 text.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The white plot background of panel (b) runs almost to the top edge of the grey panel, while the right side keeps a clear grey margin. It looks like a clipped box.",
+   "fix": "End the white rectangle about 0.04 to 0.05 in below the panel top (top near 1.89 in, not 1.93 in), and check that 'Tie at equal budgets' still sits inside it.",
+   "severity": "minor"
+  },
+  {
+   "issue": "Contribution 1 in the outline names one U-Net and one schedule across the targets. Neither the figure nor the caption mentions the shared schedule.",
+   "fix": "In the caption, write that one U-Net is trained 'with one schedule' on every target.",
+   "severity": "minor"
+  },
+  {
+   "issue": "The caption is four long sentences, much longer than the two or three usual at the venue, and costly in a 4-page paper.",
+   "fix": "Keep what is shown (noise level, 3 seeds, standard deviation bars, axis start), the 1.99 dB claim with the lower 200-shot point, and the equal-budget tie and guidance. Compress the legend and omission notes into one short clause, for example 'n/scene counts the input shot; averaged targets are simulated; clean-target training is omitted (its clean image is uncounted)'.",
+   "severity": "minor"
+  }
+ ],
+ "strengths": [
+  "The message reads at a glance: 200 against 13,600 shots in panel (a), then the two matching ringed points, the bracket, '+1.99 dB' and 'A second shot beats more scenes' in panel (b).",
+  "All three contributions are named in a 1, 2, 3 reading order, and 'Flat with more scenes' labels the blind-spot trend directly.",
+  "A line plot on a log shot axis with 3-seed means and standard deviation bars suits the data. The lower Noise2Noise point at 200 shots is shown plainly and the caption states where the PSNR axis starts.",
+  "One frame size with different stack depths shows few against many scenes, and the bracket under the front pair marks two shots of one scene.",
+  "Noise2Noise and blind-spot colours and marker shapes agree with the scenes and qualitative figures, and the legend sits off the data."
+ ]
+}

@@ -1,0 +1,24 @@
+\section{Related Work}\label{sec:related}
+
+\paragraph{Frozen self-supervised features.}
+Features of a self-supervised vision transformer (ViT)~\citep{dosovitskiy2020image} carry explicit information about semantic segmentation~\citep{caron2021emerging}.
+DINOv2 scales such pretraining toward features usable without fine-tuning~\citep{oquab2023dinov2}, and DINOv3 targets better dense features~\citep{simeoni2025dinov3}.
+With fine-tuning, even a linear decoder on ViT patch embeddings segments well~\citep{strudel2021segmenter}.
+Benchmarking work cautions that rankings of fine-tuned foundation models vary across datasets and that linear probing is not representative of end-to-end fine-tuning~\citep{kerssies2024how}.
+On one dataset, we compare decoders on frozen DINOv2 features with fine-tuned ImageNet models across label budgets, on boundary IoU as well as region IoU.
+
+\paragraph{Recovering spatial detail.}
+Skip connections from shallow layers~\citep{long2015fully} and multi-path refinement~\citep{lin2017refinenet} combine fine detail with deep features, as do our U-Net~\citep{ronneberger2015unet} and FPN~\citep{lin2017feature} baselines.
+For plain ViTs, DPT fuses tokens from several stages into full-resolution predictions~\citep{ranftl2021vision}, and ViT-Adapter adds a pretraining-free adapter that supplies image-related inductive biases~\citep{chen2022vision}.
+HQ-SAM keeps the pretrained weights of the Segment Anything Model and adds a trained output token that refines mask detail using decoder features fused with early and final ViT features~\citep{ke2023segment}.
+FeatUp~\citep{fu2024featup} and LoftUp~\citep{huang2025loftup} upsample features, while \citet{kerssies2025your} argue that large, extensively pretrained plain ViTs can themselves learn what adapters and task-specific decoders add.
+A shallow path at image resolution is not new either: Gated-SCNN uses one to sharpen boundaries~\citep{takikawa2019gatedscnn}.
+StemFuse takes its fine features from a convolutional stem on the input image, not from earlier ViT layers as DPT and HQ-SAM do.
+It adds nothing inside the frozen backbone and joins the stem features with the patch features only in its decoder.
+We claim no new kind of decoder and compare none of these methods experimentally.
+
+\paragraph{Boundary evaluation.}
+Contour-aware measures~\citep{csurka2013what,perazzi2016benchmark} include boundary IoU, proposed to catch boundary errors on large objects without over-penalizing small ones~\citep{cheng2021boundary}.
+Boundary-aware methods add point-wise prediction~\citep{kirillov2020pointrend}, refinement~\citep{yuan2020segfix} or losses~\citep{kervadec2021boundary}; we add none.
+\paragraph{Label-efficient segmentation.}
+To reduce the need for masks~\citep{shen2023survey}, other methods use unlabeled images~\citep{yang2025unimatch}, diffusion features~\citep{baranchuk2021labelefficient}, one-shot learning~\citep{shaban2017oneshot} or active selection~\citep{cai2021revisiting}; we add no unlabeled data or new objective.

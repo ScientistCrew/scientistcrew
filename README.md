@@ -141,6 +141,13 @@ its evidence keys and its strength. A comparison is strong only when the statist
 After editing, an auditor checks every claim sentence against the ledger, and the line editors must rewrite every
 sentence it flags.
 
+The ledger also lists the study's limits: the broader classes it did not test ("linear classifiers" when only logistic
+regression ran, "real camera noise" when the noise was synthetic). Code rejects any sentence that uses a limit term
+without a citation, a limiting word, or the name of what was tested. A claim that says "every" or "consistently"
+carries a count of the settings where it holds, and a strong one must hold in all of them. These rules come from a
+hand audit of agent-written papers. Number errors were rare. The common error was a sentence that stated a finding for
+a wider class than the study ran, and the auditor had passed it because it was tied to a supported claim.
+
 **Figures come from code.** Each figure is a script that reads recipe values, drawn at its print width in the house
 style (`scriptorium themes` shows the six themes: harmonized pairs such as teal and rose, navy and amber, forest and
 coral, where your method takes the first colour and the strongest comparison its partner). Titles are set in Source
@@ -335,6 +342,33 @@ The 30 agents are Claude Code subagents (`scriptorium/plugin/agents/*.md`), so y
 instructions. The preset sets each role's model; `[models]` overrides any of them.
 </details>
 
+### Two vision papers
+
+Two more studies, with real GPU runs, show the same pipeline on computer vision. Each input folder holds the
+experiment code, the results and a short brief; each output folder holds everything the agents produced.
+
+| | [Pet segmentation](examples/petseg-output/paper.pdf) | [Self-supervised denoising](examples/denoise-output/paper.pdf) |
+|:--|:--|:--|
+| Study | Heads on frozen DINOv2 against fine-tuned ImageNet U-Net and FPN on Oxford-IIIT Pet, 4 label budgets, 3 seeds, region and boundary IoU ([`examples/petseg`](examples/petseg)) | Clean, averaged, second-shot (Noise2Noise) and blind-spot targets for one U-Net on COCO crops, counted in camera shots, 3 noise levels ([`examples/denoise`](examples/denoise)) |
+| Format | CVPR, 8 pages of main text | CVPR workshop, 4 pages |
+| Figures | Teaser with a qualitative inset, method diagram, curves, a qualitative grid chosen by percentile | Teaser, a qualitative figure chosen by percentile |
+| Numbers | 926 tagged, from 1,231 recipes; 42 references | 237 tagged, from 650 recipes; 26 references |
+| Reviews | 3.25 of 10 | 5 of 10 |
+| Cost | 136 sessions, about 4.5M output tokens | 113 sessions, about 3.9M output tokens |
+
+<p align="center">
+  <a href="examples/petseg-output/paper.pdf"><img src="assets/example_pages_petseg.png" width="100%" alt="The first pages of the segmentation paper"></a>
+  <a href="examples/denoise-output/paper.pdf"><img src="assets/example_pages_denoise.png" width="100%" alt="The first pages of the denoising paper"></a>
+</p>
+
+Both papers stay inside their data, and the segmentation paper shows what that costs. Its method, a full-resolution
+stem beside the frozen backbone, adds less than a point of boundary IoU, and that gain does not survive correction for
+multiple comparisons. The paper says so. The LLM reviewers score it low because the story is buried under the testing
+procedure, not because a claim is wrong. The denoising paper has a cleaner result (a second noisy shot of each scene
+beats many more single-shot scenes for the blind-spot model it tests) and reads better. For the denoising run, the
+title check and the font block for Unicode TeX engines were added after the run and applied in a rerun of its last
+stages (proofread onward, about 0.4M of its output tokens).
+
 ## Repository layout
 
 | Path | What it holds |
@@ -345,6 +379,8 @@ instructions. The preset sets each role's model; `[models]` overrides any of the
 | `scriptorium/recipelib/` | What recipes and figure scripts import: statistics, the figure house style, the diagram kit |
 | `examples/demo/` | A small study to try it on (real scikit-learn runs in `results/runs.jsonl`) |
 | `examples/demo-output/` | The paper Scriptorium wrote from it, with its recipes, figures, reviews and report |
+| `examples/petseg/`, `examples/denoise/` | Two vision studies (segmentation, denoising): experiment code, results, brief |
+| `examples/petseg-output/`, `examples/denoise-output/` | The papers Scriptorium wrote from them |
 | `tests/` | End-to-end tests with a stand-in for Claude (`python -m unittest discover -s tests`) |
 
 ## Citation

@@ -1,0 +1,22 @@
+\begin{table}[t]
+\centering
+\small
+\caption{StemFuse ablations at 100\src{ablation_budget} labeled images. Region IoU, boundary IoU (13\src{cfg_boundary_px} px band) and thin boundary IoU (5\src{cfg_boundary_px_thin} px band) are test scores in \%, mean $\pm$ sd over $n = 3$\src{n_seeds} seeds. Par.\ counts trained parameters in millions, and bold marks the highest mean, not significance. Fine-tuned backbone against full StemFuse on boundary IoU: $p = 0.054$\src{p_biou_stemfuse_ft_vs_stemfuse_b100} (paired $t$-test, uncorrected). $^{\dagger}$Parameters used in the forward pass; the recorded counts also include unused decoder blocks.}
+\label{tab:ablation}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Method & Par. (M) & \shortstack{Region\\IoU} & \shortstack{Boundary\\IoU} & \shortstack{Thin\\boundary IoU} \\
+\midrule
+FPN (MiT-B2) & 26.08\src{params_m_fpn_mitb2} & 91.4\src{iou_fpn_mitb2_b100} $\pm$ 0.2\src{iou_std_fpn_mitb2_b100} & 55.6\src{biou_fpn_mitb2_b100} $\pm$ 0.6\src{biou_std_fpn_mitb2_b100} & 28.1\src{bthin_fpn_mitb2_b100} $\pm$ 0.5\src{bthin_std_fpn_mitb2_b100} \\
+Convolutional head & 1.57\src{params_m_dino_head} & 92.0\src{iou_dino_head_b100} $\pm$ 0.1\src{iou_std_dino_head_b100} & 55.1\src{biou_dino_head_b100} $\pm$ 0.3\src{biou_std_dino_head_b100} & 26.6\src{bthin_dino_head_b100} $\pm$ 0.2\src{bthin_std_dino_head_b100} \\
+\midrule
+Last block only & 0.84\src{params_m_stemfuse_last1} & 92.0\src{iou_stemfuse_last1_b100} $\pm$ 0.2\src{iou_std_stemfuse_last1_b100} & 55.0\src{biou_stemfuse_last1_b100} $\pm$ 0.7\src{biou_std_stemfuse_last1_b100} & 26.9\src{bthin_stemfuse_last1_b100} $\pm$ 0.7\src{bthin_std_stemfuse_last1_b100} \\
+Decoder to 1/4$^{\dagger}$ & 0.81\src{params_m_used_stemfuse_l4} & 92.1\src{iou_stemfuse_l4_b100} $\pm$ 0.1\src{iou_std_stemfuse_l4_b100} & 55.6\src{biou_stemfuse_l4_b100} $\pm$ 0.1\src{biou_std_stemfuse_l4_b100} & 27.6\src{bthin_stemfuse_l4_b100} $\pm$ 0.3\src{bthin_std_stemfuse_l4_b100} \\
+Decoder to 1/2$^{\dagger}$ & 0.95\src{params_m_used_stemfuse_l2} & 92.1\src{iou_stemfuse_l2_b100} $\pm$ 0.0\src{iou_std_stemfuse_l2_b100} & 55.8\src{biou_stemfuse_l2_b100} $\pm$ 0.3\src{biou_std_stemfuse_l2_b100} & 27.6\src{bthin_stemfuse_l2_b100} $\pm$ 0.4\src{bthin_std_stemfuse_l2_b100} \\
+Fine-tuned backbone & 23.05\src{params_m_stemfuse_ft} & \textbf{92.5}\src{iou_stemfuse_ft_b100} $\pm$ 0.2\src{iou_std_stemfuse_ft_b100} & \textbf{57.7}\src{biou_stemfuse_ft_b100} $\pm$ 0.9\src{biou_std_stemfuse_ft_b100} & \textbf{29.3}\src{bthin_stemfuse_ft_b100} $\pm$ 0.8\src{bthin_std_stemfuse_ft_b100} \\
+StemFuse (ours) & 0.99\src{params_m_stemfuse} & 92.2\src{iou_stemfuse_b100} $\pm$ 0.1\src{iou_std_stemfuse_b100} & 56.0\src{biou_stemfuse_b100} $\pm$ 0.5\src{biou_std_stemfuse_b100} & 27.8\src{bthin_stemfuse_b100} $\pm$ 0.5\src{bthin_std_stemfuse_b100} \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
