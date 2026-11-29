@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use Scriptorium, please cite it as below."
-title: "Scriptorium: a team of agents that writes a paper from your repository, with every number and citation checked"
+title: "Scriptorium: An Agent Team That Writes the Paper, Checking Every Hand-off"
 authors:
   - family-names: Nguyen
     given-names: Thanh-Huy

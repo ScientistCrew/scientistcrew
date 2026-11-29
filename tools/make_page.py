@@ -184,7 +184,7 @@ scriptorium audit path/to/paper  <span class="c"># check any LaTeX paper</span><
 <section id="cite"><div class="wrap">
   <h2>Citation</h2>
   <div class="code bib"><pre id="bib">@software{{nguyen2026scriptorium,
-  title  = {{Scriptorium: A Team of Agents That Writes a Paper From Your Repository, With Every Number and Citation Checked}},
+  title  = {{Scriptorium: An Agent Team That Writes the Paper, Checking Every Hand-off}},
   author = {{Nguyen, Thanh-Huy and Bagci, Ulas}},
   year   = {{2026}},
   url    = {{https://github.com/thanh-huy-nguyen/scriptorium}}

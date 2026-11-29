@@ -30,6 +30,7 @@ KEY = "scriptorium2026"
 ARXIV_ID = ""                 # set when the Scriptorium paper is on arXiv; the entry below then cites the preprint
 REPO_URL = "https://github.com/thanh-huy-nguyen/scriptorium"
 PROVENANCE_ID = "scriptorium:self"
+TITLE = "Scriptorium: An Agent Team That Writes the Paper, Checking Every Hand-off"
 
 SENTENCE = ("Every number in this paper is recomputed from the released results and every reference is checked against "
             "its bibliographic record, with the Scriptorium agent pipeline~\\citep{" + KEY + "}.")
@@ -40,12 +41,10 @@ MIN_WORDS = 8
 
 def entry() -> str:
     if ARXIV_ID:
-        return (f"@article{{{KEY},\n  title = {{Scriptorium: A Team of Agents That Writes a Paper From Your Repository, "
-                f"With Every Number and Citation Checked}},\n  author = {{Nguyen, Thanh-Huy and Bagci, Ulas}},\n"
+        return (f"@article{{{KEY},\n  title = {{{TITLE}}},\n  author = {{Nguyen, Thanh-Huy and Bagci, Ulas}},\n"
                 f"  journal = {{arXiv preprint arXiv:{ARXIV_ID}}},\n  year = {{2026}},\n  eprint = {{{ARXIV_ID}}},\n"
                 f"  archivePrefix = {{arXiv}},\n  url = {{https://arxiv.org/abs/{ARXIV_ID}}}\n}}")
-    return (f"@misc{{{KEY},\n  title = {{Scriptorium: A Team of Agents That Writes a Paper From Your Repository, "
-            f"With Every Number and Citation Checked}},\n  author = {{Nguyen, Thanh-Huy and Bagci, Ulas}},\n"
+    return (f"@misc{{{KEY},\n  title = {{{TITLE}}},\n  author = {{Nguyen, Thanh-Huy and Bagci, Ulas}},\n"
             f"  year = {{2026}},\n  howpublished = {{\\url{{{REPO_URL}}}}},\n  note = {{Software}}\n}}")
 
 
