@@ -114,10 +114,10 @@
   },
   {
    "file": "04_setup.tex",
-   "key": "scriptorium2026",
-   "quote": "With the Scriptorium agent pipeline~\\citep{scriptorium2026}, we recomputed the reported numbers from the saved run records and settings and checked the references against their bibliographic records.",
+   "key": "paperguild2026",
+   "quote": "With the PaperGuild agent pipeline~\\citep{paperguild2026}, we recomputed the reported numbers from the saved run records and settings and checked the references against their bibliographic records.",
    "verdict": "supported",
-   "evidence": "The citation only names the tool; the bibliography entry is the Scriptorium software. No card or abstract exists for it, and the checks described are the authors' own actions.",
+   "evidence": "The citation only names the tool; the bibliography entry is the PaperGuild software. No card or abstract exists for it, and the checks described are the authors' own actions.",
    "fix": ""
   },
   {

@@ -14,7 +14,7 @@ hand from `results/runs.jsonl` to find gaps. Do not print them; every printed nu
 | `experiments/config.json` | All experiment settings |
 | `results/runs.jsonl` | The only result file (90 records) |
 | `run_console.log` | Empty (0 bytes) |
-| `scriptorium.toml` | Paper settings: CVPR template, `mode = "review"` (anonymous), `page_limit = 4`, figure theme `harbor` |
+| `paperguild.toml` | Paper settings: CVPR template, `mode = "review"` (anonymous), `page_limit = 4`, figure theme `harbor` |
 | `paper/cvpr.sty`, `paper/ieeenat_fullname.bst` | Venue style files |
 | `paper/sources.py` | Recipe file; only a commented example, no recipes yet |
 

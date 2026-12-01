@@ -1,4 +1,4 @@
-# Scriptorium report: Frozen Features Can Win on Region IoU and Lose on Boundary IoU
+# PaperGuild report: Frozen Features Can Win on Region IoU and Lose on Boundary IoU
 
 All checks pass.
 

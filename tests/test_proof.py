@@ -9,8 +9,8 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 
-from scriptorium import cli, proof, state
-from scriptorium import config as C
+from paperguild import cli, proof, state
+from paperguild import config as C
 
 from test_pipeline import HERE, make_repo
 
@@ -21,15 +21,15 @@ class ProofTest(unittest.TestCase):
         make_repo(self.tmp)
         self.old = os.getcwd()
         os.chdir(self.tmp)
-        self.env = {k: os.environ.get(k) for k in ("SCRIPTORIUM_CLAUDE", "PAPERANCHOR_STATE", "FAKE_REWRITE",
+        self.env = {k: os.environ.get(k) for k in ("PAPERGUILD_CLAUDE", "PAPERANCHOR_STATE", "FAKE_REWRITE",
                                                    "FAKE_LATEX_PYTHON")}
-        os.environ["SCRIPTORIUM_CLAUDE"] = str(HERE / "fake_claude.py")
+        os.environ["PAPERGUILD_CLAUDE"] = str(HERE / "fake_claude.py")
         os.environ["PAPERANCHOR_STATE"] = str(self.tmp / ".pa_state")
         os.environ["FAKE_LATEX_PYTHON"] = sys.executable
         with redirect_stdout(StringIO()):
             cli.main(["init"])
-        t = (self.tmp / "scriptorium.toml").read_text()
-        (self.tmp / "scriptorium.toml").write_text(t.replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"'))
+        t = (self.tmp / "paperguild.toml").read_text()
+        (self.tmp / "paperguild.toml").write_text(t.replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"'))
         self.cfg = C.load(self.tmp)
 
     def tearDown(self):
@@ -56,12 +56,12 @@ class ProofTest(unittest.TestCase):
         s = state.load(self.cfg)
         self.assertEqual(s["stages"]["proofread"]["status"], "done")
         self.assertIn("Text text", (self.tmp / "paper" / "02_method.tex").read_text())
-        self.assertTrue((self.tmp / ".scriptorium" / "proof" / "02_method.md").exists())
-        self.assertTrue(list((self.tmp / ".scriptorium" / "proof" / "pages").glob("page-*.png")))
-        self.assertTrue((self.tmp / ".scriptorium" / "proof" / "layout.r0.json").exists(), "first inspection kept")
-        self.assertEqual(json.loads((self.tmp / ".scriptorium" / "proof" / "layout.json").read_text())["verdict"],
+        self.assertTrue((self.tmp / ".paperguild" / "proof" / "02_method.md").exists())
+        self.assertTrue(list((self.tmp / ".paperguild" / "proof" / "pages").glob("page-*.png")))
+        self.assertTrue((self.tmp / ".paperguild" / "proof" / "layout.r0.json").exists(), "first inspection kept")
+        self.assertEqual(json.loads((self.tmp / ".paperguild" / "proof" / "layout.json").read_text())["verdict"],
                          "pass")
-        logs = {p.name for p in (self.tmp / ".scriptorium" / "logs" / "inspect").glob("*.json")}
+        logs = {p.name for p in (self.tmp / ".paperguild" / "logs" / "inspect").glob("*.json")}
         self.assertIn("figure-fig_acc-layout.json", logs, "the figure went back to its maker")
         self.assertIn("layout-caption-fig_acc.json", logs, "and its caption to the section's line editor")
 

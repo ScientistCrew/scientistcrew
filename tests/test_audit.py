@@ -1,4 +1,4 @@
-"""`scriptorium audit`: an existing paper is copied, flattened, built and checked; the original is never changed."""
+"""`paperguild audit`: an existing paper is copied, flattened, built and checked; the original is never changed."""
 import json
 import os
 import shutil
@@ -8,8 +8,8 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 
-from scriptorium import audit, cite, cli, engine, lit
-from scriptorium import config as C
+from paperguild import audit, cite, cli, engine, lit
+from paperguild import config as C
 
 from test_pipeline import HERE
 
@@ -54,8 +54,8 @@ class AuditTest(unittest.TestCase):
         (self.src / "refs.bib").write_text(BIB)
         self.old = os.getcwd()
         os.chdir(self.tmp)
-        self.env = {k: os.environ.get(k) for k in ("SCRIPTORIUM_CLAUDE", "PAPERANCHOR_STATE")}
-        os.environ["SCRIPTORIUM_CLAUDE"] = str(HERE / "fake_claude.py")
+        self.env = {k: os.environ.get(k) for k in ("PAPERGUILD_CLAUDE", "PAPERANCHOR_STATE")}
+        os.environ["PAPERGUILD_CLAUDE"] = str(HERE / "fake_claude.py")
         os.environ["PAPERANCHOR_STATE"] = str(self.tmp / ".pa_state")
         self.saved = (cite.search, lit.fetch_abstract)
         cite.search = lambda q, n=5, sources=(): ([{"id": "doi:10.1/real", "title": "Learning with Noisy Labels",
@@ -82,8 +82,8 @@ class AuditTest(unittest.TestCase):
         flat = (out / "paper" / "01_paper.tex").read_text()
         self.assertIn("Our method is the best on every dataset.", flat, "the \\input was expanded")
         self.assertNotIn("a comment", (out / "paper" / "abstract.tex").read_text())
-        t = (out / "scriptorium.toml").read_text().replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"')
-        (out / "scriptorium.toml").write_text(t)
+        t = (out / "paperguild.toml").read_text().replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"')
+        (out / "paperguild.toml").write_text(t)
         cfg = C.load(out)
         self.assertTrue(cfg.audit)
         os.chdir(out)
@@ -91,15 +91,15 @@ class AuditTest(unittest.TestCase):
         with redirect_stdout(buf):
             status = engine.run_graph(cfg)
         self.assertEqual(status, "done", buf.getvalue())
-        refs = {r["key"]: r for r in json.loads((out / ".scriptorium" / "audit" / "refs.json").read_text())}
+        refs = {r["key"]: r for r in json.loads((out / ".paperguild" / "audit" / "refs.json").read_text())}
         self.assertTrue(refs["real2020"]["found"])
         self.assertFalse(refs["fake2021"]["found"])
-        report = (out / ".scriptorium" / "audit" / "report.md").read_text()
+        report = (out / ".paperguild" / "audit" / "report.md").read_text()
         self.assertIn("1 not found in any database", report)
         self.assertIn("A Survey That Does Not Exist", report)
         self.assertIn("[overclaim] \"Our method is the best on every dataset.\"", report)
         self.assertIn("area chair: minor revision", report)
-        self.assertTrue((out / ".scriptorium" / "audit" / "report.html").exists())
+        self.assertTrue((out / ".paperguild" / "audit" / "report.html").exists())
         after = {p: p.read_text() for p in self.src.rglob("*") if p.is_file()}
         self.assertEqual(before, after, "the audited paper is never changed")
 

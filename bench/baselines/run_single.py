@@ -24,7 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT))
-from scriptorium import venues  # noqa: E402  (templates only; the checker never imports scriptorium)
+from paperguild import venues  # noqa: E402  (templates only; the checker never imports paperguild)
 
 LATEX = os.environ.get("REPOWRITE_LATEX") or shutil.which("tectonic") or "/home/blam5/.miniconda3/envs/cv-hw1/bin/tectonic"
 LIMIT_RE = re.compile(r"usage limit|limit reached|hit your limit|rate.?limit|too many requests|overloaded|\b429\b|\b529\b",
@@ -35,7 +35,7 @@ TOOLS = ["Read", "Write", "Edit", "MultiEdit", "Glob", "Grep", "Bash", "WebSearc
 def setup_paper(repo: Path, venue: str) -> None:
     paper = repo / "paper"
     paper.mkdir(exist_ok=True)
-    tpl = (ROOT / "scriptorium" / "templates" / venue / "main.tex").read_text()
+    tpl = (ROOT / "paperguild" / "templates" / venue / "main.tex").read_text()
     for k, v in {"MODE": "review", "TITLE": "Title", "AUTHORS": "Anonymous", "AFFILIATION": "",
                  "ABSTRACT": "% the abstract", "BODY": "% the paper"}.items():
         tpl = tpl.replace(f"%%{k}%%", v)
@@ -46,7 +46,7 @@ def setup_paper(repo: Path, venue: str) -> None:
 
 
 def session(prompt: str, cwd: Path, model: str, timeout_min: int, resume: str | None = None) -> dict:
-    env = {k: v for k, v in os.environ.items() if not k.startswith(("SCRIPTORIUM_", "REPOWRITE_"))
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("PAPERGUILD_", "REPOWRITE_"))
            and k != "ANTHROPIC_API_KEY"}
     settings = json.dumps({"permissions": {"blockReadsOutsideWorkingDirectories": True}})
     cmd = ["claude", "-p", "--model", model, "--output-format", "json", "--permission-mode", "acceptEdits",
@@ -99,7 +99,7 @@ def main(argv=None) -> int:
     meta = tomllib.loads((a.task / "meta.toml").read_text())
     work = Path(tempfile.mkdtemp(prefix="rw-single-"))
     repo = work / "repo"
-    shutil.copytree(a.task / "repo", repo, ignore=shutil.ignore_patterns("scriptorium.toml", ".scriptorium"))
+    shutil.copytree(a.task / "repo", repo, ignore=shutil.ignore_patterns("paperguild.toml", ".paperguild"))
     setup_paper(repo, meta["venue"])
     fill = {"venue_text": meta.get("venue_text", meta["venue"]), "page_limit": meta.get("page_limit", 8), "latex": LATEX}
     rounds = [("draft", (HERE / "prompts" / "single.md").read_text().format(**fill))]

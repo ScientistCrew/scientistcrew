@@ -17,7 +17,7 @@ from matplotlib.patches import Rectangle
 from matplotlib.textpath import TextPath
 from PIL import Image
 
-import scriptorium_fig as sf
+import paperguild_fig as sf
 
 QUAL = Path("results/qual")
 CROP = 160  # side of the crop square in pixels of the full image (same rule as Figure 1(b))

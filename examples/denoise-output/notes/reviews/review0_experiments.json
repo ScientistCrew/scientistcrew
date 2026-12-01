@@ -93,7 +93,7 @@
       "suggestion": "Add two sentences with these facts. Make room by cutting the pipeline sentence and some repeated scope phrases."
     },
     {
-      "issue": "Small defects: 'Data are fixed too' has no antecedent; 'Multi-shot mean differences under this margin are unranked ties' is hard to parse; the Scriptorium pipeline sentence and citation do not belong in an experimental setup and may weaken anonymity; the header reads CVPR 2026 for a 2027 workshop; 'quarter-sigma' and 'half-sigma' in Table 1 do not say clearly that these are noisy targets with noise sigma/4 and sigma/2.",
+      "issue": "Small defects: 'Data are fixed too' has no antecedent; 'Multi-shot mean differences under this margin are unranked ties' is hard to parse; the PaperGuild pipeline sentence and citation do not belong in an experimental setup and may weaken anonymity; the header reads CVPR 2026 for a 2027 workshop; 'quarter-sigma' and 'half-sigma' in Table 1 do not say clearly that these are noisy targets with noise sigma/4 and sigma/2.",
       "where": "Sec. 3; Table 1; main.tex confYear",
       "severity": "minor",
       "suggestion": "Delete 'too', rewrite the tie rule as one plain sentence, remove the pipeline sentence for review, set the year to 2027, and write 'noisy, sigma/4' and 'noisy, sigma/2' in Table 1."

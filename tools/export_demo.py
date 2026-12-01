@@ -22,7 +22,7 @@ def main(run: Path, label: str = "demo") -> None:
     DST = ROOT / "examples" / f"{label}-output"
     if DST.exists():
         shutil.rmtree(DST)
-    w = run / ".scriptorium"
+    w = run / ".paperguild"
     (DST / "paper" / "figures").mkdir(parents=True)
     for f in (run / "paper").iterdir():
         if f.is_file() and f.suffix in (".tex", ".py", ".bib"):

@@ -139,10 +139,10 @@
    "verdict": "supported",
    "evidence": "Abstract: 'we develop a Structural Similarity Index' for image quality assessment."},
 
-  {"file": "03_setup.tex", "key": "scriptorium2026",
-   "quote": "We recompute the reported numbers from repository files and check the references with the Scriptorium pipeline~\\citep{scriptorium2026}.",
+  {"file": "03_setup.tex", "key": "paperguild2026",
+   "quote": "We recompute the reported numbers from repository files and check the references with the PaperGuild pipeline~\\citep{paperguild2026}.",
    "verdict": "supported",
-   "evidence": "Names the tool only; no card or abstract, and the refs.bib software entry is titled 'Scriptorium: A Team of Agents That Writes a Paper From Your Repository, With Every Number and Citation Checked'."},
+   "evidence": "Names the tool only; no card or abstract, and the refs.bib software entry is titled 'PaperGuild: A Team of Agents That Writes a Paper From Your Repository, With Every Number and Citation Checked'."},
 
   {"file": "05_conclusion.tex", "key": "abdelhamed2018highquality",
    "quote": "Noise is synthetic Gaussian only; real camera noise~\\citep{abdelhamed2018highquality,plotz2017benchmarking} is the next test.",

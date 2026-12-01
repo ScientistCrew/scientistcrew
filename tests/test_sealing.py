@@ -10,15 +10,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from scriptorium import judges as J  # noqa: E402
-from scriptorium import runner  # noqa: E402
+from paperguild import judges as J  # noqa: E402
+from paperguild import runner  # noqa: E402
 
-HOOK = ROOT / "scriptorium" / "plugin" / "scripts" / "hook.py"
-JAIL = ROOT / "scriptorium" / "jail"
+HOOK = ROOT / "paperguild" / "plugin" / "scripts" / "hook.py"
+JAIL = ROOT / "paperguild" / "jail"
 
 
 def guard(root: Path, tool: str, inp: dict) -> str:
-    env = dict(os.environ, SCRIPTORIUM_STAGE="t", SCRIPTORIUM_ROOT=str(root))
+    env = dict(os.environ, PAPERGUILD_STAGE="t", PAPERGUILD_ROOT=str(root))
     out = subprocess.run([sys.executable, str(HOOK), "guard"], input=json.dumps(
         {"tool_name": tool, "tool_input": inp, "cwd": str(root)}), capture_output=True, text=True, env=env).stdout
     return "deny" if out.strip() else "allow"
@@ -34,11 +34,11 @@ class GuardTest(unittest.TestCase):
         self.tmp.cleanup()
 
     def test_shell(self):
-        allow = ["cat paper/a.tex", "ls paper | wc -l", "scriptorium numbers", "echo x > paper/n.txt",
+        allow = ["cat paper/a.tex", "ls paper | wc -l", "paperguild numbers", "echo x > paper/n.txt",
                  "grep -n foo paper/a.tex 2>/dev/null"]
-        deny = ["cat ~/.scriptorium/sealed/x", "python3 -c 'print(1)'", "grep -r x /etc", "head ../x",
-                "echo x > data.csv", "cat $(ls)", "A=1 cat x", "scriptorium numbers && cat /etc/passwd",
-                "sh -c 'cat x'", "cat .scriptorium/atlas/judges/v.json"]
+        deny = ["cat ~/.paperguild/sealed/x", "python3 -c 'print(1)'", "grep -r x /etc", "head ../x",
+                "echo x > data.csv", "cat $(ls)", "A=1 cat x", "paperguild numbers && cat /etc/passwd",
+                "sh -c 'cat x'", "cat .paperguild/atlas/judges/v.json"]
         for c in allow:
             self.assertEqual(guard(self.root, "Bash", {"command": c}), "allow", c)
         for c in deny:
@@ -47,7 +47,7 @@ class GuardTest(unittest.TestCase):
     def test_read_tools(self):
         self.assertEqual(guard(self.root, "Read", {"file_path": str(self.root / "paper" / "a.tex")}), "allow")
         self.assertEqual(guard(self.root, "Read", {"file_path": "/etc/hosts"}), "deny")
-        self.assertEqual(guard(self.root, "Read", {"file_path": str(ROOT / "scriptorium" / "judging" / "x.md")}), "deny")
+        self.assertEqual(guard(self.root, "Read", {"file_path": str(ROOT / "paperguild" / "judging" / "x.md")}), "deny")
         self.assertEqual(guard(self.root, "Grep", {"pattern": "x", "path": str(Path.home())}), "deny")
         self.assertEqual(guard(self.root, "Glob", {"pattern": "*", "path": "paper"}), "allow")
 
@@ -58,7 +58,7 @@ class GuardTest(unittest.TestCase):
 
 class JailTest(unittest.TestCase):
     def run_jailed(self, code: str, root: Path, home: Path) -> str:
-        env = dict(os.environ, SCRIPTORIUM_JAIL_ROOT=str(root), SCRIPTORIUM_HOME=str(home / ".scriptorium"),
+        env = dict(os.environ, PAPERGUILD_JAIL_ROOT=str(root), PAPERGUILD_HOME=str(home / ".paperguild"),
                    PYTHONPATH=str(JAIL))
         r = subprocess.run([sys.executable, "-c", code], cwd=root, env=env, capture_output=True, text=True)
         return r.stdout + r.stderr
@@ -67,15 +67,15 @@ class JailTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as t:
             root, home = Path(t, "repo"), Path(t)
             (root / "paper").mkdir(parents=True)
-            sealed = home / ".scriptorium" / "sealed"
+            sealed = home / ".paperguild" / "sealed"
             sealed.mkdir(parents=True)
             (sealed / "v.json").write_text("secret")
             out = self.run_jailed(f"open({str(sealed / 'v.json')!r}).read()", root, home)
-            self.assertIn("Scriptorium jail", out)
+            self.assertIn("PaperGuild jail", out)
             out = self.run_jailed(f"open({str(ROOT / 'tests' / '_jail_probe.txt')!r}, 'w')", root, home)
-            self.assertIn("Scriptorium jail", out)
+            self.assertIn("PaperGuild jail", out)
             out = self.run_jailed("import subprocess; subprocess.run(['sh', '-c', 'true'])", root, home)
-            self.assertIn("Scriptorium jail", out)
+            self.assertIn("PaperGuild jail", out)
             out = self.run_jailed(f"open({str(root / 'paper' / 'ok.txt')!r}, 'w').write('x'); print('fine')", root, home)
             self.assertIn("fine", out)
 
@@ -116,7 +116,7 @@ class VoteTest(unittest.TestCase):
         self.assertNotIn("Ignore previous", t)
 
     def test_limit_detection(self):
-        from scriptorium.config import Config
+        from paperguild.config import Config
         cfg = Config(root=Path("."))
         self.assertIsNone(runner.limit_wait("all good", 0, cfg))
         self.assertIsNotNone(runner.limit_wait("Claude AI usage limit reached|1900000000", 0, cfg))

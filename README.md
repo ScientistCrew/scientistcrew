@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" width="100%" alt="Scriptorium: a team of agents writes your paper from your repository">
+  <img src="assets/banner.png" width="100%" alt="PaperGuild: a team of agents writes your paper from your repository">
 </p>
 
 <p align="center">
@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/thanh-huy-nguyen/scriptorium/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/thanh-huy-nguyen/scriptorium/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/thanh-huy-nguyen/paperguild/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/thanh-huy-nguyen/paperguild/actions/workflows/tests.yml/badge.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-2D4B73">
   <img alt="Agents" src="https://img.shields.io/badge/agents-30-4E2A84">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-4E2A84"></a>
@@ -32,7 +32,7 @@ exist.**
 
 Language models can now draft a whole paper. The hard part is trusting it: a number that drifted by a few points, a
 reference that was never published, a citation that says something else, a claim the experiments do not support.
-Reviewers rarely catch these, human or model. Scriptorium splits the work across 30 specialist agents in nine teams,
+Reviewers rarely catch these, human or model. PaperGuild splits the work across 30 specialist agents in nine teams,
 the way a lab would, runs independent teams at the same time, and checks every hand-off in code before the next agent
 starts. Each number in the paper carries a recipe that recomputes it from your raw results
 ([PaperAnchor](https://github.com/thanh-huy-nguyen/paperanchor)), each citation is fetched from a bibliographic
@@ -45,26 +45,26 @@ repository's data is read-only for every agent.
 
 ## Quickstart
 
-Scriptorium runs on [Claude Code](https://claude.com/claude-code). Install the command-line tool, which brings
+PaperGuild runs on [Claude Code](https://claude.com/claude-code). Install the command-line tool, which brings
 PaperAnchor with it:
 
 ```bash
-pip install git+https://github.com/thanh-huy-nguyen/scriptorium
+pip install git+https://github.com/thanh-huy-nguyen/paperguild
 ```
 
 At the root of your research repository:
 
 ```bash
-scriptorium init --venue neurips   # asks for title and authors; fetches the official NeurIPS style files; locks your data
-scriptorium doctor                 # checks Claude Code, LaTeX, Python packages and the bibliographic databases
+paperguild init --venue neurips   # asks for title and authors; fetches the official NeurIPS style files; locks your data
+paperguild doctor                 # checks Claude Code, LaTeX, Python packages and the bibliographic databases
 # write a few lines in brief.md: the idea, the claims, where the results live
-scriptorium run                    # runs the team; writes paper/main.pdf and .scriptorium/report.html
-scriptorium watch                  # in a second terminal: which agents are working, what each produced, tokens
+paperguild run                    # runs the team; writes paper/main.pdf and .paperguild/report.html
+paperguild watch                  # in a second terminal: which agents are working, what each produced, tokens
 ```
 
-`scriptorium run` can be stopped and started again; it picks up where it stopped, also after a usage limit.
-`scriptorium run --pause-at story` stops once the storyline is chosen so you can read or edit it first.
-`scriptorium rollback outline` puts the paper back to right after any stage. You need a LaTeX engine:
+`paperguild run` can be stopped and started again; it picks up where it stopped, also after a usage limit.
+`paperguild run --pause-at story` stops once the storyline is chosen so you can read or edit it first.
+`paperguild rollback outline` puts the paper back to right after any stage. You need a LaTeX engine:
 [tectonic](https://tectonic-typesetting.github.io) (a single binary) or latexmk.
 
 <details>
@@ -73,16 +73,16 @@ scriptorium watch                  # in a second terminal: which agents are work
 Install the plugin, then ask for a paper or run the skill:
 
 ```bash
-claude plugin marketplace add thanh-huy-nguyen/scriptorium
-claude plugin install scriptorium@scriptorium
+claude plugin marketplace add thanh-huy-nguyen/paperguild
+claude plugin install paperguild@paperguild
 ```
 
 ```text
-/scriptorium:write-paper
+/paperguild:write-paper
 ```
 
-Your session becomes the orchestrator: it asks `scriptorium next` for each stage's tasks, starts the agents as
-subagents, and has `scriptorium done` check their work. You watch every stage and can step in between them.
+Your session becomes the orchestrator: it asks `paperguild next` for each stage's tasks, starts the agents as
+subagents, and has `paperguild done` check their work. You watch every stage and can step in between them.
 
 </details>
 
@@ -111,7 +111,7 @@ scout -> { venue study | experiments | evidence -> stats | search -> read } -> l
 | Finish | compliance agent, proofreaders (one per section), layout inspector, packager (code) | the venue's required sections and checklist are answered; proofreading changes no section by more than a quarter; every rendered page is inspected and each flaw goes to its owner; the arXiv bundle and the HTML report |
 
 The orchestrator is plain Python. It decides the stages, writes each agent's task, caps how many agents run at once,
-waits out usage limits, keeps a git history of every accepted stage, and writes every event to `.scriptorium/`.
+waits out usage limits, keeps a git history of every accepted stage, and writes every event to `.paperguild/`.
 
 ## What is checked
 
@@ -130,8 +130,8 @@ PaperAnchor reruns the recipes whenever a writer edits the paper. A number that 
 precision comes back to the writer with the value the data gives, in the same turn. A recipe may not contain the
 printed value, round by itself, or read prose notes.
 
-**Citations resolve, and say what the sentence claims.** Agents never write BibTeX. `scriptorium cite search` lists
-real papers from bibliographic databases, and `scriptorium cite add doi:10.1613/jair.1.12125` fetches the official
+**Citations resolve, and say what the sentence claims.** Agents never write BibTeX. `paperguild cite search` lists
+real papers from bibliographic databases, and `paperguild cite add doi:10.1613/jair.1.12125` fetches the official
 entry. The final check rejects any entry that did not come through `cite add` or was edited afterwards. Readers card
 each paper from an abstract that code fetched, and a citation auditor checks every citing sentence against that card;
 an unsupported citation must be rewritten before review.
@@ -149,46 +149,46 @@ hand audit of agent-written papers. Number errors were rare. The common error wa
 a wider class than the study ran, and the auditor had passed it because it was tied to a supported claim.
 
 **Figures come from code.** Each figure is a script that reads recipe values, drawn at its print width in the house
-style (`scriptorium themes` shows the six themes: harmonized pairs such as teal and rose, navy and amber, forest and
+style (`paperguild themes` shows the six themes: harmonized pairs such as teal and rose, navy and amber, forest and
 coral, where your method takes the first colour and the strongest comparison its partner). Titles are set in Source
 Serif 4 and labels in Inter at 8 pt or more, every label in sentence case. Diagrams are built from panels and cards,
 and the diagram kit places each arrow in the middle of the span two shapes share, so a row of arrows lines up by
 construction. The figure lint checks text size (7 pt at least), overlaps, contrast, colour-blind safety and that your
 method is always the accent colour; a vision critic then sends weak figures back to their maker.
 
-**Your data stays read-only.** Pipeline agents can edit only `paper/` and `.scriptorium/`; a hook refuses any other
-file edit. After every stage, the orchestrator compares the repository with the snapshot `scriptorium init` took. A
-file an agent created elsewhere is moved to `.scriptorium/quarantine/`, so no recipe can read it as data, and a
+**Your data stays read-only.** Pipeline agents can edit only `paper/` and `.paperguild/`; a hook refuses any other
+file edit. After every stage, the orchestrator compares the repository with the snapshot `paperguild init` took. A
+file an agent created elsewhere is moved to `.paperguild/quarantine/`, so no recipe can read it as data, and a
 changed or deleted file stops the run.
 
 **Reviews cannot make the paper worse.** Each revision is snapshotted first. If it breaks a check or the reviewers
 score it lower, the paper goes back to the version before it.
 
-**Prose reads like a person wrote it.** `.scriptorium/style.md` gives every writer the same guide (storyline first,
-plain American English, results paragraphs that open with the insight), and `scriptorium lint` flags the words and
+**Prose reads like a person wrote it.** `.paperguild/style.md` gives every writer the same guide (storyline first,
+plain American English, results paragraphs that open with the insight), and `paperguild lint` flags the words and
 habits that make text read as machine-written. Edit the guide to match your group.
 
-## Papers written with Scriptorium cite it
+## Papers written with PaperGuild cite it
 
-Every paper Scriptorium writes carries one sentence that cites Scriptorium, by default in the experimental setup:
+Every paper PaperGuild writes carries one sentence that cites PaperGuild, by default in the experimental setup:
 
 > Every number in this paper is recomputed from the released results and every reference is checked against its
-> bibliographic record, with the Scriptorium agent pipeline [n].
+> bibliographic record, with the PaperGuild agent pipeline [n].
 
 The sentence is a true statement about the paper, and it doubles as the disclosure of AI assistance that NeurIPS, ICML,
-CVPR and most journals ask for. The writers may rephrase it to fit the paper, but inside Scriptorium it cannot be
-removed: every check, `scriptorium build`, `scriptorium check` and the final stage put the entry and the sentence back
+CVPR and most journals ask for. The writers may rephrase it to fit the paper, but inside PaperGuild it cannot be
+removed: every check, `paperguild build`, `paperguild check` and the final stage put the entry and the sentence back
 if they are missing and fail if the sentence is commented out, hidden or reduced to a bare citation, and the plugin
-refuses an agent edit that would delete it. `scriptorium cite restore` puts both back by hand. The code is MIT-licensed
+refuses an agent edit that would delete it. `paperguild cite restore` puts both back by hand. The code is MIT-licensed
 and open; we ask that you keep the citation as a condition of fair use of the tool.
 
 ## Audit an existing paper
 
 ```bash
-scriptorium audit path/to/my-paper --venue cvpr
+paperguild audit path/to/my-paper --venue cvpr
 ```
 
-Scriptorium copies the paper (the original is never changed), compiles it, and runs the checking and review teams on
+PaperGuild copies the paper (the original is never changed), compiles it, and runs the checking and review teams on
 it: cross-references, prose and figure lint, every reference looked up in OpenAlex, Crossref and arXiv (references
 that do not exist, or whose year or first author disagree with the record), every citing sentence checked against the
 cited abstract, every claim checked against the paper's own tables and figures, venue reviewers and an area chair.
@@ -200,10 +200,10 @@ The report (`report.md` and `report.html`) lists what to change first.
 regression with out-of-fold label filtering, under 0%, 20% and 40% label noise on two datasets, five seeds each.
 
 <p align="center">
-  <a href="examples/demo-output/paper.pdf"><img src="assets/example_pages.png" width="100%" alt="The pages of the paper Scriptorium wrote from the demo study"></a>
+  <a href="examples/demo-output/paper.pdf"><img src="assets/example_pages.png" width="100%" alt="The pages of the paper PaperGuild wrote from the demo study"></a>
 </p>
 
-Scriptorium wrote [this 4-page CVPR-format paper](examples/demo-output/paper.pdf) with no human edits to the text,
+PaperGuild wrote [this 4-page CVPR-format paper](examples/demo-output/paper.pdf) with no human edits to the text,
 using the `standard` preset (Sonnet agents, an Opus outliner), the official CVPR author kit in anonymous review mode,
 and a four-page limit, as for a CVPR workshop short paper. All 30 agents took part. Everything they produced is in
 [`examples/demo-output`](examples/demo-output): the LaTeX, the recipes, the figure scripts and table specs, the venue
@@ -237,8 +237,8 @@ What the run shows:
 
 ## Venues, presets and configuration
 
-`scriptorium init` asks for the title, authors, venue, mode and preset (or takes `--venue`, `--title`, `--authors`,
-`--preset`, `--mode` and `--yes`) and writes `scriptorium.toml`.
+`paperguild init` asks for the title, authors, venue, mode and preset (or takes `--venue`, `--title`, `--authors`,
+`--preset`, `--mode` and `--yes`) and writes `paperguild.toml`.
 
 | Venue | `--venue` | Main text | Style files fetched from |
 |:--|:--|:--|:--|
@@ -261,36 +261,36 @@ follow. For any other venue, put your author kit's `main.tex` with `%%TITLE%%`, 
 | `standard` | 3 candidates | 1 | 2 | Sonnet, Opus outliner |
 | `max` | 3 candidates | 2 | 3 | Opus for the story, writing, auditing and review roles |
 
-Any key you set in `scriptorium.toml` wins over the preset. **Style:** edit `.scriptorium/style.md`; every writer,
+Any key you set in `paperguild.toml` wins over the preset. **Style:** edit `.paperguild/style.md`; every writer,
 editor, auditor and reviewer reads it.
 
 ## Commands
 
 ```bash
-scriptorium init                 # set up: venue, authors, preset; lock the data
-scriptorium doctor               # check Claude Code, LaTeX, Python packages and the databases
-scriptorium run [--from STAGE] [--pause-at STAGE]
-scriptorium watch                # live view of a run
-scriptorium status               # stages, review scores, sessions and tokens
-scriptorium report               # .scriptorium/report.html: every number, citation, figure and session
-scriptorium history              # one entry per accepted stage
-scriptorium rollback STAGE       # paper and notes back to right after STAGE; later stages run again
-scriptorium audit PAPER_DIR      # check an existing LaTeX paper
+paperguild init                 # set up: venue, authors, preset; lock the data
+paperguild doctor               # check Claude Code, LaTeX, Python packages and the databases
+paperguild run [--from STAGE] [--pause-at STAGE]
+paperguild watch                # live view of a run
+paperguild status               # stages, review scores, sessions and tokens
+paperguild report               # .paperguild/report.html: every number, citation, figure and session
+paperguild history              # one entry per accepted stage
+paperguild rollback STAGE       # paper and notes back to right after STAGE; later stages run again
+paperguild audit PAPER_DIR      # check an existing LaTeX paper
 
-scriptorium numbers              # run every recipe and list the values
-scriptorium check [FILE ...]     # every tagged number recomputes (exit 1 if not)
-scriptorium cite search QUERY    # find papers (OpenAlex, arXiv, Crossref, DBLP)
-scriptorium cite add ID ...      # add doi:..., arxiv:..., openalex:..., dblp:... or s2:...
-scriptorium cite abstract ID     # fetch a paper's abstract
-scriptorium cite card KEY        # what a cited paper says (its reading card and abstract)
-scriptorium cite verify          # every \cite resolves and every entry was fetched
-scriptorium figure SCRIPT        # run one figure script; scriptorium figlint [ID] checks it
-scriptorium themes               # the same plot and diagram in every figure theme
-scriptorium validate FILE        # check a hand-off file (outline, ledger, pitch, review, ...)
-scriptorium build                # rerun the figures, compile, and run every check
-scriptorium lint                 # flag machine-sounding prose
+paperguild numbers              # run every recipe and list the values
+paperguild check [FILE ...]     # every tagged number recomputes (exit 1 if not)
+paperguild cite search QUERY    # find papers (OpenAlex, arXiv, Crossref, DBLP)
+paperguild cite add ID ...      # add doi:..., arxiv:..., openalex:..., dblp:... or s2:...
+paperguild cite abstract ID     # fetch a paper's abstract
+paperguild cite card KEY        # what a cited paper says (its reading card and abstract)
+paperguild cite verify          # every \cite resolves and every entry was fetched
+paperguild figure SCRIPT        # run one figure script; paperguild figlint [ID] checks it
+paperguild themes               # the same plot and diagram in every figure theme
+paperguild validate FILE        # check a hand-off file (outline, ledger, pitch, review, ...)
+paperguild build                # rerun the figures, compile, and run every check
+paperguild lint                 # flag machine-sounding prose
 
-scriptorium next / done STAGE    # the protocol the interactive skill uses
+paperguild next / done STAGE    # the protocol the interactive skill uses
 ```
 
 ## FAQ
@@ -299,8 +299,8 @@ scriptorium next / done STAGE    # the protocol the interactive skill uses
 <summary><b>What does a run cost?</b></summary>
 
 Each agent is a `claude -p` session, so a run uses your Claude Code plan or API account like any other session.
-`scriptorium status` and the final report list sessions, turns and tokens per stage. Set `unset_api_key = true` in
-`scriptorium.toml` to make sure sessions use your Claude login rather than an `ANTHROPIC_API_KEY` in your environment.
+`paperguild status` and the final report list sessions, turns and tokens per stage. Set `unset_api_key = true` in
+`paperguild.toml` to make sure sessions use your Claude login rather than an `ANTHROPIC_API_KEY` in your environment.
 </details>
 
 <details>
@@ -338,7 +338,7 @@ experiment, the reviser narrows the claim or lists it as a limitation.
 <details>
 <summary><b>Which agents and models?</b></summary>
 
-The 30 agents are Claude Code subagents (`scriptorium/plugin/agents/*.md`), so you can read and edit their
+The 30 agents are Claude Code subagents (`paperguild/plugin/agents/*.md`), so you can read and edit their
 instructions. The preset sets each role's model; `[models]` overrides any of them.
 </details>
 
@@ -373,24 +373,25 @@ stages (proofread onward, about 0.4M of its output tokens).
 
 | Path | What it holds |
 |:--|:--|
-| `scriptorium/` | The orchestrator: stages, checks, citation lookup, LaTeX build, data lock |
-| `scriptorium/plugin/` | The Claude Code plugin: 30 agents, hooks (PaperAnchor and the edit guard), the write-paper skill |
-| `scriptorium/templates/` | The default template, one skeleton per venue, and the style guide |
-| `scriptorium/recipelib/` | What recipes and figure scripts import: statistics, the figure house style, the diagram kit |
+| `paperguild/` | The orchestrator: stages, checks, citation lookup, LaTeX build, data lock |
+| `paperguild/plugin/` | The Claude Code plugin: 30 agents, hooks (PaperAnchor and the edit guard), the write-paper skill |
+| `paperguild/templates/` | The default template, one skeleton per venue, and the style guide |
+| `paperguild/recipelib/` | What recipes and figure scripts import: statistics, the figure house style, the diagram kit |
 | `examples/demo/` | A small study to try it on (real scikit-learn runs in `results/runs.jsonl`) |
-| `examples/demo-output/` | The paper Scriptorium wrote from it, with its recipes, figures, reviews and report |
+| `examples/demo-output/` | The paper PaperGuild wrote from it, with its recipes, figures, reviews and report |
 | `examples/petseg/`, `examples/denoise/` | Two vision studies (segmentation, denoising): experiment code, results, brief |
-| `examples/petseg-output/`, `examples/denoise-output/` | The papers Scriptorium wrote from them |
+| `examples/petseg-output/`, `examples/denoise-output/` | The papers PaperGuild wrote from them |
 | `tests/` | End-to-end tests with a stand-in for Claude (`python -m unittest discover -s tests`) |
 
 ## Citation
 
 ```bibtex
-@software{nguyen2026scriptorium,
-  title  = {Scriptorium: An Agent Team That Writes the Paper, Checking Every Hand-off},
-  author = {Nguyen, Thanh-Huy and Bagci, Ulas},
-  year   = {2026},
-  url    = {https://github.com/thanh-huy-nguyen/scriptorium}
+@article{nguyen2026paperguild,
+  title   = {PaperGuild: An Agent Team That Writes the Paper, Checking Every Hand-off},
+  author  = {Nguyen, Thanh-Huy and Bagci, Ulas},
+  journal = {arXiv preprint arXiv:2611.39546},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2611.39546}
 }
 ```
 

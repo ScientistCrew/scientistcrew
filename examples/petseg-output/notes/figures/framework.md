@@ -1,7 +1,7 @@
 # Figure `framework`
 
 Files: `paper/figures/framework.py`, `.pdf`, `.png`, `.layout.json`. One column (3.25 x 2.30 in).
-`scriptorium figlint framework`: ok.
+`paperguild figlint framework`: ok.
 
 `paper/03_method.tex` includes the figure at `\linewidth` with the caption below; keep that caption.
 

@@ -102,4 +102,4 @@ paper's fetched abstract. Entries marked **(title only)** have no abstract: clai
 - No entry was found for the `segmentation_models_pytorch` library (builds the U-Net and FPN baselines) or for Holm's correction. Name them without a citation; do not cite another paper in their place.
 - Only `cheng2021boundary` supports "region (mask) IoU is insensitive to boundary errors on large objects". `csurka2013what` and `perazzi2016benchmark` support contour-aware evaluation.
 - Several entries are arXiv records (`oquab2023dinov2`, `dosovitskiy2020image`, `xie2021segformer`, `chen2022vision`, `fu2024featup`, `baranchuk2021labelefficient`, `loshchilov2017decoupled`, `loshchilov2016sgdr`, `paszke2019pytorch`, `simeoni2025dinov3`) because DBLP could not be reached.
-- `refs.bib` also holds `scriptorium2026`, which was there before this pass; it is not a related-work source.
+- `refs.bib` also holds `paperguild2026`, which was there before this pass; it is not a related-work source.

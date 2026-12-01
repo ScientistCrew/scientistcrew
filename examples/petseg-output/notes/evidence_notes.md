@@ -1,6 +1,6 @@
 # Evidence notes
 
-Source: `paper/sources.py` (values in `.scriptorium/numbers.md`). IoU = foreground IoU, BIoU = 13 px boundary IoU,
+Source: `paper/sources.py` (values in `.paperguild/numbers.md`). IoU = foreground IoU, BIoU = 13 px boundary IoU,
 thin = 5 px. Values in %, gaps in points, 3-seed means unless stated. Rounded here for reading only. No significance
 test has been run; that is the statistician's job.
 

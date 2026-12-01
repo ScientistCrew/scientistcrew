@@ -1,11 +1,11 @@
 {
-  "name": "scriptorium",
+  "name": "paperguild",
   "owner": {"name": "Thanh-Huy Nguyen"},
-  "metadata": {"description": "Scriptorium: a team of agents that writes a research paper from your repository, with every number and citation checked."},
+  "metadata": {"description": "PaperGuild: a team of agents that writes a research paper from your repository, with every number and citation checked."},
   "plugins": [
     {
-      "name": "scriptorium",
-      "source": "./scriptorium/plugin",
+      "name": "paperguild",
+      "source": "./paperguild/plugin",
       "description": "A team of agents that writes a research paper from your repository. Every number recomputes from the data (PaperAnchor) and every citation is fetched from DBLP, arXiv or Crossref.",
       "version": "1.0.0",
       "license": "MIT",

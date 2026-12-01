@@ -8,9 +8,9 @@ warnings are scope words such as "every", each checked against the seed means).
 
 ## Before submission, the authors should check
 
-- The Scriptorium sentence and its reference stay, as the task and the area chair require. The reference names people
+- The PaperGuild sentence and its reference stay, as the task and the area chair require. The reference names people
   in an anonymous submission and its title mentions AI agents, which conflicts with the project writing rule.
-- The grouped column headers in Tables 1 and 2 were edited in the rendered `.tex` files, because `scriptorium table`
+- The grouped column headers in Tables 1 and 2 were edited in the rendered `.tex` files, because `paperguild table`
   has no column groups. Rendering the tables again removes the grouping; the JSON headers stay readable without it.
 - `paper/figures/paired_gain.py` now draws nothing and could not be deleted here. It and its old PDF, PNG and layout
   file are unused and can be removed.
@@ -73,7 +73,7 @@ warnings are scope words such as "every", each checked against the seed means).
    was verified. The two book-chapter records print without a book title, as fetched.
 7. Bibliography records: not changed. DBLP returned no data, Semantic Scholar and OpenAlex were rate-limited during
    the searches, Crossref returned no published record, and the one OpenAlex fetch that succeeded gave the same
-   preprint. Protecting "Python" by hand fails `scriptorium cite verify`, so the edit was reverted. The missing accent
+   preprint. Protecting "Python" by hand fails `paperguild cite verify`, so the edit was reverted. The missing accent
    in Frenay is also as fetched.
 8. Fig. 1(a): done. Both pills read "Needs no ..." and the correctly labeled sample that is later dropped is marked.
 9. Nadeau and Bengio test: not added. No verified record was at hand, and a second criterion would not fit the page
@@ -81,7 +81,7 @@ warnings are scope words such as "every", each checked against the seed means).
 
 ## Points the area chair dismissed (left as they are)
 
-- Removing the Scriptorium sentence and reference: kept (see above).
+- Removing the PaperGuild sentence and reference: kept (see above).
 - Printing the bootstrap intervals: not printed, since some disagree with the stated criterion.
 - Equivalence with a confident learning variant: not claimed; the abstract does not support it.
 - Adding Chen et al. and Natarajan et al.: not in the verified list.

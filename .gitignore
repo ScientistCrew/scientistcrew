@@ -3,7 +3,7 @@ __pycache__/
 build/
 dist/
 .venv/
-examples/*/.scriptorium/
+examples/*/.paperguild/
 examples/*/paper/*.aux
 examples/*/paper/*.log
 examples/*/paper/*.out

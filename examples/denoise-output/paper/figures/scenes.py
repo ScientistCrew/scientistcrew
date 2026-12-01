@@ -3,7 +3,7 @@
 import math
 
 import matplotlib.pyplot as plt
-import scriptorium_fig as sf
+import paperguild_fig as sf
 
 sf.use()
 fig, ax = sf.figure("column", aspect=0.56)

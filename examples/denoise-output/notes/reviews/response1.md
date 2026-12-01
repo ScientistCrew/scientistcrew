@@ -34,7 +34,7 @@ Two limits shaped several answers. The number caps of style.md (two in the abstr
 
 ## Points not changed
 
-- **Scriptorium sentence.** Kept, as the area chair directed; anonymity is for the authors to decide.
+- **PaperGuild sentence.** Kept, as the area chair directed; anonymity is for the authors to decide.
 - **Missing venue fields.** refs.bib is not hand-edited.
 - **Cost of a K-shot arm.** Already explained by the Table 1 caption.
 - **Rounding-effect estimate, recalled Noise2Void figure, expectations at other noise levels.** Not stated: no recipe, verified source or run supports them.
@@ -58,5 +58,5 @@ Two limits shaped several answers. The number caps of style.md (two in the abstr
 ## Files changed outside the text
 
 - `paper/sources.py`: new recipes for the 400-scene same-scene test, the 100-scene seed sign, the 400 versus 6,400 gap, the per-image count, the largest budget range, the blind-spot equivalence test and the sqrt(K) factors.
-- `.scriptorium/`: table specs, `outline.json` and `figures/plan.json` (scene figure replaced by a table), and two new ledger claims.
-- Unused leftovers that can be deleted: `.scriptorium/tables/probe.json` and `paper/table_probe.tex` (a scratch table I created while testing the table tool; not included in the paper), and the old `paper/figures/scenes.*`.
+- `.paperguild/`: table specs, `outline.json` and `figures/plan.json` (scene figure replaced by a table), and two new ledger claims.
+- Unused leftovers that can be deleted: `.paperguild/tables/probe.json` and `paper/table_probe.tex` (a scratch table I created while testing the table tool; not included in the paper), and the old `paper/figures/scenes.*`.

@@ -6,7 +6,7 @@ generated paper can be checked against it.
 
 | Folder | What it holds |
 |---|---|
-| `check/` | The checker. It imports nothing from Scriptorium or PaperAnchor (a test enforces this) and strips Scriptorium's number tags, so every system is scored the same way. |
+| `check/` | The checker. It imports nothing from PaperGuild or PaperAnchor (a test enforces this) and strips PaperGuild's number tags, so every system is scored the same way. |
 | `pwb_task.py` | Turns PaperWritingBench papers into notes-mode tasks (sparse idea, experimental log, figures; the key is every number in the log). |
 | `LABELING.md` | How the two raters label numbers, citing sentences and claims. |
 | `../baselines/` | The single-agent baselines and their prompts. |

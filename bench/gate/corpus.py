@@ -21,7 +21,7 @@ import urllib.request
 from pathlib import Path
 
 TECTONIC = shutil.which("tectonic") or "/home/blam5/.miniconda3/envs/cv-hw1/bin/tectonic"
-UA = {"User-Agent": "scriptorium-bench/0.1 (research use)"}
+UA = {"User-Agent": "paperguild-bench/0.1 (research use)"}
 
 
 def fetch(url: str, tries: int = 5) -> bytes:

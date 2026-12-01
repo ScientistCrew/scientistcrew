@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use Scriptorium, please cite it as below."
-title: "Scriptorium: An Agent Team That Writes the Paper, Checking Every Hand-off"
+message: "If you use PaperGuild, please cite it as below."
+title: "PaperGuild: An Agent Team That Writes the Paper, Checking Every Hand-off"
 authors:
   - family-names: Nguyen
     given-names: Thanh-Huy
@@ -11,4 +11,15 @@ authors:
 version: 1.0.0
 date-released: 2026-11-24
 license: MIT
-repository-code: "https://github.com/thanh-huy-nguyen/scriptorium"
+repository-code: "https://github.com/thanh-huy-nguyen/paperguild"
+preferred-citation:
+  type: article
+  title: "PaperGuild: An Agent Team That Writes the Paper, Checking Every Hand-off"
+  authors:
+    - family-names: Nguyen
+      given-names: Thanh-Huy
+    - family-names: Bagci
+      given-names: Ulas
+  year: 2026
+  journal: "arXiv preprint arXiv:2611.39546"
+  url: "https://arxiv.org/abs/2611.39546"

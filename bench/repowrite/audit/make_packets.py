@@ -315,7 +315,7 @@ def main(argv=None) -> int:
     cfg = json.loads(a.assignment.read_text())
     tasks = (base / cfg.get("tasks", "tasks")).resolve()
     rng, used = random.Random(cfg.get("seed", 0)), set()
-    blind = re.compile("|".join(cfg.get("blind_terms", ["Scriptorium"])), re.I)
+    blind = re.compile("|".join(cfg.get("blind_terms", ["PaperGuild"])), re.I)
     for p in cfg["papers"]:
         p["code"] = p.get("code") or code(rng, used)
     shutil.rmtree(base / "packets", ignore_errors=True)

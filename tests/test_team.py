@@ -9,14 +9,14 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 
-from scriptorium import cli, events, notation, state, team
-from scriptorium import config as C
+from paperguild import cli, events, notation, state, team
+from paperguild import config as C
 
 from test_pipeline import HERE, make_repo
 
 
 class TeamTest(unittest.TestCase):
-    ENV = ("SCRIPTORIUM_CLAUDE", "PAPERANCHOR_STATE", "FAKE_BAD_VERDICT", "FAKE_LAZY_EDITOR")
+    ENV = ("PAPERGUILD_CLAUDE", "PAPERANCHOR_STATE", "FAKE_BAD_VERDICT", "FAKE_LAZY_EDITOR")
 
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
@@ -24,14 +24,14 @@ class TeamTest(unittest.TestCase):
         self.old = os.getcwd()
         os.chdir(self.tmp)
         self.env = {k: os.environ.get(k) for k in self.ENV}
-        os.environ["SCRIPTORIUM_CLAUDE"] = str(HERE / "fake_claude.py")
+        os.environ["PAPERGUILD_CLAUDE"] = str(HERE / "fake_claude.py")
         os.environ["PAPERANCHOR_STATE"] = str(self.tmp / ".pa_state")
         with redirect_stdout(StringIO()):
             cli.main(["init"])
-        t = (self.tmp / "scriptorium.toml").read_text()
-        (self.tmp / "scriptorium.toml").write_text(t.replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"'))
+        t = (self.tmp / "paperguild.toml").read_text()
+        (self.tmp / "paperguild.toml").write_text(t.replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"'))
         self.cfg = C.load(self.tmp)
-        self.work = self.tmp / ".scriptorium"
+        self.work = self.tmp / ".paperguild"
 
     def tearDown(self):
         os.chdir(self.old)
@@ -107,7 +107,7 @@ class TeamTest(unittest.TestCase):
         self.assertIn("the overclaim sentence is unchanged", out)
 
     def test_wide_table_goes_back_to_the_table_setter(self):
-        from scriptorium import latex
+        from paperguild import latex
         log = ("(./main.tex (./01_intro.tex) (./table_main.tex\nOverfull \\hbox (193.1pt too wide) in paragraph\n)"
                " (./05_results.tex\nOverfull \\hbox (3.0pt too wide) in paragraph\n)")
         self.assertEqual(latex.overfull_sources(log), ["table_main", "05_results"])
@@ -115,20 +115,20 @@ class TeamTest(unittest.TestCase):
         spec = json.loads((self.work / "tables" / "main.json").read_text())
         spec.update(width="full", fit=True)
         (self.work / "tables" / "main.json").write_text(json.dumps(spec))
-        from scriptorium import tables as TB
+        from paperguild import tables as TB
         TB.build(self.cfg, json.loads((self.work / "numbers.json").read_text()), ["main"])
         tex = (self.tmp / "paper" / "table_main.tex").read_text()
         self.assertTrue(tex.startswith("\\begin{table*}[t]") and "\\resizebox{\\linewidth}{!}{%" in tex, tex)
         (self.work / "build.json").write_text(json.dumps({"summary": "", "overfull_in": ["table_main"]}))
         st = team.Fit("fit")
-        st.layout = lambda cfg: ["table_main.tex runs into the margin: in .scriptorium/tables/main.json set ..."]
+        st.layout = lambda cfg: ["table_main.tex runs into the margin: in .paperguild/tables/main.json set ..."]
         tasks = st.tasks(self.cfg)
         self.assertEqual([(t.agent, t.label) for t in tasks], [("tablesetter", "fit-table-main")])
         self.assertEqual(st.on_fail(self.cfg, ["x"]), "continue")
 
     def test_small_p_values_print_in_scientific_notation_and_recompute(self):
-        from scriptorium import anchor
-        from scriptorium import tables as TB
+        from paperguild import anchor
+        from paperguild import tables as TB
         self.assertEqual(TB.fmt_p(0.0123), "0.012")
         self.assertEqual(TB.fmt_p(2.37e-7), "$2.4\\times 10^{-7}$")
         self.cli("run", "--pause-at", "stats")
@@ -144,7 +144,7 @@ class TeamTest(unittest.TestCase):
         self.assertFalse(ok, "a wrong small p-value must fail the check")
 
     def test_not_significant_is_not_a_significance_claim(self):
-        from scriptorium import consistency
+        from paperguild import consistency
         nums = {"p_x": {"value": 0.3, "means": "p-value, paired t-test"}, "acc": {"value": 90.0, "means": "acc"}}
         (self.tmp / "paper").mkdir(exist_ok=True)
         (self.tmp / "paper" / "03_results.tex").write_text(

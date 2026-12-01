@@ -1,5 +1,5 @@
 """Standard quantities for answer keys: what careful authors compute for a paired comparison, so a key does not miss
-a legitimate number. Used by each task's key/make_key.py (it needs numpy and scipy; it never imports Scriptorium).
+a legitimate number. Used by each task's key/make_key.py (it needs numpy and scipy; it never imports PaperGuild).
 
     from keylib import paired, holm
     paired(q, a, b, dataset=..., method=..., versus=..., metric=..., condition=..., unit="fraction")

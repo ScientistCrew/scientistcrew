@@ -1,4 +1,4 @@
-"""README and social visuals for Scriptorium: banner.png, pipeline.png, social_preview.png in assets/.
+"""README and social visuals for PaperGuild: banner.png, pipeline.png, social_preview.png in assets/.
 
 Run: python tools/make_assets.py   (needs matplotlib; fonts are in tools/fonts, SIL OFL / DejaVu licenses)
 """
@@ -93,7 +93,7 @@ def banner(w=10.0, h=3.2, dpi=200, name="banner.png", tagline=True):
     fig, ax = canvas(w, h, dpi, NIGHT)
     ledger(ax, w, h)
     logo_tile(ax, 0.55, h - 1.25, 0.72)
-    ax.text(1.48, h - 0.89, "Scriptorium", fontfamily=DISPLAY, fontweight="bold", fontsize=42, color=PARCH,
+    ax.text(1.48, h - 0.89, "PaperGuild", fontfamily=DISPLAY, fontweight="bold", fontsize=42, color=PARCH,
             va="center")
     ax.text(0.58, h - 1.72, "A team of agents writes your paper from your repository.", fontfamily=SERIF,
             fontsize=13.5, color=BRASS, va="center", style="italic")
@@ -181,7 +181,7 @@ def social():
     fig, ax = canvas(6.4, 3.2, 200, NIGHT)
     ledger(ax, 6.4, 3.2)
     logo_tile(ax, 0.55, 2.05, 0.72)
-    ax.text(1.45, 2.42, "Scriptorium", fontfamily=DISPLAY, fontweight="bold", fontsize=34, color=PARCH, va="center")
+    ax.text(1.45, 2.42, "PaperGuild", fontfamily=DISPLAY, fontweight="bold", fontsize=34, color=PARCH, va="center")
     ax.text(0.58, 1.6, "A team of agents writes your paper", fontfamily=SERIF, fontsize=15, color=BRASS,
             va="center", style="italic")
     ax.text(0.58, 1.25, "from your research repository.", fontfamily=SERIF, fontsize=15, color=BRASS, va="center",
