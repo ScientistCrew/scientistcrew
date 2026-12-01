@@ -55,4 +55,4 @@ Recipe keys: means `psnr_{n2n,n2s}_s25_n{100,400,1600,6400}`, `psnr_{n2n,n2s}_b{
 | 1,700 shots (caption) | `budget_low` | 1700 |
 | PSNR axis, about 27.7 to 30.9 dB (this note) | axis setting in the script, not a result | 27.72, 30.90 |
 
-Claims used: `second_shot_beats_more_scenes`, `multi_shot_means_within_tie_band`, `multi_shot_equivalent_at_1700` in `.paperguild/ledger.md`.
+Claims used: `second_shot_beats_more_scenes`, `multi_shot_means_within_tie_band`, `multi_shot_equivalent_at_1700` in `.scientistcrew/ledger.md`.

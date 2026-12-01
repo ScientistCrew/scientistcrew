@@ -75,7 +75,7 @@
       "suggestion": "Say this directly. It is more informative than reporting that paired tests cannot distinguish the difference from zero and then noting that this does not show equivalence."
     },
     {
-      "issue": "The experimental section includes a sentence about the PaperGuild agent pipeline. It says nothing about the experiments, and the cited software entry carries personal names and a repository link, which may conflict with anonymous review.",
+      "issue": "The experimental section includes a sentence about the ScientistCrew agent pipeline. It says nothing about the experiments, and the cited software entry carries personal names and a repository link, which may conflict with anonymous review.",
       "where": "Sec. 4, 'Checks and statistics', first sentence; reference [7]",
       "severity": "minor",
       "suggestion": "Delete the sentence and the reference from the review version and use the space for the significance level."

@@ -22,8 +22,8 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from paperguild import judges as J  # noqa: E402
-from paperguild.config import Config  # noqa: E402
+from scientistcrew import judges as J  # noqa: E402
+from scientistcrew.config import Config  # noqa: E402
 
 TASK_VERSIONS = ("You are given the text of two versions of the same research paper (extracted from the compiled "
                  "PDFs, figure captions included). Decide which version is the better paper as submitted.")

@@ -10,7 +10,7 @@ Keys: <quantity>_<method>_<dataset>_<noise>, with dataset `digits` or `breast` (
 import re
 import statistics
 
-from paperguild_stats import cohens_dz, diff_ci95_high, diff_ci95_low, paired_t_p
+from scientistcrew_stats import cohens_dz, diff_ci95_high, diff_ci95_low, paired_t_p
 
 RUNS = "results/runs.jsonl"
 CONFIG = "experiments/config.json"
@@ -567,7 +567,7 @@ def mlp_max_iter():
 # split; at one noise rate also the same noisy labels). Every difference is
 # "first minus second" in the order the description names them.
 # Keys: p_<comparison>_<dataset>_<noise>, with ci95lo_, ci95hi_ and dz_ on the
-# same stem where defined. .paperguild/stats.json lists each comparison.
+# same stem where defined. .scientistcrew/stats.json lists each comparison.
 # p-values come from a paired t-test. The intervals (diff_ci95_*) resample the
 # per-seed differences, so with 5 seeds they are narrower than a t interval and
 # can exclude zero when p >= 0.05. Verdicts follow the p-value.

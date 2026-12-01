@@ -1,6 +1,6 @@
 # Example: label-efficient pet segmentation (8-page CVPR paper)
 
-A small vision study to try PaperGuild on. `experiments/train.py` (PyTorch) trains six segmenters on 25, 100, 400 and
+A small vision study to try ScientistCrew on. `experiments/train.py` (PyTorch) trains six segmenters on 25, 100, 400 and
 3,680 labeled Oxford-IIIT Pet images, three seeds each: U-Nets (from scratch and ImageNet ResNet-34), an FPN with a
 MiT-B2 encoder, a frozen DINOv2 ViT-S/14 with a linear or convolutional head, and StemFuse, the same frozen backbone
 with a shallow full-resolution stem. Four ablations run at 100 labels. All 84 runs are already in
@@ -9,8 +9,8 @@ you do not need a GPU to write the paper.
 
 ```bash
 cd examples/petseg
-paperguild init      # keeps brief.md and paperguild.toml; locks the data
-paperguild run       # writes paper/main.pdf and .paperguild/report.md
+scientistcrew init      # keeps brief.md and scientistcrew.toml; locks the data
+scientistcrew run       # writes paper/main.pdf and .scientistcrew/report.md
 ```
 
 To rerun the experiments (about 8 GPU-hours): download Oxford-IIIT Pet, run `experiments/prepare.py`, set the paths

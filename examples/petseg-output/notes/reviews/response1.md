@@ -3,7 +3,7 @@
 Numbering used below: Table 1 scores, Table 2 differences from the FPN, Table 3 reversals, Table 4 StemFuse gain,
 Table 5 ablations. The former Table 1 (architecture) is gone.
 
-Status: the main text is 8 pages (the earlier attempt ran to 9). `paperguild build`, `check`, `lint`, `figlint` and
+Status: the main text is 8 pages (the earlier attempt ran to 9). `scientistcrew build`, `check`, `lint`, `figlint` and
 `cite verify` pass; `consistency` reports no errors (its warnings are scope words). The compiled PDF could not be
 rendered here to inspect it visually (no PDF renderer); figures were checked as PNGs.
 
@@ -93,5 +93,5 @@ rendered here to inspect it visually (no PDF renderer); figures were checked as 
 
 ## Notes
 
-- `paperguild ledger` rewrites ledger.md with the updated claims but also asks for `holds` and `limits` fields on
+- `scientistcrew ledger` rewrites ledger.md with the updated claims but also asks for `holds` and `limits` fields on
   many older entries; these were not added.

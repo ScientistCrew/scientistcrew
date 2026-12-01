@@ -93,7 +93,7 @@
       "suggestion": "Cut the repeated sentence, add one sentence saying how the parity and scene-count results relate to the sample-complexity finding (including the dip below the clean target at 100 scenes), and cite DnCNN and Noise2Noise directly for those two statements."
     },
     {
-      "issue": "Submission details distract: the page header reads 'CVPR 2026' for a 2027 workshop; the sentence about recomputing results and checking references with the PaperGuild pipeline does not help a reader follow the study and, with its named repository, could bear on anonymity; several references have no venue (Noise2Noise, Noise2Self, Laine et al., Adam, Klug and Heckel 2022).",
+      "issue": "Submission details distract: the page header reads 'CVPR 2026' for a 2027 workshop; the sentence about recomputing results and checking references with the ScientistCrew pipeline does not help a reader follow the study and, with its named repository, could bear on anonymity; several references have no venue (Noise2Noise, Noise2Self, Laine et al., Adam, Klug and Heckel 2022).",
       "where": "Page header; end of Sec. 3; References",
       "severity": "minor",
       "suggestion": "Set the conference year to 2027, move the tooling sentence to a camera-ready acknowledgment or footnote, and complete the venue fields."

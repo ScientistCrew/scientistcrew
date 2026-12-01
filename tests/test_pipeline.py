@@ -10,8 +10,8 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 
-from paperguild import cli, cite, lock, state
-from paperguild import config as C
+from scientistcrew import cli, cite, lock, state
+from scientistcrew import config as C
 
 HERE = Path(__file__).resolve().parent
 HOOK = C.PLUGIN_DIR / "scripts" / "hook.py"
@@ -31,15 +31,15 @@ class PipelineTest(unittest.TestCase):
         make_repo(self.tmp)
         self.old = os.getcwd()
         os.chdir(self.tmp)
-        self.env = {k: os.environ.get(k) for k in ("PAPERGUILD_CLAUDE", "FAKE_TAMPER", "FAKE_REVISE_WORSE",
+        self.env = {k: os.environ.get(k) for k in ("SCIENTISTCREW_CLAUDE", "FAKE_TAMPER", "FAKE_REVISE_WORSE",
                                                    "FAKE_BAD_NUMBER", "PAPERANCHOR_STATE")}
-        os.environ["PAPERGUILD_CLAUDE"] = str(HERE / "fake_claude.py")
+        os.environ["SCIENTISTCREW_CLAUDE"] = str(HERE / "fake_claude.py")
         os.environ["PAPERANCHOR_STATE"] = str(self.tmp / ".pa_state")
         with redirect_stdout(StringIO()):
             cli.main(["init"])
-        t = (self.tmp / "paperguild.toml").read_text()
+        t = (self.tmp / "scientistcrew.toml").read_text()
         t = t.replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"').replace("# review_rounds = 1", "review_rounds = 2")
-        (self.tmp / "paperguild.toml").write_text(t)
+        (self.tmp / "scientistcrew.toml").write_text(t)
 
     def tearDown(self):
         os.chdir(self.old)
@@ -71,7 +71,7 @@ class PipelineTest(unittest.TestCase):
         self.assertLess(main.index("01_intro"), main.index("03_results"))
         self.assertIn("We revised this.", (self.tmp / "paper" / "03_results.tex").read_text())
         self.assertEqual(s["accepted"], "review2")
-        self.assertIn("All checks pass", (self.tmp / ".paperguild" / "report.md").read_text())
+        self.assertIn("All checks pass", (self.tmp / ".scientistcrew" / "report.md").read_text())
         self.assertGreater(s["usage"]["draft"]["sessions"], 1)
 
     def test_worse_revision_is_rolled_back(self):
@@ -99,7 +99,7 @@ class PipelineTest(unittest.TestCase):
     def test_interactive_next_done(self):
         out = json.loads(self.run_cli("next"))
         self.assertEqual(out["stage"], "scout")
-        self.assertEqual(out["tasks"][0]["agent"], "paperguild:scout")
+        self.assertEqual(out["tasks"][0]["agent"], "scientistcrew:scout")
         res = json.loads(self.run_cli("done", "scout"))
         self.assertEqual(res["status"], "fix")          # nothing was written yet
         self.assertIn("inventory.md", res["errors"][0])
@@ -116,16 +116,16 @@ class LockTest(unittest.TestCase):
         r = lock.verify(d)
         self.assertEqual(r["created"], ["results/new.json"])
         self.assertFalse((d / "results" / "new.json").exists())
-        self.assertTrue((d / ".paperguild" / "quarantine" / "results" / "new.json").exists())
+        self.assertTrue((d / ".scientistcrew" / "quarantine" / "results" / "new.json").exists())
         shutil.rmtree(d)
 
 
 class GuardTest(unittest.TestCase):
     def guard(self, path: str, stage: bool = True) -> str:
-        env = dict(os.environ, PAPERGUILD_ROOT="/repo")
-        env.pop("PAPERGUILD_STAGE", None)
+        env = dict(os.environ, SCIENTISTCREW_ROOT="/repo")
+        env.pop("SCIENTISTCREW_STAGE", None)
         if stage:
-            env["PAPERGUILD_STAGE"] = "draft"
+            env["SCIENTISTCREW_STAGE"] = "draft"
         ev = {"tool_name": "Write", "tool_input": {"file_path": path}, "cwd": "/repo"}
         return subprocess.run([sys.executable, str(HOOK), "guard", "pre"], input=json.dumps(ev), text=True,
                               capture_output=True, env=env).stdout
@@ -134,7 +134,7 @@ class GuardTest(unittest.TestCase):
         self.assertIn("deny", self.guard("/repo/results/a.json"))
         self.assertIn("deny", self.guard("/repo/paper/../train.py"))
         self.assertEqual(self.guard("/repo/paper/01_intro.tex"), "")
-        self.assertEqual(self.guard(".paperguild/notes.md"), "")
+        self.assertEqual(self.guard(".scientistcrew/notes.md"), "")
         self.assertEqual(self.guard("/repo/results/a.json", stage=False), "")
 
 
@@ -152,10 +152,10 @@ class CiteTest(unittest.TestCase):
     def test_verify_flags_typed_and_edited_entries(self):
         d = Path(tempfile.mkdtemp())
         (d / "paper").mkdir()
-        (d / ".paperguild").mkdir()
+        (d / ".scientistcrew").mkdir()
         e = "@article{a2020x,\n  title = {X},\n  author = {A, B},\n  year = {2020}\n}"
         (d / "paper" / "refs.bib").write_text(e + "\n@article{typed, title={Y}}\n")
-        (d / ".paperguild" / "citations.json").write_text(json.dumps({"a2020x": {"hash": cite._norm(e)}}))
+        (d / ".scientistcrew" / "citations.json").write_text(json.dumps({"a2020x": {"hash": cite._norm(e)}}))
         (d / "paper" / "s.tex").write_text("\\citep{a2020x, missing} % \\cite{commented}\n")
         r = cite.verify(d)
         self.assertEqual(r["missing"], ["missing"])
@@ -167,10 +167,10 @@ class CiteTest(unittest.TestCase):
 
 class ProseTest(unittest.TestCase):
     def test_val_and_lint(self):
-        from paperguild import lint, stages
+        from scientistcrew import lint, stages
         d = Path(tempfile.mkdtemp())
         (d / "paper").mkdir()
-        (d / "paperguild.toml").write_text(C.render_toml())
+        (d / "scientistcrew.toml").write_text(C.render_toml())
         (d / "paper" / "a.tex").write_text("We regularise it to \\val[1]{acc}. Analyses & -- \\\\\n% \\val{x}\n")
         cfg = C.load(d)
         probs = stages.val_problems(cfg)

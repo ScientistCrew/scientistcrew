@@ -8,9 +8,9 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 
-from paperguild import cli, events, history, state
-from paperguild import config as C
-from paperguild import stages as S
+from scientistcrew import cli, events, history, state
+from scientistcrew import config as C
+from scientistcrew import stages as S
 
 from test_pipeline import HERE, make_repo
 
@@ -21,13 +21,13 @@ class EngineTest(unittest.TestCase):
         make_repo(self.tmp)
         self.old = os.getcwd()
         os.chdir(self.tmp)
-        self.env = {k: os.environ.get(k) for k in ("PAPERGUILD_CLAUDE", "PAPERANCHOR_STATE")}
-        os.environ["PAPERGUILD_CLAUDE"] = str(HERE / "fake_claude.py")
+        self.env = {k: os.environ.get(k) for k in ("SCIENTISTCREW_CLAUDE", "PAPERANCHOR_STATE")}
+        os.environ["SCIENTISTCREW_CLAUDE"] = str(HERE / "fake_claude.py")
         os.environ["PAPERANCHOR_STATE"] = str(self.tmp / ".pa_state")
         with redirect_stdout(StringIO()):
             cli.main(["init"])
-        t = (self.tmp / "paperguild.toml").read_text()
-        (self.tmp / "paperguild.toml").write_text(t.replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"'))
+        t = (self.tmp / "scientistcrew.toml").read_text()
+        (self.tmp / "scientistcrew.toml").write_text(t.replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"'))
         self.cfg = C.load(self.tmp)
 
     def tearDown(self):
@@ -78,7 +78,7 @@ class EngineTest(unittest.TestCase):
         out = self.cli("rollback", "outline")
         self.assertIn("restored to outline", out, out)
         self.assertFalse(intro.exists(), "files written after the outline should be gone")
-        self.assertTrue((self.tmp / ".paperguild" / "outline.json").exists())
+        self.assertTrue((self.tmp / ".scientistcrew" / "outline.json").exists())
         s = state.load(self.cfg)
         self.assertEqual(s["stages"]["outline"]["status"], "done")
         self.assertEqual(s["stages"]["draft"]["status"], "pending")
@@ -109,7 +109,7 @@ class EngineTest(unittest.TestCase):
         self.assertIn("figures", w)
         self.assertIn("output tokens", w)
         self.assertIn("(done)", w)
-        page = (self.tmp / ".paperguild" / "report.html").read_text()
+        page = (self.tmp / ".scientistcrew" / "report.html").read_text()
         self.assertIn("All checks pass", page)
         self.assertIn("acc_ours", page)
         self.assertIn("printed at", page)
@@ -117,8 +117,8 @@ class EngineTest(unittest.TestCase):
 
     def test_validate_handoffs(self):
         self.cli("run", "--pause-at", "outline")
-        self.assertIn(": ok", self.cli("validate", ".paperguild/outline.json"))
-        bad = self.tmp / ".paperguild" / "reviews" / "x_clarity.json"
+        self.assertIn(": ok", self.cli("validate", ".scientistcrew/outline.json"))
+        bad = self.tmp / ".scientistcrew" / "reviews" / "x_clarity.json"
         bad.parent.mkdir(exist_ok=True)
         bad.write_text(json.dumps({"overall": 12, "weaknesses": [{"issue": "i"}]}))
         out = self.cli("validate", str(bad))
@@ -138,8 +138,8 @@ class RollbackNotesTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         (self.tmp / "paper").mkdir()
-        (self.tmp / ".paperguild" / "tables").mkdir(parents=True)
-        self.cfg = type("Cfg", (), {"paper": self.tmp / "paper", "work": self.tmp / ".paperguild"})()
+        (self.tmp / ".scientistcrew" / "tables").mkdir(parents=True)
+        self.cfg = type("Cfg", (), {"paper": self.tmp / "paper", "work": self.tmp / ".scientistcrew"})()
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
@@ -156,7 +156,7 @@ class RollbackNotesTest(unittest.TestCase):
         self.assertTrue((self.cfg.work / "tables" / "main.json").exists())
 
     def test_included_skips_scratch_files(self):
-        from paperguild import latex
+        from scientistcrew import latex
         p = self.cfg.paper
         (p / "main.tex").write_text("\\input{01_intro}\n% \\input{old}\n")
         (p / "01_intro.tex").write_text("Text \\input{table_main}")

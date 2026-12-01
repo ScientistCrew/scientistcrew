@@ -81,7 +81,7 @@
       "suggestion": "State each finding once in the results and once in the abstract, and use one name such as 'out-of-fold filter' in text, tables and figure."
     },
     {
-      "issue": "The 'Statistics' paragraph opens with a sentence about the PaperGuild agent pipeline. It says nothing about the experiments or tests, and the cited software entry carries personal names and a repository link, which may conflict with anonymous review.",
+      "issue": "The 'Statistics' paragraph opens with a sentence about the ScientistCrew agent pipeline. It says nothing about the experiments or tests, and the cited software entry carries personal names and a repository link, which may conflict with anonymous review.",
       "where": "Sec. 4 'Statistics', first sentence; reference [8]",
       "severity": "minor",
       "suggestion": "Remove the sentence and the reference from the review version. If the venue asks for a tool disclosure, place it where its policy says and keep it anonymous."

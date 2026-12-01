@@ -1,6 +1,6 @@
 # Inventory (scout)
 
-Sources read: `brief.md`, `README.md`, `paperguild.toml`, all five files in `experiments/`, `results/runs.jsonl` (all 84 lines), `results/qual/cases.json`, `paperguild peek` on all 84 `.npz` files, 4 of the 40 qualitative PNGs, listing of `paper/`.
+Sources read: `brief.md`, `README.md`, `scientistcrew.toml`, all five files in `experiments/`, `results/runs.jsonl` (all 84 lines), `results/qual/cases.json`, `scientistcrew peek` on all 84 `.npz` files, 4 of the 40 qualitative PNGs, listing of `paper/`.
 Paths are relative to the repository root. Aggregates below were **hand-computed from `results/runs.jsonl`** (Python was blocked in this session). They are for orientation only; every printed number needs a recipe in `paper/sources.py`.
 
 ## Research question and method

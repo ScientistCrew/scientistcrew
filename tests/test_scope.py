@@ -6,15 +6,15 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from paperguild import ledger, scope, team
+from scientistcrew import ledger, scope, team
 
 
 class ScopeTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         (self.tmp / "paper").mkdir()
-        (self.tmp / ".paperguild").mkdir()
-        self.cfg = SimpleNamespace(paper=self.tmp / "paper", work=self.tmp / ".paperguild", root=self.tmp)
+        (self.tmp / ".scientistcrew").mkdir()
+        self.cfg = SimpleNamespace(paper=self.tmp / "paper", work=self.tmp / ".scientistcrew", root=self.tmp)
         (self.cfg.paper / "main.tex").write_text("\\documentclass{article}\\begin{document}\\input{abstract}"
                                                  "\\input{01_intro}\\end{document}\n")
         self.led = {"claims": [

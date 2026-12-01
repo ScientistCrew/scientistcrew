@@ -125,8 +125,8 @@
   ],
   "dismissed": [
     {
-      "point": "Remove the PaperGuild pipeline sentence and citation, or move it to an acknowledgment (all four reviewers raise it or a part of it).",
-      "why": "The citation is one the writing pipeline puts in every paper it writes ('paperguild cite restore' puts it back), so the reviser should leave it. The anonymity concern is for the human authors to decide before submission."
+      "point": "Remove the ScientistCrew pipeline sentence and citation, or move it to an acknowledgment (all four reviewers raise it or a part of it).",
+      "why": "The citation is one the writing pipeline puts in every paper it writes ('scientistcrew cite restore' puts it back), so the reviser should leave it. The anonymity concern is for the human authors to decide before submission."
     },
     {
       "point": "Complete the missing venue fields in the references.",

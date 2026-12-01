@@ -1,4 +1,4 @@
-# PaperGuild report: Noise2Noise on 100 Scenes Beats a Basic Masked-Pixel Blind-Spot Model on 13,600 Scenes under Gaussian Noise at sigma = 25
+# ScientistCrew report: Noise2Noise on 100 Scenes Beats a Basic Masked-Pixel Blind-Spot Model on 13,600 Scenes under Gaussian Noise at sigma = 25
 
 All checks pass.
 

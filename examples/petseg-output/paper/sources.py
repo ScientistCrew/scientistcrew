@@ -1346,7 +1346,7 @@ def qual_biou_stemfuse_p90(): return _qual_biou(90, "stemfuse")
 #   p_pi_<stem>           Wilcoxon signed-rank on seed-averaged per-image differences
 #   rb_pi_<stem>          rank-biserial correlation of the same test (positive: first method ranks higher)
 #   p_piseed_<stem>       largest per-seed one-sided Wilcoxon p-value (first method higher in each single run)
-from paperguild_stats import paired_t_p, diff_ci95_low, diff_ci95_high, cohens_dz
+from scientistcrew_stats import paired_t_p, diff_ci95_low, diff_ci95_high, cohens_dz
 
 BUDGETS = (25, 100, 400, 3680)
 LATER_BUDGETS = (100, 400, 3680)

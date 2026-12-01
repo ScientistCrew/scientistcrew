@@ -1,12 +1,12 @@
-"""Does the auditor catch the overclaims people found? Run PaperGuild's audit-mode claim check on every hand-labeled
+"""Does the auditor catch the overclaims people found? Run ScientistCrew's audit-mode claim check on every hand-labeled
 pilot paper and score its findings against the raters' Claims labels.
 
     python bench/repowrite/audit/claim_eval.py run   --audit AUDIT --out OUT --name new [--pythonpath DIR]
     python bench/repowrite/audit/claim_eval.py score --audit AUDIT --out OUT
 
 `run` copies each paper to a fresh folder under /tmp (no project CLAUDE.md above it), runs the `prep` and `claims`
-stages of `paperguild audit` with the PaperGuild found on --pythonpath (a worktree of an older version, or the
-current one), and keeps .paperguild/audit.json in OUT/<name>/<code>.json.
+stages of `scientistcrew audit` with the ScientistCrew found on --pythonpath (a worktree of an older version, or the
+current one), and keeps .scientistcrew/audit.json in OUT/<name>/<code>.json.
 
 `score` matches each labeled claim sentence (the raters' Claims sheet, from the compiled PDF) to the auditor's
 findings (quotes from the LaTeX source) by word overlap. A sentence counts as flagged when an overlapping finding is
@@ -29,8 +29,8 @@ ROOT = Path(__file__).resolve().parents[3]
 RUNNER = """
 import sys, json
 from pathlib import Path
-from paperguild import audit, engine, history
-from paperguild import config as C
+from scientistcrew import audit, engine, history
+from scientistcrew import config as C
 cfg = C.load(Path(sys.argv[1]))
 history.init(cfg)
 for st in (audit.Prep("prep"), audit.Claims("claims")):
@@ -68,15 +68,15 @@ def cmd_run(a) -> int:
             continue
         tmp = Path(tempfile.mkdtemp(prefix=f"claimeval-{a.name}-{p['code']}-"))
         work = tmp / "audit"
-        subprocess.run([sys.executable, "-m", "paperguild.cli", "audit", str(p["paper"]), "--out",
+        subprocess.run([sys.executable, "-m", "scientistcrew.cli", "audit", str(p["paper"]), "--out",
                         str(work), "--setup-only"], cwd=tmp, env=env, check=True)
         r = subprocess.run([sys.executable, "-c", RUNNER, str(work)], cwd=tmp, env=env, text=True,
                            capture_output=True)
         print(p["code"], r.stdout.strip().replace("\n", "; "), r.returncode, flush=True)
-        f = work / ".paperguild" / "audit.json"
+        f = work / ".scientistcrew" / "audit.json"
         if f.exists():
             shutil.copy(f, dest / f"{p['code']}.json")
-        usage = json.loads((work / ".paperguild" / "state.json").read_text()).get("usage", {})
+        usage = json.loads((work / ".scientistcrew" / "state.json").read_text()).get("usage", {})
         (dest / f"{p['code']}.usage.json").write_text(json.dumps(usage, indent=1))
     return 0
 
@@ -146,7 +146,7 @@ def cmd_score(a) -> int:
 def code_check_rows(a, papers, detail) -> list[str]:
     """The limit check alone (scope.limit_hits, no model judgment), with the limits the `scope` auditor wrote."""
     from types import SimpleNamespace
-    from paperguild import scope
+    from scientistcrew import scope
     tp = fn = fp = tn = n = 0
     for p in papers:
         f = a.out / "scope" / f"{p['code']}.json"

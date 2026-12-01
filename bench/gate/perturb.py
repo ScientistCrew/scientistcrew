@@ -76,7 +76,7 @@ def claude_edit(folder: Path, instruction: str, model: str) -> tuple[bool, dict]
     cmd = ["claude", "-p", "--model", model, "--output-format", "json", "--no-session-persistence",
            "--setting-sources", "", "--strict-mcp-config", "--settings", settings, "--tools", "Read,Edit,Write,Glob,Grep",
            "--permission-mode", "acceptEdits", "--allowedTools", "Read,Edit,Write,Glob,Grep"]
-    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY" and not k.startswith("PAPERGUILD_")}
+    env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY" and not k.startswith("SCIENTISTCREW_")}
     prompt = f"The paper's main LaTeX file is {main_name(folder)}.\n\n{instruction}"
     try:
         p = subprocess.run(cmd, input=prompt, cwd=folder, env=env, capture_output=True, text=True, timeout=1800)

@@ -9,9 +9,9 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 
-from paperguild import cli, venues
-from paperguild import config as C
-from paperguild import stages as S
+from scientistcrew import cli, venues
+from scientistcrew import config as C
+from scientistcrew import stages as S
 
 from test_pipeline import make_repo
 
@@ -22,8 +22,8 @@ class ProductTest(unittest.TestCase):
         make_repo(self.tmp)
         self.old = os.getcwd()
         os.chdir(self.tmp)
-        self.home = os.environ.get("PAPERGUILD_HOME")
-        os.environ["PAPERGUILD_HOME"] = str(self.tmp / ".home")
+        self.home = os.environ.get("SCIENTISTCREW_HOME")
+        os.environ["SCIENTISTCREW_HOME"] = str(self.tmp / ".home")
         cache = self.tmp / ".home" / "templates"
         cache.mkdir(parents=True)
         buf = io.BytesIO()
@@ -34,9 +34,9 @@ class ProductTest(unittest.TestCase):
     def tearDown(self):
         os.chdir(self.old)
         if self.home is None:
-            os.environ.pop("PAPERGUILD_HOME", None)
+            os.environ.pop("SCIENTISTCREW_HOME", None)
         else:
-            os.environ["PAPERGUILD_HOME"] = self.home
+            os.environ["SCIENTISTCREW_HOME"] = self.home
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def init(self, *flags) -> str:
@@ -58,8 +58,8 @@ class ProductTest(unittest.TestCase):
         self.assertIn("\\usepackage[main]{neurips_2025}", tex)
         self.assertIn("Anonymous Authors", tex)
         self.assertNotIn("Ada Lovelace", tex)
-        t = (self.tmp / "paperguild.toml").read_text().replace('mode = "review"', 'mode = "final"')
-        (self.tmp / "paperguild.toml").write_text(t)
+        t = (self.tmp / "scientistcrew.toml").read_text().replace('mode = "review"', 'mode = "final"')
+        (self.tmp / "scientistcrew.toml").write_text(t)
         S.render_main(C.load(self.tmp))
         tex = (cfg.paper / "main.tex").read_text()
         self.assertIn("\\usepackage[main, final]{neurips_2025}", tex)
@@ -70,8 +70,8 @@ class ProductTest(unittest.TestCase):
         cfg = C.load(self.tmp)
         self.assertEqual((cfg.contest_n, cfg.review_rounds, cfg.critic_rounds), (1, 0, 1))
         self.assertFalse(any(st.name.startswith("revise") for st in S.pipeline(cfg)))
-        t = (self.tmp / "paperguild.toml").read_text().replace("# review_rounds = 1", "review_rounds = 1")
-        (self.tmp / "paperguild.toml").write_text(t.replace('preset = "lite"', 'preset = "max"'))
+        t = (self.tmp / "scientistcrew.toml").read_text().replace("# review_rounds = 1", "review_rounds = 1")
+        (self.tmp / "scientistcrew.toml").write_text(t.replace('preset = "lite"', 'preset = "max"'))
         cfg = C.load(self.tmp)
         self.assertEqual(cfg.review_rounds, 1, "an explicit key beats the preset")
         self.assertEqual(cfg.model("writer"), "opus")

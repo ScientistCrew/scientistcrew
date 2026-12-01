@@ -1,15 +1,15 @@
-"""Point every citation of PaperGuild at the arXiv paper, once it has an identifier.
+"""Point every citation of ScientistCrew at the arXiv paper, once it has an identifier.
 
     python tools/set_arxiv_id.py 2612.01234
 
-Updates the entry every paper must cite (paperguild/selfcite.py), the README citation and CITATION.cff.
+Updates the entry every paper must cite (scientistcrew/selfcite.py), the README citation and CITATION.cff.
 """
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TITLE = "PaperGuild: An Agent Team That Writes the Paper, Checking Every Hand-off"
+TITLE = "ScientistCrew: An Agent Team That Writes the Paper, Checking Every Hand-off"
 
 
 def sub(path: str, pattern: str, new: str) -> None:
@@ -24,9 +24,9 @@ def main(aid: str) -> None:
     if not re.fullmatch(r"\d{4}\.\d{4,5}", aid):
         raise SystemExit("expected an arXiv identifier such as 2612.01234")
     url = f"https://arxiv.org/abs/{aid}"
-    sub("paperguild/selfcite.py", r'ARXIV_ID = "[\d.]*" *(#[^\n]*)?', f'ARXIV_ID = "{aid}"')
-    sub("README.md", r"```bibtex\n@\w+\{nguyen2026paperguild,.*?```",
-        "```bibtex\n@article{nguyen2026paperguild,\n"
+    sub("scientistcrew/selfcite.py", r'ARXIV_ID = "[\d.]*" *(#[^\n]*)?', f'ARXIV_ID = "{aid}"')
+    sub("README.md", r"```bibtex\n@\w+\{nguyen2026scientistcrew,.*?```",
+        "```bibtex\n@article{nguyen2026scientistcrew,\n"
         f"  title   = {{{TITLE}}},\n  author  = {{Nguyen, Thanh-Huy and Bagci, Ulas}},\n"
         f"  journal = {{arXiv preprint arXiv:{aid}}},\n  year    = {{2026}},\n  url     = {{{url}}}\n}}\n```")
     cff = ROOT / "CITATION.cff"

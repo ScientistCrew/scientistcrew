@@ -31,7 +31,7 @@ if "--agent" not in args:
     sys.exit(0)
 agent = args[args.index("--agent") + 1].split(":", 1)[1]
 root = Path.cwd()
-work, paper = root / ".paperguild", root / "paper"
+work, paper = root / ".scientistcrew", root / "paper"
 
 
 def acc(method):
@@ -58,7 +58,7 @@ def acc_base():
 def n_runs():
     return len([r for r in load("results/runs.jsonl") if r["method"] == "ours"])
 
-from paperguild_stats import paired_t_p
+from scientistcrew_stats import paired_t_p
 
 @source("p_ours_vs_base", means="p-value, paired t-test over seeds, ours vs baseline accuracy")
 def p_ours_vs_base():
@@ -110,7 +110,7 @@ elif agent == "outliner":
                     "numbers": ["acc_ours", "acc_base"]}]
     (work / "outline.json").write_text(json.dumps(o))
 elif agent == "librarian":
-    from paperguild import cite
+    from scientistcrew import cite
     prov = {}
     bib = []
     for i in range(6):
@@ -130,20 +130,20 @@ elif agent == "figure_planner":
 elif agent in ("plotter", "diagrammer"):
     fid = re.search(r"make figure `([a-z0-9_]+)`", prompt).group(1)
     if agent == "plotter":
-        code = ("import paperguild_fig as sf\nsf.use()\nfig, ax = sf.figure('column')\n"
+        code = ("import scientistcrew_fig as sf\nsf.use()\nfig, ax = sf.figure('column')\n"
                 "sf.grouped_bars(ax, ['all'], {'Baseline': ([sf.recipe('acc_base')], [1.0]), "
                 "'Ours': ([sf.recipe('acc_ours')], [1.0])}, ours='Ours')\n"
                 "ax.set_ylabel('Accuracy (%)')\nsf.legend_above(ax)\n"
                 f"sf.save(fig, '{fid}')\n")
     else:
-        code = ("import paperguild_diagram as sd\nd = sd.canvas('full', height=1.6)\n"
+        code = ("import scientistcrew_diagram as sd\nd = sd.canvas('full', height=1.6)\n"
                 "d.panel(0.1, 0.1, 3.0, 1.4, 'Noisy data', step=1)\nd.icon('images', 1.6, 0.7, 0.6)\n"
                 "d.panel(3.5, 0.1, 3.0, 1.4, 'Clean model', step=2, k=1)\nd.box(4.4, 0.45, 1.2, 0.5, 'Ours', ours=True)\n"
                 f"d.arrow((3.15, 0.7), (3.45, 0.7))\nd.save('{fid}')\n")
     (paper / "figures" / f"{fid}.py").write_text(code)
     import subprocess
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(Path(__file__).resolve().parents[1] / "paperguild" / "recipelib"),
-                                                       os.environ.get("PYTHONPATH", "")]), PAPERGUILD_ROOT=str(root))
+    env = dict(os.environ, PYTHONPATH=os.pathsep.join([str(Path(__file__).resolve().parents[1] / "scientistcrew" / "recipelib"),
+                                                       os.environ.get("PYTHONPATH", "")]), SCIENTISTCREW_ROOT=str(root))
     subprocess.run([sys.executable, f"paper/figures/{fid}.py"], env=env, check=True)
     (work / "figures" / f"{fid}.md").write_text("caption\n")
 elif agent == "figure_critic":
@@ -205,7 +205,7 @@ elif agent == "line_editor":
         p.write_text(p.read_text().replace("See Figure~\\ref{fig:fig_acc} and Table~\\ref{tab:main}.",
                                            "Figure~\\ref{fig:fig_acc} and Table~\\ref{tab:main} show the gain."))
 elif agent == "chair":
-    out = re.search(r"\.paperguild/reviews/(\S+_meta\.json)", prompt).group(1)
+    out = re.search(r"\.scientistcrew/reviews/(\S+_meta\.json)", prompt).group(1)
     (work / "reviews" / out).write_text(json.dumps({"decision": "minor revision", "summary": "s",
         "required_changes": [{"change": "c", "where": "w", "action": "edit text"}]}))
 elif agent == "searcher":
@@ -237,7 +237,7 @@ elif agent == "cite_auditor":
                     "fix": "cite something else" if bad else ""})
     (work / "lit" / "citecheck.json").write_text(json.dumps({"findings": out}))
 elif agent == "venue_reader":
-    pdf = re.search(r"(\.paperguild/venue/papers/(\S+?))\.pdf", prompt)
+    pdf = re.search(r"(\.scientistcrew/venue/papers/(\S+?))\.pdf", prompt)
     sid = pdf.group(2)
     txt = (root / f"{pdf.group(1)}.txt").read_text()
     sents = [x.strip() for x in re.split(r"(?<=[.])\s+", txt) if len(x.split()) > 4][:3]
@@ -275,7 +275,7 @@ elif agent == "layout_inspector":
                                           "fix": "move the legend above"}]} if first else
         {"verdict": "pass", "issues": []}))
 elif agent == "reviewer":
-    out = re.search(r"\.paperguild/reviews/(\S+\.json)", prompt).group(1)
+    out = re.search(r"\.scientistcrew/reviews/(\S+\.json)", prompt).group(1)
     res = paper / "03_results.tex"
     revised = res.exists() and "We revised this." in res.read_text()
     score = 6 + (1 if revised else 0) * (-2 if os.environ.get("FAKE_REVISE_WORSE") else 1)

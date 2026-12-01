@@ -1,7 +1,7 @@
 """Teaser: (a) how each training set spends camera shots, (b) PSNR against shots at noise level 25."""
 import numpy as np
-import paperguild_diagram as sd
-import paperguild_fig as sf
+import scientistcrew_diagram as sd
+import scientistcrew_fig as sf
 from matplotlib.lines import Line2D
 from matplotlib.patches import Circle, PathPatch, Polygon, Rectangle
 from matplotlib.path import Path

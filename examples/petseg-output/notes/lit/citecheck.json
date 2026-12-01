@@ -257,10 +257,10 @@
   "verdict": "supported",
   "evidence": "Only names the statistical test used. Card (title only): 'Individual Comparisons by Ranking Methods'.",
   "fix": ""},
- {"file": "04_setup.tex", "key": "paperguild2026",
-  "quote": "The numbers in this paper were recomputed from the repository's data, and its references checked, with the PaperGuild pipeline~\\citep{paperguild2026}.",
+ {"file": "04_setup.tex", "key": "scientistcrew2026",
+  "quote": "The numbers in this paper were recomputed from the repository's data, and its references checked, with the ScientistCrew pipeline~\\citep{scientistcrew2026}.",
   "verdict": "supported",
-  "evidence": "Only names the software used. There is no card or abstract; the refs.bib entry is titled 'PaperGuild: ... With Every Number and Citation Checked'.",
+  "evidence": "Only names the software used. There is no card or abstract; the refs.bib entry is titled 'ScientistCrew: ... With Every Number and Citation Checked'.",
   "fix": ""},
 
  {"file": "06_results_boundary.tex", "key": "cheng2021boundary",

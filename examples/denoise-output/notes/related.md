@@ -1,7 +1,7 @@
 # Verified related work
 
-Writers cite only the keys below. Every entry was fetched with `paperguild cite add`; do not edit paper/refs.bib.
-One-liners rest on each paper's reading card and abstract (`paperguild cite card KEY`). Do not attribute more to a
+Writers cite only the keys below. Every entry was fetched with `scientistcrew cite add`; do not edit paper/refs.bib.
+One-liners rest on each paper's reading card and abstract (`scientistcrew cite card KEY`). Do not attribute more to a
 paper than its line says. "Core" = expected by a reviewer or named in the brief. "Optional" = cite if space allows.
 
 ## self_supervised_denoising

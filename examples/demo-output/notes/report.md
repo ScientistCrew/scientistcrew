@@ -1,4 +1,4 @@
-# PaperGuild report: Drop What the Model Disagrees With: Out-of-Fold Filtering for Label Noise
+# ScientistCrew report: Drop What the Model Disagrees With: Out-of-Fold Filtering for Label Noise
 
 All checks pass.
 

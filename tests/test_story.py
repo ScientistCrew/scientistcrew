@@ -5,16 +5,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from paperguild import config as C
-from paperguild import story
+from scientistcrew import config as C
+from scientistcrew import story
 
 
 class StoryTest(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
         (self.tmp / "paper").mkdir()
-        (self.tmp / ".paperguild").mkdir()
-        (self.tmp / "paperguild.toml").write_text(C.render_toml())
+        (self.tmp / ".scientistcrew").mkdir()
+        (self.tmp / "scientistcrew.toml").write_text(C.render_toml())
         self.cfg = C.load(self.tmp)
         self.outline({"figures": [{"id": "overview", "kind": "diagram", "role": "framework"}],
                       "sections": [{"file": "abstract"}, {"file": "01_intro", "figures": ["overview"]},
@@ -24,7 +24,7 @@ class StoryTest(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def outline(self, o):
-        (self.tmp / ".paperguild" / "outline.json").write_text(json.dumps(o))
+        (self.tmp / ".scientistcrew" / "outline.json").write_text(json.dumps(o))
 
     def w(self, name, text):
         (self.tmp / "paper" / f"{name}.tex").write_text(text)

@@ -1,6 +1,6 @@
 # Evidence notes (for the outliner)
 
-All values come from recipes in `paper/sources.py` (keys in backticks; rounded here). `paperguild numbers`: every recipe returns a value. No significance tests yet (statistician). PSNR differences are first minus second, in dB, seed means unless marked "same seed".
+All values come from recipes in `paper/sources.py` (keys in backticks; rounded here). `scientistcrew numbers`: every recipe returns a value. No significance tests yet (statistician). PSNR differences are first minus second, in dB, seed means unless marked "same seed".
 
 ## Bottom line
 

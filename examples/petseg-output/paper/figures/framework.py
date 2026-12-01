@@ -5,8 +5,8 @@ recipes in paper/sources.py. Both predicted masks are the exported test predicti
 """
 from matplotlib.patches import Arc, Circle, FancyBboxPatch, Rectangle
 
-import paperguild_diagram as sd
-import paperguild_fig as sf
+import scientistcrew_diagram as sd
+import scientistcrew_fig as sf
 
 R = sf.recipe
 QUAL = "results/qual/Bengal_67"

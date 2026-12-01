@@ -2,7 +2,7 @@
 
 All paths are relative to the repository root `examples/denoise`. Sources: brief.md, README.md, experiments/*, results/*.
 Numbers marked **[hand]** were averaged or subtracted by hand from results/runs.jsonl. They are NOT recipe-checked: recompute with recipes in paper/sources.py before use.
-Nothing was run (no training or evaluation). `paperguild lock --verify` reports no created, modified or deleted data files.
+Nothing was run (no training or evaluation). `scientistcrew lock --verify` reports no created, modified or deleted data files.
 
 ## Research question and method
 
@@ -42,7 +42,7 @@ Nothing was run (no training or evaluation). `paperguild lock --verify` reports 
 ## Result files
 
 - `results/runs.jsonl` (JSON lines, 99 lines, 99 unique `run` names). One record = one run scored on the 200 test images. Fields: `run` (`{method}_s{sigma}_n{scenes}_r{seed}`; non-learned `{method}_s{sigma}`), `method`, `sigma` (0-255 scale; float in learned rows, int in non-learned), `scenes`, `shots`, `seed` (0,1,2; 0 for non-learned), `psnr` (dB, mean of per-image PSNR), `ssim` (mean of per-image SSIM, 0-1), `n_test` (200 in all). Learned rows only: `iters` (6000 in all 90), `params` (1946947 in all 90), `train_s` (training wall-clock seconds, 122.6 to 307.4; machine-load dependent, GPU and parallelism not recorded).
-- `results/per_image/<run>.npz` (99 files, names match the run pattern). Arrays `psnr` and `ssim`, float32, shape (200,), in test-set order (same index = same image across files). Checked with `paperguild peek`, which shows only the first 8 values; npz means were not compared with runs.jsonl.
+- `results/per_image/<run>.npz` (99 files, names match the run pattern). Arrays `psnr` and `ssim`, float32, shape (200,), in test-set order (same index = same image across files). Checked with `scientistcrew peek`, which shows only the first 8 values; npz means were not compared with runs.jsonl.
 - PSNR/SSIM computation: per image over all RGB values. Learned: PSNR on float output clamped to [0,1]; SSIM on the 8-bit rounded output. Non-learned: both on 8-bit rounded output. SSIM = skimage `structural_similarity(channel_axis=2, data_range=255)`, default window.
 - `results/qual/cases.json`: keys `sigma`=50, `scenes`=1600, `seed`=0, `rule` (text), `cases` (3). Each case: `test_index`, `coco_file`, `percentile`, `psnr_diff` (n2n minus n2c, dB), `scores.{n2c,n2n,n2s,nlm,wavelet,noisy}.{psnr,ssim}`. Cases (not cross-checked against npz):
 
@@ -107,7 +107,7 @@ Set only in code:
 - prepare.py: image counts, size 256, draw seed 2026.
 - run_all.py: job list; `--save-pred` for the qualitative setting; logs to `logs/` (directory absent).
 - Not recorded anywhere: library versions (no requirements file), GPU model. `experiments/__pycache__` suggests Python 3.10. README says a rerun takes "about 7 GPU-hours" (README claim only).
-- Paper setup (paperguild.toml): CVPR template, review mode, anonymous, 4-page limit, figure theme `harbor`.
+- Paper setup (scientistcrew.toml): CVPR template, review mode, anonymous, 4-page limit, figure theme `harbor`.
 
 ## Existing figures or tables
 

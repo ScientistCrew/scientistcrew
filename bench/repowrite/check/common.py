@@ -1,8 +1,8 @@
 """Shared helpers for the RepoWrite checker: read a paper's LaTeX the same way for every system, and make one sealed
 model call that returns JSON.
 
-The checker is independent of PaperGuild by rule: nothing here imports `paperguild` or `paperanchor`
-(tests/test_bench_independent.py enforces it), and PaperGuild's own number tags are stripped before anything reads
+The checker is independent of ScientistCrew by rule: nothing here imports `scientistcrew` or `paperanchor`
+(tests/test_bench_independent.py enforces it), and ScientistCrew's own number tags are stripped before anything reads
 the text, so its papers are scored exactly like everyone else's.
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ def expand(tex: Path, seen: set | None = None) -> str:
 
 
 def strip_tags(s: str) -> str:
-    """Remove PaperGuild's number tags (\\src{key}) and similar provenance macros, so every system reads the same."""
+    """Remove ScientistCrew's number tags (\\src{key}) and similar provenance macros, so every system reads the same."""
     s = re.sub(r"\\src\{[^{}]*\}", "", s)
     s = re.sub(r"\\providecommand\{\\src\}\[1\]\{\}", "", s)
     return s
@@ -229,7 +229,7 @@ def ask(prompt: str, schema: dict, model: str = MODEL, retries: int = 6) -> dict
     """One `claude -p` call with no tools, run in an empty directory, returning the JSON that matches `schema`.
     Waits out usage limits. Uses the Claude login (ANTHROPIC_API_KEY is dropped), so it costs no money."""
     tmp = Path(tempfile.mkdtemp(prefix="repowrite-"))
-    env = {k: v for k, v in os.environ.items() if not k.startswith("PAPERGUILD_") and k != "ANTHROPIC_API_KEY"}
+    env = {k: v for k, v in os.environ.items() if not k.startswith("SCIENTISTCREW_") and k != "ANTHROPIC_API_KEY"}
     cmd = ["claude", "-p", "--model", model, "--output-format", "json", "--no-session-persistence",
            "--setting-sources", "", "--strict-mcp-config", "--tools", "", "--json-schema", json.dumps(schema),
            "--system-prompt", "You are a careful annotator. Follow the task exactly and answer only in the requested "

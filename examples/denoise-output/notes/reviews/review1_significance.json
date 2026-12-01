@@ -69,7 +69,7 @@
       "suggestion": "Merge or shorten the tables and use the space for a cited, clearly labeled hypothesis: blind-spot objectives withhold the centre pixel's information, which Laine et al. work to recover and which would be expected to matter more at low noise."
     },
     {
-      "issue": "The sentence about recomputing results and checking references with the PaperGuild pipeline does not help a reader assess the study and sits inside the statistics paragraph. It also does not say whether code or result files will be released.",
+      "issue": "The sentence about recomputing results and checking references with the ScientistCrew pipeline does not help a reader assess the study and sits inside the statistics paragraph. It also does not say whether code or result files will be released.",
       "where": "Sec. 3 'Baselines and statistics', last sentence; the corresponding reference",
       "severity": "minor",
       "suggestion": "If a tool disclosure is required, move it to an acknowledgment or disclosure note (checking anonymity), and state in its place what code and per-image results will be released."

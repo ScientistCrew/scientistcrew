@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you use PaperGuild, please cite it as below."
-title: "PaperGuild: An Agent Team That Writes the Paper, Checking Every Hand-off"
+message: "If you use ScientistCrew, please cite it as below."
+title: "ScientistCrew: An Agent Team That Writes the Paper, Checking Every Hand-off"
 authors:
   - family-names: Nguyen
     given-names: Thanh-Huy
@@ -11,10 +11,10 @@ authors:
 version: 1.0.0
 date-released: 2026-11-24
 license: MIT
-repository-code: "https://github.com/thanh-huy-nguyen/paperguild"
+repository-code: "https://github.com/thanh-huy-nguyen/scientistcrew"
 preferred-citation:
   type: article
-  title: "PaperGuild: An Agent Team That Writes the Paper, Checking Every Hand-off"
+  title: "ScientistCrew: An Agent Team That Writes the Paper, Checking Every Hand-off"
   authors:
     - family-names: Nguyen
       given-names: Thanh-Huy

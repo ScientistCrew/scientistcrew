@@ -46,4 +46,4 @@ Recipe keys: means `psnr_{n2c,n2n,n2s}_s25_n{100,400,1600,6400}` and `psnr_n2s_b
 | 136× | `scene_ratio_n2s_all` | 136 |
 | 0.25 lower | `diff_scenes100_400_n2n` | -0.2485 (signed; the figure and caption print the magnitude with "below" / "lower") |
 
-Claims used: `blind_flat_in_scenes`, `blind_trails_every_setting`, `n2n_penalty_at_100_scenes`, `clean_scene_curve_no_clear_trend` (weak) in `.paperguild/ledger.md`.
+Claims used: `blind_flat_in_scenes`, `blind_trails_every_setting`, `n2n_penalty_at_100_scenes`, `clean_scene_curve_no_clear_trend` (weak) in `.scientistcrew/ledger.md`.

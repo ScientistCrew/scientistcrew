@@ -80,7 +80,7 @@
       "suggestion": "Move the two pills to the caption or below the stage row, label the boxes 'Training folds', draw a dashed schematic out-of-fold boundary in 'Drop', and rename the legend entries 'Dropped, mislabeled' and 'Dropped, correct'. Add one caption sentence saying that the space between the dark bar and the black tick is the mislabeled samples that survive."
     },
     {
-      "issue": "The setup interrupts itself. 'Methods' opens with a justification before naming the models. 'Statistics' opens with a sentence about the PaperGuild agent pipeline that says nothing about statistics and, with its named software citation, distracts in an anonymous review copy. The sentence ending 'closer to labels that carry no information than with many classes' is hard to parse, and the number of digit classes is never said.",
+      "issue": "The setup interrupts itself. 'Methods' opens with a justification before naming the models. 'Statistics' opens with a sentence about the ScientistCrew agent pipeline that says nothing about statistics and, with its named software citation, distracts in an anonymous review copy. The sentence ending 'closer to labels that carry no information than with many classes' is hard to parse, and the number of digit classes is never said.",
       "where": "Sec. 4, 'Data and noise' (second paragraph), 'Methods' and 'Statistics'",
       "severity": "minor",
       "suggestion": "List the three models first, then say which comparison isolates filtering. Remove the pipeline sentence and its reference from the review copy, or place them where the venue's disclosure policy asks. Rewrite the noise sentence, for example: 'With two classes, the higher rate is not far from a coin flip; with ten digit classes, the true label stays far more likely than any single wrong one.'"
@@ -107,7 +107,7 @@
   "questions": [
     "Which single message should a reader keep: that the filter wins back much of the loss in most noisy settings, or that a gap to clean-label training remains?",
     "What does this study report about a single-algorithm classification filter that Brodley and Friedl did not report?",
-    "Is the sentence on the PaperGuild agent pipeline required by a disclosure policy? If so, where should it go?",
+    "Is the sentence on the ScientistCrew agent pipeline required by a disclosure policy? If so, where should it go?",
     "Should the MLP stay in a 4-page paper, given that the text says its gap to the filter does not measure what filtering adds?"
   ],
   "scores": {

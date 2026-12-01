@@ -10,7 +10,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Rectangle
 from PIL import Image
 
-import paperguild_fig as sf
+import scientistcrew_fig as sf
 
 CROP = 96     # width of the central detail crop, in image pixels
 ASPECT = 0.75  # tile height over width: landscape tiles keep the figure short

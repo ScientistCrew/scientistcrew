@@ -1,7 +1,7 @@
 """Typographic fixes to a fetched reference are allowed; changes to what it says are not."""
 import unittest
 
-from paperguild import cite
+from scientistcrew import cite
 
 FETCHED = ("@article{frenay2014, title={Classification in the Presence of Label Noise: A Survey}, "
            "author={Frenay, Benoit and Verleysen, Michel}, year={2014}, pages={845–869} }")

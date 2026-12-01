@@ -7,7 +7,7 @@ CHECK = Path(__file__).resolve().parents[1] / "bench" / "repowrite" / "check"
 
 
 class CheckerIndependence(unittest.TestCase):
-    def test_checker_imports_nothing_from_paperguild_or_paperanchor(self):
+    def test_checker_imports_nothing_from_scientistcrew_or_paperanchor(self):
         files = sorted(CHECK.glob("*.py"))
         self.assertTrue(files)
         for f in files:
@@ -18,8 +18,8 @@ class CheckerIndependence(unittest.TestCase):
                 elif isinstance(node, ast.ImportFrom):
                     names = [node.module or ""]
                 for n in names:
-                    self.assertFalse(n.split(".")[0] in ("paperguild", "paperanchor", "paperguild_fig",
-                                                         "paperguild_diagram"), f"{f.name} imports {n}")
+                    self.assertFalse(n.split(".")[0] in ("scientistcrew", "paperanchor", "scientistcrew_fig",
+                                                         "scientistcrew_diagram"), f"{f.name} imports {n}")
 
     def test_matcher_tells_misattributed_from_supported(self):
         import sys

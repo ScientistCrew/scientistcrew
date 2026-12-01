@@ -8,8 +8,8 @@ import numpy as np
 from matplotlib.lines import Line2D
 from matplotlib.patches import Circle, FancyBboxPatch, Patch
 
-import paperguild_diagram as sd
-import paperguild_fig as sf
+import scientistcrew_diagram as sd
+import scientistcrew_fig as sf
 
 H = 3.33
 d = sd.canvas("full", height=H)

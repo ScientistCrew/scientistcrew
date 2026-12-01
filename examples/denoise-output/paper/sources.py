@@ -1779,7 +1779,7 @@ def qual_psnr_noisy_p90():
 # =====================================================================================================================
 # 7. Statistical tests (statistician). Everything below tests TRAINING-SEED variation on the fixed 200-image test set.
 #
-# Keys, for a comparison id <cid> (listed with its verdict in .paperguild/stats.json):
+# Keys, for a comparison id <cid> (listed with its verdict in .scientistcrew/stats.json):
 #   p_<cid>       two-sided p-value of the difference a minus b
 #   cilo_<cid>    lower end of the 95% t interval of the mean difference a minus b
 #   cihi_<cid>    upper end of that interval
@@ -1788,12 +1788,12 @@ def qual_psnr_noisy_p90():
 # Ids ending in _ssim compare SSIM; all others compare PSNR in dB.
 # The sign-flip test cannot go below 0.25 with 3 seeds, so every test here is a t-test (2 degrees of freedom).
 #
-# Intervals: paperguild_stats.diff_ci95_low/high are NOT used. With 3 seeds they returned the smallest and largest
+# Intervals: scientistcrew_stats.diff_ci95_low/high are NOT used. With 3 seeds they returned the smallest and largest
 # per-seed difference, which is not a 95% interval and excluded zero where the t-test gave p > 0.05. The t interval
 # below inverts the same t-test as the p-values, so it excludes zero exactly when p < 0.05.
 # =====================================================================================================================
 
-from paperguild_stats import paired_t_p, cohens_dz
+from scientistcrew_stats import paired_t_p, cohens_dz
 
 _TIE_MARGIN_DB = 0.2  # the authors' tie threshold for PSNR (brief); a parameter of the test, not a result
 

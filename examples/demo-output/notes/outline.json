@@ -124,7 +124,7 @@
         "\\paragraph{Methods.} The only comparison that isolates filtering is logistic regression with the same fixed C; no other noise treatment was run. The MLP asks whether a larger model on the same labels makes filtering unnecessary.",
         "\\paragraph{Settings.} scikit-learn defaults (versions not recorded), iteration limits, MLP size.",
         "\\paragraph{Measures.} Accuracy; removed share, drop precision and recall, mislabeled share of the kept set, share of correct samples dropped (per seed, then averaged); share of lost accuracy won back as a displayed ratio of seed means.",
-        "\\paragraph{Statistics.} Keep the PaperGuild sentence. Established: two-sided paired t-test over seeds at the five percent level, no multiplicity correction; overlapping splits make p-values likely too low."
+        "\\paragraph{Statistics.} Keep the ScientistCrew sentence. Established: two-sided paired t-test over seeds at the five percent level, no multiplicity correction; overlapping splits make p-values likely too low."
       ],
       "claims": [
         "study_scope",
@@ -369,7 +369,7 @@
       "data": [
         "results/runs.jsonl"
       ],
-      "spec": "Full-width figure with three panels, plain sans-serif labels, no equations. Panel (a) 'Filter noisy labels': schematic of the noisy training set (a wrong label and the correctly labeled sample that is later dropped are marked; pills 'Needs no clean set' and 'Needs no noise rate') and four numbered stages: predict out of fold, compare, drop, refit once. Panel (b) 'What it removes': stacked bars of the share of the training set removed in the six settings, split into mislabeled and correctly labeled, with black ticks for the share mislabeled in the training set. Panel (c) 'What it gains and costs': bars of ours minus logistic regression test accuracy (points, paired per seed) from a true zero, sd error bars and seed dots, clean columns included; zero line in the partner color labeled logistic regression; a gray mark per noisy setting at the clean-label reference on the same scale. Legends above panels; colors by role from paperguild_diagram and paperguild_fig.",
+      "spec": "Full-width figure with three panels, plain sans-serif labels, no equations. Panel (a) 'Filter noisy labels': schematic of the noisy training set (a wrong label and the correctly labeled sample that is later dropped are marked; pills 'Needs no clean set' and 'Needs no noise rate') and four numbered stages: predict out of fold, compare, drop, refit once. Panel (b) 'What it removes': stacked bars of the share of the training set removed in the six settings, split into mislabeled and correctly labeled, with black ticks for the share mislabeled in the training set. Panel (c) 'What it gains and costs': bars of ours minus logistic regression test accuracy (points, paired per seed) from a true zero, sd error bars and seed dots, clean columns included; zero line in the partner color labeled logistic regression; a gray mark per noisy setting at the clean-label reference on the same scale. Legends above panels; colors by role from scientistcrew_diagram and scientistcrew_fig.",
       "caption": "What the out-of-fold filter does, what it removes and what it gains. Read each panel and give one takeaway per panel."
     }
   ],

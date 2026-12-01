@@ -84,7 +84,7 @@ def main(argv=None) -> int:
         vals = [r["errors"].get(key, 0) if key else r["total"] for r in rows]
         return f"{sum(vals) / len(vals):.1f}" if vals else "–"
 
-    pairs = sorted({r["task"] for r in people if r["system"] == "paperguild"}
+    pairs = sorted({r["task"] for r in people if r["system"] == "scientistcrew"}
                    & {r["task"] for r in people if r["system"] == "single"})
     lines += ["", "## Decision table (plan v5, thresholds fixed in advance; hand-labeled papers only)", "",
               f"- Repository tasks where the single agent averages at least 3 errors per paper: **{high} of "
@@ -94,7 +94,7 @@ def main(argv=None) -> int:
     if pairs:
         lines += ["Errors per paper on the tasks both systems have labeled papers for (" + ", ".join(pairs) + "):", "",
                   "| System | Papers | Numbers | Citations | Claims | All types |", "|---|---|---|---|---|---|"]
-        for sysname in ("single", "paperguild"):
+        for sysname in ("single", "scientistcrew"):
             rows = [r for r in people if r["system"] == sysname and r["task"] in pairs]
             lines.append(f"| {sysname} | {len(rows)} | {mean(rows, 'number')} | {mean(rows, 'citation')} | "
                          f"{mean(rows, 'claim')} | {mean(rows)} |")

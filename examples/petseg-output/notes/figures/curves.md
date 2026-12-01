@@ -25,8 +25,8 @@ The caption's last sentence rests on values that are not plotted as such: `gain_
 ## Reading and layout notes
 
 - Message: every pretrained method scores far lower on boundary IoU than on region IoU (compare the y ranges), and all curves rise with more labels.
-- This is the revised design, not the two-panel full-width chart in `plan.json`: the review revision dropped the gain panel and gave each score its own y range (`.paperguild/reviews/response1.md`, item 7).
+- This is the revised design, not the two-panel full-width chart in `plan.json`: the review revision dropped the gain panel and gave each score its own y range (`.scientistcrew/reviews/response1.md`, item 7).
 - Legend above the panels, filled column by column: U-Net (ResNet-34) and convolutional head share the first column, FPN and linear head the second, and StemFuse is in the third.
-- Method names follow `.paperguild/notation.md`; the house style capitalizes "Linear head" and "Convolutional head" in the legend.
+- Method names follow `.scientistcrew/notation.md`; the house style capitalizes "Linear head" and "Convolutional head" in the legend.
 - StemFuse sits exactly on the budget ticks; the other four methods are shifted by at most 0.08 decades.
 - Markers: StemFuse circle, convolutional head square, linear head triangle, FPN star, U-Net (ResNet-34) diamond.

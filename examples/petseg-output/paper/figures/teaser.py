@@ -11,7 +11,7 @@ from matplotlib.lines import Line2D
 from matplotlib.patches import Ellipse, FancyArrowPatch, Rectangle
 from matplotlib.ticker import MultipleLocator
 
-import paperguild_fig as sf
+import scientistcrew_fig as sf
 
 sf.use()
 

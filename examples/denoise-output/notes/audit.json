@@ -181,7 +181,7 @@
    "verdict": "unclear",
    "fix": "The sections never give the margin or the test level, so 'equivalent', 'tie' and 'significant' cannot be judged. Write 'with a PSNR margin of 0.2 dB' (the authors' tie threshold, used by every ptost recipe as _TIE_MARGIN_DB in paper/sources.py; give the number whatever source tag the number checker requires) and add that a test passes at p below 0.05."},
   {"file": "03_setup.tex",
-   "quote": "We recompute the reported numbers from repository files and check the references with the PaperGuild pipeline~\\citep{paperguild2026}.",
+   "quote": "We recompute the reported numbers from repository files and check the references with the ScientistCrew pipeline~\\citep{scientistcrew2026}.",
    "claim": "same_protocol_four_targets",
    "verdict": "ok"},
 

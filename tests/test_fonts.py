@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 
-from paperguild import stages
+from scientistcrew import stages
 
 
 class FontTest(unittest.TestCase):
@@ -31,7 +31,7 @@ if __name__ == "__main__":
 
 class TitleTest(unittest.TestCase):
     def test_long_scoped_title_is_flagged(self):
-        from paperguild import story
+        from scientistcrew import story
         d = Path(tempfile.mkdtemp())
         main = d / "main.tex"
         main.write_text("\\title{Noise2Noise on 100\\src{a} Scenes Beats a Basic Masked-Pixel Blind-Spot Model on "

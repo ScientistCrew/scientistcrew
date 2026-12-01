@@ -10,8 +10,8 @@ from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
 
-from paperguild import cli, state, venuestudy as V
-from paperguild import config as C
+from scientistcrew import cli, state, venuestudy as V
+from scientistcrew import config as C
 
 from test_pipeline import HERE, make_repo
 
@@ -33,10 +33,10 @@ class VenueTest(unittest.TestCase):
                                            "noisy label.\n")
         self.old = os.getcwd()
         os.chdir(self.tmp)
-        self.env = {k: os.environ.get(k) for k in ("PAPERGUILD_CLAUDE", "PAPERANCHOR_STATE", "PAPERGUILD_HOME")}
-        os.environ["PAPERGUILD_CLAUDE"] = str(HERE / "fake_claude.py")
+        self.env = {k: os.environ.get(k) for k in ("SCIENTISTCREW_CLAUDE", "PAPERANCHOR_STATE", "SCIENTISTCREW_HOME")}
+        os.environ["SCIENTISTCREW_CLAUDE"] = str(HERE / "fake_claude.py")
         os.environ["PAPERANCHOR_STATE"] = str(self.tmp / ".pa_state")
-        os.environ["PAPERGUILD_HOME"] = str(self.tmp / ".home")
+        os.environ["SCIENTISTCREW_HOME"] = str(self.tmp / ".home")
         self.saved = (V.recent_years, V.citations, V._get)
         papers = [{"title": t, "pdf": f"https://example.org/{i}.pdf"} for i, t in enumerate(
             ["Learning with Noisy Labels by Sample Selection", "Filtering Noisy Labels with Disagreement",
@@ -61,8 +61,8 @@ class VenueTest(unittest.TestCase):
     def init(self, *flags):
         with redirect_stdout(StringIO()):
             cli.main(["init", "--yes", *flags])
-        t = (self.tmp / "paperguild.toml").read_text()
-        (self.tmp / "paperguild.toml").write_text(t.replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"'))
+        t = (self.tmp / "scientistcrew.toml").read_text()
+        (self.tmp / "scientistcrew.toml").write_text(t.replace('latex = ""', f'latex = "{HERE / "fake_latex.py"}"'))
         return C.load(self.tmp)
 
     def run_cli(self, *args) -> str:
@@ -85,15 +85,15 @@ class VenueTest(unittest.TestCase):
         self.assertNotIn("Unrelated Diffusion Rendering of Scenes", titles)
         self.assertTrue(all((self.tmp / e["file"]).exists() for e in ex))
         self.assertEqual(V.VenueStyle("venuestyle").validate(cfg), [])
-        self.assertIn("venue_style.md", json.loads((self.tmp / ".paperguild" / "logs" / "outline" /
+        self.assertIn("venue_style.md", json.loads((self.tmp / ".scientistcrew" / "logs" / "outline" /
                                                      "outline.json").read_text())["prompt"]
-                      if (self.tmp / ".paperguild" / "logs" / "outline").exists() else "venue_style.md")
+                      if (self.tmp / ".scientistcrew" / "logs" / "outline").exists() else "venue_style.md")
 
     def test_playbook_may_name_exemplars_by_number(self):
         cfg = self.init("--venue", "iccv")
         self.run_cli("run", "--pause-at", "venuestyle")
         heads = ("Framing", "Figure 1", "Contributions", "Emphasis", "Structure", "Results", "Tone")
-        (self.tmp / ".paperguild" / "venue_style.md").write_text(
+        (self.tmp / ".scientistcrew" / "venue_style.md").write_text(
             "".join(f"## {h}\n\nAs exemplars 01, 02 and 03 do.\n\n" for h in heads))
         self.assertEqual(V.VenueStyle("venuestyle").validate(cfg), [])
 
@@ -101,7 +101,7 @@ class VenueTest(unittest.TestCase):
         cfg = self.init("--venue", "iccv")
         self.run_cli("run", "--pause-at", "venueread")
         ex = V.exemplars(cfg)[0]
-        p = self.tmp / ".paperguild" / "venue" / "notes" / f"{ex['id']}.json"
+        p = self.tmp / ".scientistcrew" / "venue" / "notes" / f"{ex['id']}.json"
         d = json.loads(p.read_text())
         d["quotes"].append("A sentence this paper never wrote.")
         p.write_text(json.dumps(d))
@@ -139,7 +139,7 @@ class VenueTest(unittest.TestCase):
         ck.write_text(ck.read_text().replace("\\answerTODO{}", "\\answerYes{}").replace("\\justificationTODO{}", "ok"))
         self.assertEqual(V.requirement_problems(cfg), [])
         shutil.rmtree(self.tmp / "paper")
-        (self.tmp / "paperguild.toml").unlink()
+        (self.tmp / "scientistcrew.toml").unlink()
         (self.tmp / "paper").mkdir()
         cfg = self.init("--venue", "emnlp")
         self.assertEqual((cfg.template, cfg.conference), ("acl", "emnlp"))
