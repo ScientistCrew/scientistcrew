@@ -11,7 +11,7 @@ authors:
 version: 1.0.0
 date-released: 2026-11-24
 license: MIT
-repository-code: "https://github.com/thanh-huy-nguyen/scientistcrew"
+repository-code: "https://github.com/ScientistCrew/scientistcrew"
 preferred-citation:
   type: article
   title: "ScientistCrew: A Multi-Agent Crew of AI Scientists That Writes, Checks, and Polishes Your Paper"

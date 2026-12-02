@@ -10,7 +10,7 @@ stage in code; you start the agents and pass results along. Run everything from 
 
 ## Setup (once)
 
-1. If `scientistcrew` is not installed: `pip install git+https://github.com/thanh-huy-nguyen/scientistcrew`.
+1. If `scientistcrew` is not installed: `pip install git+https://github.com/ScientistCrew/scientistcrew`.
 2. If there is no `scientistcrew.toml`: run `scientistcrew init`, then ask the user to fill in `brief.md` (the idea, the
    claims, where the results live) and the `[paper]` section of `scientistcrew.toml` (title, authors, venue, page
    limit). Wait for them.

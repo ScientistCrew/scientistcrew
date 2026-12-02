@@ -198,7 +198,7 @@ def anchor(event: str) -> None:
         if event == "start" and (Path.cwd() / "paper" / "sources.py").exists():
             print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": (
                 "ScientistCrew could not import PaperAnchor, so numbers in paper/*.tex are not checked at each edit. "
-                "Install it with: pip install git+https://github.com/thanh-huy-nguyen/paperanchor")}}))
+                "Install it with: pip install git+https://github.com/ScientistCrew/paperanchor")}}))
         return
     if os.environ.get("CLAUDE_PLUGIN_OPTION_MODE") and not os.environ.get("PAPERANCHOR_MODE"):
         os.environ["PAPERANCHOR_MODE"] = os.environ["CLAUDE_PLUGIN_OPTION_MODE"]

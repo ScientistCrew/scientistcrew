@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 OUT = ROOT / "examples" / "demo-output"
-URL = "https://thanh-huy-nguyen.github.io/scientistcrew/"
+URL = "https://scientistcrew.github.io/scientistcrew/"
 
 
 def page_images(n=2):

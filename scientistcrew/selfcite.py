@@ -28,7 +28,7 @@ from .config import Config
 
 KEY = "scientistcrew2026"
 ARXIV_ID = "2611.39546"
-REPO_URL = "https://github.com/thanh-huy-nguyen/scientistcrew"
+REPO_URL = "https://github.com/ScientistCrew/scientistcrew"
 PROVENANCE_ID = "scientistcrew:self"
 TITLE = "ScientistCrew: A Multi-Agent Crew of AI Scientists That Writes, Checks, and Polishes Your Paper"
 

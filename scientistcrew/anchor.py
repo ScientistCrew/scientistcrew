@@ -29,7 +29,7 @@ def package_path() -> str:
     try:
         import paperanchor  # noqa: F401
     except ImportError as e:
-        raise SystemExit("scientistcrew needs PaperAnchor: pip install git+https://github.com/thanh-huy-nguyen/paperanchor"
+        raise SystemExit("scientistcrew needs PaperAnchor: pip install git+https://github.com/ScientistCrew/paperanchor"
                          ) from e
     return str(Path(paperanchor.__file__).resolve().parent.parent)
 

@@ -4,19 +4,19 @@
 
 <p align="center">
   <a href="#quickstart"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-4E2A84?style=for-the-badge"></a>
-  <a href="https://github.com/thanh-huy-nguyen/paperanchor"><img alt="Numbers checked by PaperAnchor" src="https://img.shields.io/badge/numbers-PaperAnchor-2F5D62?style=for-the-badge"></a>
+  <a href="https://github.com/ScientistCrew/paperanchor"><img alt="Numbers checked by PaperAnchor" src="https://img.shields.io/badge/numbers-PaperAnchor-2F5D62?style=for-the-badge"></a>
   <a href="examples/demo"><img alt="Example paper" src="https://img.shields.io/badge/example-paper-8E2332?style=for-the-badge"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/thanh-huy-nguyen/scientistcrew/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/thanh-huy-nguyen/scientistcrew/actions/workflows/tests.yml/badge.svg"></a>
+  <a href="https://github.com/ScientistCrew/scientistcrew/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/ScientistCrew/scientistcrew/actions/workflows/tests.yml/badge.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-2D4B73">
   <img alt="Agents" src="https://img.shields.io/badge/agents-30-4E2A84">
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-4E2A84"></a>
 </p>
 
 <p align="center">
-  <b><a href="https://thanh-huy-nguyen.github.io/scientistcrew/">Website with live demos</a></b> ·
+  <b><a href="https://scientistcrew.github.io/scientistcrew/">Website with live demos</a></b> ·
   <a href="https://arxiv.org/abs/2611.39546">Paper</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#the-team">The team</a> ·
@@ -37,7 +37,7 @@ reference that was never published, a citation that says something else, a claim
 Reviewers rarely catch these, human or model. ScientistCrew splits the work across 30 specialist agents in nine teams,
 the way a lab would, runs independent teams at the same time, and checks every hand-off in code before the next agent
 starts. Each number in the paper carries a recipe that recomputes it from your raw results
-([PaperAnchor](https://github.com/thanh-huy-nguyen/paperanchor)), each citation is fetched from a bibliographic
+([PaperAnchor](https://github.com/ScientistCrew/paperanchor)), each citation is fetched from a bibliographic
 database and checked against what the cited paper says, each figure is drawn by code from your data, and the
 repository's data is read-only for every agent.
 
@@ -56,7 +56,7 @@ ScientistCrew runs on [Claude Code](https://claude.com/claude-code). Install the
 PaperAnchor with it:
 
 ```bash
-pip install git+https://github.com/thanh-huy-nguyen/scientistcrew
+pip install git+https://github.com/ScientistCrew/scientistcrew
 ```
 
 At the root of your research repository:
@@ -80,7 +80,7 @@ scientistcrew watch                  # in a second terminal: which agents are wo
 Install the plugin, then ask for a paper or run the skill:
 
 ```bash
-claude plugin marketplace add thanh-huy-nguyen/scientistcrew
+claude plugin marketplace add ScientistCrew/scientistcrew
 claude plugin install scientistcrew@scientistcrew
 ```
 
