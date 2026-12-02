@@ -1,18 +1,15 @@
 <p align="center">
-  <img src="assets/banner.png" width="100%" alt="ScientistCrew: a multi-agent crew of AI scientists writes, checks, and polishes your paper">
+  <a href="https://scientistcrew.github.io/scientistcrew/"><img src="assets/banner.png" width="100%" alt="ScientistCrew: a multi-agent crew of AI scientists that writes, checks, and polishes your paper. Nine teams hand off to a checked paper."></a>
 </p>
 
 <p align="center">
-  <a href="#quickstart"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-4E2A84?style=for-the-badge"></a>
-  <a href="https://github.com/ScientistCrew/paperanchor"><img alt="Numbers checked by PaperAnchor" src="https://img.shields.io/badge/numbers-PaperAnchor-2F5D62?style=for-the-badge"></a>
-  <a href="examples/demo"><img alt="Example paper" src="https://img.shields.io/badge/example-paper-8E2332?style=for-the-badge"></a>
-</p>
-
-<p align="center">
+  <a href="https://arxiv.org/abs/2611.39546"><img alt="arXiv 2611.39546" src="https://img.shields.io/badge/arXiv-2611.39546-8E2332"></a>
+  <a href="#quickstart"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-4E2A84"></a>
+  <img alt="30 agents in nine teams" src="https://img.shields.io/badge/agents-30%20in%209%20teams-5A3592">
+  <a href="https://github.com/ScientistCrew/paperanchor"><img alt="Numbers checked by PaperAnchor" src="https://img.shields.io/badge/numbers-PaperAnchor-9A7A36"></a>
   <a href="https://github.com/ScientistCrew/scientistcrew/actions/workflows/tests.yml"><img alt="tests" src="https://github.com/ScientistCrew/scientistcrew/actions/workflows/tests.yml/badge.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-2D4B73">
-  <img alt="Agents" src="https://img.shields.io/badge/agents-30-4E2A84">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-4E2A84"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-3B1D6B"></a>
 </p>
 
 <p align="center">
@@ -27,25 +24,59 @@
   <a href="#faq">FAQ</a>
 </p>
 
----
+<h3 align="center">Point it at your research repository.<br>Get back a paper whose numbers recompute from your data and whose citations exist.</h3>
 
-**Point it at your research repository. Get back a paper whose numbers recompute from your data and whose citations
-exist.**
+<p align="center">
+  <img src="assets/crew.gif" width="900" alt="Animation: a terminal runs scientistcrew run while a map of the nine teams lights up in step with the log. Work travels between teams and every hand-off passes a check. A number printed as 84.8% fails its check, goes back to the writer, is corrected to 81.8% and passes. The run ends with the checked paper: 107 numbers recompute, 24 citations fetched, 93 agent sessions.">
+</p>
+
+<p align="center"><sub>One run, sped up. The log lines follow a real run log; the failing number is an illustration of a check at work.</sub></p>
 
 Language models can now draft a whole paper. The hard part is trusting it: a number that drifted by a few points, a
 reference that was never published, a citation that says something else, a claim the experiments do not support.
 Reviewers rarely catch these, human or model. ScientistCrew splits the work across 30 specialist agents in nine teams,
 the way a lab would, runs independent teams at the same time, and checks every hand-off in code before the next agent
-starts. Each number in the paper carries a recipe that recomputes it from your raw results
-([PaperAnchor](https://github.com/ScientistCrew/paperanchor)), each citation is fetched from a bibliographic
-database and checked against what the cited paper says, each figure is drawn by code from your data, and the
-repository's data is read-only for every agent.
+starts.
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <h4>Numbers recompute</h4>
+      Each number in the paper carries a recipe that recomputes it from your raw results
+      (<a href="https://github.com/ScientistCrew/paperanchor">PaperAnchor</a>), at every edit.
+    </td>
+    <td width="33%" valign="top">
+      <h4>Citations are fetched, then read</h4>
+      Each citation is fetched from a bibliographic database and checked against what the cited paper says.
+    </td>
+    <td width="33%" valign="top">
+      <h4>Claims stay within the evidence</h4>
+      A claim ledger records what the data allows, and an auditor checks every claim sentence against it.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <h4>Figures come from code</h4>
+      Each figure is drawn by code from your data at print size, and a critic sends weak figures back.
+    </td>
+    <td width="33%" valign="top">
+      <h4>Your data stays read-only</h4>
+      The repository's data is read-only for every agent. A hook refuses edits outside the paper.
+    </td>
+    <td width="33%" valign="top">
+      <h4>Reviewed for your venue</h4>
+      Venue reviewers score the paper, and a revision is kept only if every check passes and the score does not drop.
+    </td>
+  </tr>
+</table>
 
 <p align="center">
-  <img src="assets/crew.gif" width="900" alt="Animation: one agent writes a paper and its errors pass a reviewer; then ScientistCrew's nine teams light up one by one, a check catches a number that does not recompute, and the checked paper appears">
+  <a href="#quickstart"><b>Quickstart</b></a> ·
+  <a href="#what-is-checked">How each check works</a> ·
+  <a href="#example">See a paper it wrote</a>
 </p>
 
-<p align="center"><i>If ScientistCrew saves you a day of checking, a ⭐ helps other researchers find it.</i></p>
+<p align="center"><i>If ScientistCrew saves you a day of checking, a star helps other researchers find it.</i></p>
 
 <p align="center"><sub>Topics: AI scientist · agentic science · multi-agent systems · LLM agents · automated scientific writing ·
 research automation · reproducibility · citation verification · human-in-the-loop · AI for science</sub></p>

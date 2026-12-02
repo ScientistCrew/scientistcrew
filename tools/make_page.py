@@ -81,6 +81,37 @@ CREW = [("Discovery", 0, "#A08CCB", "flask"), ("Literature", 0, "#A08CCB", "book
         ("Checking", 2, "#5A3592", "shield"), ("Review", 3, "#3B1D6B", "clip"), ("Finish", 3, "#3B1D6B", "rosette")]
 
 
+FONTS = {"F_DISP_SB": "CormorantGaramond-SemiBold.ttf", "F_DISP_B": "CormorantGaramond-Bold.ttf",
+         "F_DISP_I": "CormorantGaramond-SemiBoldItalic.ttf", "F_BODY": "SourceSerif4-Regular.ttf",
+         "F_BODY_I": "SourceSerif4-Italic.ttf", "F_BODY_SB": "SourceSerif4-SemiBold.ttf", "F_MONO": "DejaVuSansMono.ttf"}
+# Latin, punctuation, arrows and the few symbols the page prints
+UNICODES = "U+0020-007E,U+00A0-00FF,U+2010-2027,U+2032-2033,U+2190-2193,U+2713,U+2717,U+25C6,U+2766"
+
+# The README animation, as described on the page
+GIF_SUB = ("A terminal runs scientistcrew run while the nine teams light up in step with the log. A number that does "
+           "not recompute fails its check, goes back to the writer, and passes once it is corrected.")
+GIF_ALT = ("Animation: a terminal runs scientistcrew run while a map of the nine teams lights up in step with the log. "
+           "A number printed as 84.8% fails its check, goes back to the writer, is corrected to 81.8% and passes. The "
+           "run ends with the checked paper: 107 numbers recompute, 24 citations fetched, 93 agent sessions.")
+GIF_CAP = ("One run, sped up. The log lines follow a real run log; the failing number is an illustration of a check "
+           "at work.")
+
+
+def subset_fonts():
+    """Write Latin subsets of the page fonts to docs/fonts/sub (the full files stay beside them as the source)."""
+    from fontTools import subset
+    sub = DOCS / "fonts" / "sub"
+    sub.mkdir(exist_ok=True)
+    names = {}
+    for key, fn in FONTS.items():
+        out = sub / fn
+        if not out.exists() or out.stat().st_mtime < (DOCS / "fonts" / fn).stat().st_mtime:
+            subset.main([str(DOCS / "fonts" / fn), f"--unicodes={UNICODES}", "--layout-features=*",
+                         f"--output-file={out}"])
+        names[key] = f"sub/{fn}"
+    return names
+
+
 def build():
     (DOCS / "assets").mkdir(parents=True, exist_ok=True)
     for f in ("banner.png", "pipeline.png", "social_preview.png", "fig1.png", "fig2.png"):
@@ -90,6 +121,12 @@ def build():
     info = {n: (d, c) for n, d, c in TEAM}
     team = [{"name": n, "ph": ph, "c": c, "p": p, "desc": info[n][0], "chk": info[n][1]} for n, ph, c, p in CREW]
     html = (ROOT / "tools" / "page_template.html").read_text()
+    for key, fn in subset_fonts().items():
+        html = html.replace("{{" + key + "}}", fn)
+    from PIL import Image
+    gw, gh = Image.open(DOCS / "assets" / "crew.gif").size
+    for key, v in (("GIF_SUB", GIF_SUB), ("GIF_ALT", GIF_ALT), ("GIF_CAP", GIF_CAP), ("GIF_W", gw), ("GIF_H", gh)):
+        html = html.replace("{{" + key + "}}", str(v))
     html = (html.replace("{{URL}}", URL).replace("{{TAGGED}}", str(s["tagged"]))
             .replace("{{TEAM}}", json.dumps(team)).replace("{{EXAMPLES}}", json.dumps(examples())))
     (DOCS / "index.html").write_text(html)
