@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use ScientistCrew, please cite it as below."
-title: "ScientistCrew: An Agent Team That Writes the Paper, Checking Every Hand-off"
+title: "ScientistCrew: A Crew of AI Specialists That Turns Any Repository into a Verified Paper"
 authors:
   - family-names: Nguyen
     given-names: Thanh-Huy
@@ -14,7 +14,7 @@ license: MIT
 repository-code: "https://github.com/thanh-huy-nguyen/scientistcrew"
 preferred-citation:
   type: article
-  title: "ScientistCrew: An Agent Team That Writes the Paper, Checking Every Hand-off"
+  title: "ScientistCrew: A Crew of AI Specialists That Turns Any Repository into a Verified Paper"
   authors:
     - family-names: Nguyen
       given-names: Thanh-Huy

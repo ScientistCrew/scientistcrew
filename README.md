@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/banner.png" width="100%" alt="ScientistCrew: a team of agents writes your paper from your repository">
+  <img src="assets/banner.png" width="100%" alt="ScientistCrew: a crew of AI specialists turns your repository into a verified paper">
 </p>
 
 <p align="center">
@@ -391,7 +391,7 @@ stages (proofread onward, about 0.4M of its output tokens).
 
 ```bibtex
 @article{nguyen2026scientistcrew,
-  title   = {ScientistCrew: An Agent Team That Writes the Paper, Checking Every Hand-off},
+  title   = {ScientistCrew: A Crew of AI Specialists That Turns Any Repository into a Verified Paper},
   author  = {Nguyen, Thanh-Huy and Bagci, Ulas},
   journal = {arXiv preprint arXiv:2611.39546},
   year    = {2026},

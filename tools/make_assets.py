@@ -95,12 +95,14 @@ def banner(w=10.0, h=3.2, dpi=200, name="banner.png", tagline=True):
     logo_tile(ax, 0.55, h - 1.25, 0.72)
     ax.text(1.48, h - 0.89, "ScientistCrew", fontfamily=DISPLAY, fontweight="bold", fontsize=42, color=PARCH,
             va="center")
-    ax.text(0.58, h - 1.72, "A team of agents writes your paper from your repository.", fontfamily=SERIF,
+    ax.text(0.58, h - 1.62, "A crew of AI specialists turns your repository", fontfamily=SERIF,
             fontsize=13.5, color=BRASS, va="center", style="italic")
+    ax.text(0.58, h - 1.9, "into a verified paper.", fontfamily=SERIF, fontsize=13.5, color=BRASS, va="center",
+            style="italic")
     lines = ["Every number recomputes from your data.", "Every citation is fetched and checked.",
              "Every hand-off between 30 agents is checked in code."]
     for i, s in enumerate(lines):
-        yy = h - 2.15 - 0.3 * i
+        yy = h - 2.3 - 0.27 * i
         ax.add_patch(Circle((0.66, yy), 0.05, fc=BRASS, ec="none", zorder=4))
         ax.text(0.82, yy, s, fontfamily=SERIF, fontsize=11.5, color=LILAC, va="center")
     # the team, as a row of numbered seals feeding the paper card
@@ -182,9 +184,9 @@ def social():
     ledger(ax, 6.4, 3.2)
     logo_tile(ax, 0.55, 2.05, 0.72)
     ax.text(1.45, 2.42, "ScientistCrew", fontfamily=DISPLAY, fontweight="bold", fontsize=34, color=PARCH, va="center")
-    ax.text(0.58, 1.6, "A team of agents writes your paper", fontfamily=SERIF, fontsize=15, color=BRASS,
+    ax.text(0.58, 1.6, "A crew of AI specialists turns your", fontfamily=SERIF, fontsize=15, color=BRASS,
             va="center", style="italic")
-    ax.text(0.58, 1.25, "from your research repository.", fontfamily=SERIF, fontsize=15, color=BRASS, va="center",
+    ax.text(0.58, 1.25, "repository into a verified paper.", fontfamily=SERIF, fontsize=15, color=BRASS, va="center",
             style="italic")
     ax.text(0.58, 0.72, "30 agents  ·  Numbers recompute  ·  Citations checked", fontfamily=SERIF,
             fontsize=11, color=LILAC, va="center")
