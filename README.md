@@ -13,62 +13,29 @@
 </p>
 
 <p align="center">
-  <b><a href="https://scientistcrew.github.io/scientistcrew/">Website with live demos</a></b> ·
+  <a href="https://scientistcrew.github.io/scientistcrew/">Website</a> ·
   <a href="https://arxiv.org/abs/2611.39546">Paper</a> ·
   <a href="#quickstart">Quickstart</a> ·
-  <a href="#the-team">The team</a> ·
-  <a href="#what-is-checked">What is checked</a> ·
-  <a href="#audit-an-existing-paper">Audit a paper</a> ·
-  <a href="#example">Example</a> ·
-  <a href="#configuration">Configuration</a> ·
   <a href="#faq">FAQ</a>
 </p>
 
-<h3 align="center">Point it at your research repository.<br>Get back a paper whose numbers recompute from your data and whose citations exist.</h3>
+**ScientistCrew writes a paper from your research repository, and checks it as it goes.** Numbers are recomputed from your data and citations are fetched, not typed.
 
 <p align="center">
   <img src="assets/crew.gif" width="900" alt="Animation: a terminal runs scientistcrew run while a map of the nine teams lights up in step with the log. Work travels between teams and every hand-off passes a check. A number printed as 84.8% fails its check, goes back to the writer, is corrected to 81.8% and passes. The run ends with the checked paper: 107 numbers recompute, 24 citations fetched, 93 agent sessions.">
 </p>
 
-<p align="center"><sub>One run, sped up. The log lines follow a real run log; the failing number is an illustration of a check at work.</sub></p>
+<p align="center"><sub>One run, sped up. The log follows a real run; the failing number is just an example.</sub></p>
 
-Language models can now draft a whole paper. The hard part is trusting it: a number that drifted by a few points, a
-reference that was never published, a citation that says something else, a claim the experiments do not support.
-Reviewers rarely catch these, human or model. ScientistCrew splits the work across 30 specialist agents in nine teams,
-the way a lab would, runs independent teams at the same time, and checks every hand-off in code before the next agent
-starts.
+Language models can draft a whole paper now. The hard part is trusting it: a number that drifted, a reference that
+does not exist, a claim the experiments do not support. Reviewers rarely catch these. ScientistCrew splits the work
+over 30 agents in nine teams, like a lab would, and checks every hand-off in code before the next agent starts.
 
-<table>
-  <tr>
-    <td width="33%" valign="top">
-      <h4>Numbers recompute</h4>
-      Each number in the paper carries a recipe that recomputes it from your raw results
-      (<a href="https://github.com/ScientistCrew/paperanchor">PaperAnchor</a>), at every edit.
-    </td>
-    <td width="33%" valign="top">
-      <h4>Citations are fetched, then read</h4>
-      Each citation is fetched from a bibliographic database and checked against what the cited paper says.
-    </td>
-    <td width="33%" valign="top">
-      <h4>Claims stay within the evidence</h4>
-      A claim ledger records what the data allows, and an auditor checks every claim sentence against it.
-    </td>
-  </tr>
-  <tr>
-    <td width="33%" valign="top">
-      <h4>Figures come from code</h4>
-      Each figure is drawn by code from your data at print size, and a critic sends weak figures back.
-    </td>
-    <td width="33%" valign="top">
-      <h4>Your data stays read-only</h4>
-      The repository's data is read-only for every agent. A hook refuses edits outside the paper.
-    </td>
-    <td width="33%" valign="top">
-      <h4>Reviewed for your venue</h4>
-      Venue reviewers score the paper, and a revision is kept only if every check passes and the score does not drop.
-    </td>
-  </tr>
-</table>
+- Numbers recompute from your raw results at every edit ([PaperAnchor](https://github.com/ScientistCrew/paperanchor)).
+- Citations are fetched from a database and checked against what the cited paper says.
+- A claim ledger records what the data allows, and every claim sentence is checked against it.
+- Figures are drawn by code from your data. Your data stays read-only for every agent.
+- Reviewers for your venue score the paper. A revision is kept only if the checks pass and the score does not drop.
 
 <p align="center">
   <a href="#quickstart"><b>Quickstart</b></a> ·
