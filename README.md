@@ -16,6 +16,8 @@
 </p>
 
 <p align="center">
+  <b><a href="https://thanh-huy-nguyen.github.io/scientistcrew/">Website with live demos</a></b> ·
+  <a href="https://arxiv.org/abs/2611.39546">Paper</a> ·
   <a href="#quickstart">Quickstart</a> ·
   <a href="#the-team">The team</a> ·
   <a href="#what-is-checked">What is checked</a> ·
@@ -40,8 +42,10 @@ database and checked against what the cited paper says, each figure is drawn by 
 repository's data is read-only for every agent.
 
 <p align="center">
-  <img src="assets/pipeline.png" width="900" alt="Four phases: understand, plan, write, review, each checked in code">
+  <img src="assets/fig1.png" width="900" alt="The usual way: one agent writes the paper and its errors pass a reviewer. ScientistCrew: nine specialist teams, every hand-off checked in code">
 </p>
+
+<p align="center"><i>If ScientistCrew saves you a day of checking, a ⭐ helps other researchers find it.</i></p>
 
 ## Quickstart
 
@@ -87,6 +91,10 @@ subagents, and has `scientistcrew done` check their work. You watch every stage 
 </details>
 
 ## The team
+
+<p align="center">
+  <img src="assets/fig2.png" width="900" alt="Four phases and nine teams; every arrow is a typed file checked in code">
+</p>
 
 Stages form a graph; a stage starts as soon as the stages it needs are done, so the venue study and the literature
 search run while the results are analyzed, and figures, tables, notation and the bibliography are made at the same time:
@@ -399,8 +407,8 @@ stages (proofread onward, about 0.4M of its output tokens).
 }
 ```
 
-The number check comes from PaperAnchor; if you write about it, please also cite
-[its report](https://github.com/thanh-huy-nguyen/paperanchor#citation).
+The number check comes from PaperAnchor ([arXiv:2611.39561](https://arxiv.org/abs/2611.39561)); papers that use
+ScientistCrew cite both, as [described above](#papers-written-with-scientistcrew-cite-it-openly).
 
 ## License
 
