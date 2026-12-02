@@ -42,10 +42,13 @@ database and checked against what the cited paper says, each figure is drawn by 
 repository's data is read-only for every agent.
 
 <p align="center">
-  <img src="assets/fig1.png" width="900" alt="The usual way: one agent writes the paper and its errors pass a reviewer. ScientistCrew: nine specialist teams, every hand-off checked in code">
+  <img src="assets/crew.gif" width="900" alt="Animation: one agent writes a paper and its errors pass a reviewer; then ScientistCrew's nine teams light up one by one, a check catches a number that does not recompute, and the checked paper appears">
 </p>
 
 <p align="center"><i>If ScientistCrew saves you a day of checking, a ⭐ helps other researchers find it.</i></p>
+
+<p align="center"><sub>Topics: AI scientist · agentic science · multi-agent systems · LLM agents · automated scientific writing ·
+research automation · reproducibility · citation verification · human-in-the-loop · AI for science</sub></p>
 
 ## Quickstart
 

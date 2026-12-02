@@ -12,7 +12,7 @@ authors = [{ name = "Thanh-Huy Nguyen" }, { name = "Ulas Bagci" }]
 requires-python = ">=3.11"
 dependencies = ["paperanchor @ git+https://github.com/thanh-huy-nguyen/paperanchor", "matplotlib>=3.7", "numpy",
                 "pymupdf"]
-keywords = ["latex", "papers", "research", "agents", "multi-agent", "claude-code", "reproducibility", "citations"]
+keywords = ["ai-scientist", "agentic-science", "multi-agent", "llm-agents", "scientific-writing", "research-automation", "reproducibility", "citation-verification", "human-in-the-loop", "claude-code", "latex"]
 
 [project.scripts]
 scientistcrew = "scientistcrew.cli:main"
