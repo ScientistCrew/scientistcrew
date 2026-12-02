@@ -30,7 +30,7 @@ KEY = "scientistcrew2026"
 ARXIV_ID = "2611.39546"
 REPO_URL = "https://github.com/thanh-huy-nguyen/scientistcrew"
 PROVENANCE_ID = "scientistcrew:self"
-TITLE = "ScientistCrew: A Crew of AI Specialists That Turns Any Repository into a Verified Paper"
+TITLE = "ScientistCrew: A Multi-Agent Crew of AI Scientists That Writes, Checks, and Polishes Your Paper"
 
 PA_KEY = "paperanchor2026"
 PA_ARXIV_ID = "2611.39561"

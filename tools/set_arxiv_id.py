@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TITLE = "ScientistCrew: A Crew of AI Specialists That Turns Any Repository into a Verified Paper"
+TITLE = "ScientistCrew: A Multi-Agent Crew of AI Scientists That Writes, Checks, and Polishes Your Paper"
 
 
 def sub(path: str, pattern: str, new: str) -> None:

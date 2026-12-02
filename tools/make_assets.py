@@ -95,9 +95,9 @@ def banner(w=10.0, h=3.2, dpi=200, name="banner.png", tagline=True):
     logo_tile(ax, 0.55, h - 1.25, 0.72)
     ax.text(1.48, h - 0.89, "ScientistCrew", fontfamily=DISPLAY, fontweight="bold", fontsize=42, color=PARCH,
             va="center")
-    ax.text(0.58, h - 1.62, "A crew of AI specialists turns your repository", fontfamily=SERIF,
+    ax.text(0.58, h - 1.62, "A multi-agent crew of AI scientists", fontfamily=SERIF,
             fontsize=13.5, color=BRASS, va="center", style="italic")
-    ax.text(0.58, h - 1.9, "into a verified paper.", fontfamily=SERIF, fontsize=13.5, color=BRASS, va="center",
+    ax.text(0.58, h - 1.9, "writes, checks, and polishes your paper.", fontfamily=SERIF, fontsize=13.5, color=BRASS, va="center",
             style="italic")
     lines = ["Every number recomputes from your data.", "Every citation is fetched and checked.",
              "Every hand-off between 30 agents is checked in code."]
@@ -184,9 +184,9 @@ def social():
     ledger(ax, 6.4, 3.2)
     logo_tile(ax, 0.55, 2.05, 0.72)
     ax.text(1.45, 2.42, "ScientistCrew", fontfamily=DISPLAY, fontweight="bold", fontsize=34, color=PARCH, va="center")
-    ax.text(0.58, 1.6, "A crew of AI specialists turns your", fontfamily=SERIF, fontsize=15, color=BRASS,
+    ax.text(0.58, 1.6, "A multi-agent crew of AI scientists", fontfamily=SERIF, fontsize=15, color=BRASS,
             va="center", style="italic")
-    ax.text(0.58, 1.25, "repository into a verified paper.", fontfamily=SERIF, fontsize=15, color=BRASS, va="center",
+    ax.text(0.58, 1.25, "writes, checks, and polishes your paper.", fontfamily=SERIF, fontsize=15, color=BRASS, va="center",
             style="italic")
     ax.text(0.58, 0.72, "30 agents  ·  Numbers recompute  ·  Citations checked", fontfamily=SERIF,
             fontsize=11, color=LILAC, va="center")
