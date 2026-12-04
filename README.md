@@ -413,7 +413,7 @@ ScientistCrew cite both, as [described above](#papers-written-with-scientistcrew
 
 ## License
 
-MIT. The fonts in `tools/fonts/` (Cormorant Garamond, Source Serif 4, DejaVu Sans Mono) keep their own open
+MIT, copyright BagciLab (Thanh-Huy Nguyen and Ulas Bagci). The fonts in `tools/fonts/` (Cormorant Garamond, Source Serif 4, DejaVu Sans Mono) keep their own open
 licenses.
 
 <p align="center"><sub>Made at Northwestern University.</sub></p>
